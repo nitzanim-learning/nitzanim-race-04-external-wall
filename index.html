@@ -56,11 +56,27 @@
   .hero .value{margin-top:18px;max-width:45ch;background:var(--mint);border-inline-start:4px solid var(--green);border-radius:8px;padding:9px 12px;font-size:.96rem}.hero .value strong{display:block;color:var(--green)}
   .dilemma{margin-top:14px;padding:16px;background:var(--paper);border:1.5px solid var(--outline);border-radius:14px;box-shadow:3px 4px 0 #63382654}.dilemma h3{font-size:1.12rem}.dilemma p{margin-top:7px}.dilemma ul{display:grid;gap:6px;padding-inline-start:21px;margin:10px 0 14px}.dilemma .twist{padding:12px;margin-top:13px;background:var(--mango);border:1px dashed var(--outline);border-radius:10px}.dilemma .twist p{margin-top:3px}.choices{margin:11px 0;padding:0;border:0;min-inline-size:0}.choices legend{padding:0;font-weight:750}.choice-grid{margin-top:6px;display:grid;gap:7px}.choice-grid label{display:flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:7px 11px;background:#fffdf7;border:1px solid #826c57;border-radius:9px;cursor:pointer}.choice-grid label:has(:checked){background:var(--mint);border-color:var(--green);box-shadow:1px 2px 0 var(--green)}.choice-grid input{accent-color:var(--green);margin:0;flex:none;width:20px;height:20px}.dilemma button:disabled{opacity:.6;cursor:not-allowed}.decision-summary{padding:8px 10px;border-radius:8px;background:var(--mint);color:var(--green);overflow-wrap:anywhere}.discussion{margin-top:17px;padding:12px 15px;background:var(--pink);border:1px solid #805162;border-radius:10px}.discussion h3{font-size:1.07rem}.discussion p{margin-top:4px}
   @media(min-width:650px){.choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.wall-form{grid-template-columns:1fr minmax(0,2fr)}}
+  body[data-station="04"]{--station-bg:#0f172a;--station-accent:#7dd3fc;--station-glow:#38bdf8;--text-primary:#f1f5f9;--card-bg:#16243a;--radius-lg:14px}
+  .dilemma{background:var(--station-bg);color:var(--text-primary);border-color:#334c68;box-shadow:3px 4px 0 #17294270}
+  .dilemma-kicker{display:block;margin-bottom:8px;color:var(--station-accent);font-weight:750;font-size:.85rem;letter-spacing:.025em}
+  .dilemma h3{color:var(--station-accent)}.dilemma h3+p{margin-top:6px}
+  .dilemma :focus-visible{outline-color:var(--station-accent)}
+  .dilemma .choice-grid label{background:var(--card-bg);color:var(--text-primary);border:1px solid #7890ab;padding:8px 11px;cursor:pointer}
+  .dilemma input[type="checkbox"],.dilemma input[type="radio"]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--station-accent)}
+  .dilemma .choice-grid label:has(input:checked){background:#244665;border-color:var(--station-accent)}
+  .dilemma .twist,.telemetry,.consensus{margin-top:13px;padding:12px;border:1px solid #6384a3;border-radius:var(--radius-lg);background:#101d30;color:var(--text-primary);min-inline-size:0}
+  .telemetry h4,.consensus h4{margin:0;color:var(--station-accent);font-size:1.1rem}.telemetry p,.consensus p{margin:4px 0}
+  .telemetry dl{display:grid;gap:9px;margin:10px 0 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  .telemetry dl div{min-inline-size:0;padding:11px;border:1px solid #6384a3;border-radius:10px;background:var(--card-bg)}
+  .telemetry dt{color:var(--station-accent);font-weight:800}.telemetry dd{margin:3px 0 0}
+  .consensus select{display:block;margin:5px 0 10px;min-width:48px;min-height:48px;padding:6px 9px;border-radius:8px;font:inherit;color:#102e25;background:#fff}
+  .consensus .choices{margin-block:9px}.consensus .btn{margin-top:7px}.consensus .btn:disabled{opacity:1;color:#334155;background:#e2e8f0;border-color:#94a3b8;cursor:not-allowed}
+  .consensus .lock-status{color:var(--station-accent);font-weight:700;min-height:1.5em}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
   </style>
   <script src="./js/gatekeeper.js" defer></script>
 </head>
-<body>
+<body data-station="04">
 <header class="wrap top">
   <div class="top-brand"><button type="button" class="logo" id="station-mark" aria-label="לוגו התחנה; לחיצה ממושכת למדריכות"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>מרוץ ניצנים<span class="event">יום הנערה</span></span></div><span class="station-tag">תחנה <bdi dir="ltr">04 / 06</bdi></span>
 </header>
@@ -77,21 +93,40 @@
   <section class="section" id="tasks" aria-labelledby="tasks-title">
     <div class="step-head"><span class="step-badge" aria-hidden="true">01</span><h2 id="tasks-title">ועדת ההחלטה שלכן</h2></div>
     <p class="subtitle">בחרו דילמה וקראו את שלוש נקודות המבט. תנו לכל אחת בצוות מקום להציע עמדה.</p>
-    <p id="dilemma-fallback" class="backup">אם הדילמות לא נטענות, השתמשו בפתק מנייר: יש תקציב לצעד אחד, נגישות, ציוד או מלגות הגעה. בחרו עמדה. עכשיו שמעתן שאפשר לקבל מחשבים חינם בעוד שלושה חודשים, אבל המעבדה נפתחת בשבוע הבא. כתבו עמדה סופית ומשפט שמסביר על מי ההחלטה תשפיע.</p>
+    <p id="dilemma-fallback" class="backup">אם הדילמות לא נטענות, דונו על נייר: כלי הקבלה למעבדת הקוד ממליץ פחות על תלמידות שבבית הספר שלהן אין חוג קוד. האם תשתמשו בכלי עם אפשרות ערעור, תתנו משימה בעילום שם או תגרילו בין מי שעומדות בתנאי הסף? עכשיו מתברר שמי שלא תתקבל לא תקבל הסבר אוטומטי. אחרי העדכון, דונו על פרטיות, שוויון וחדשנות. כל אחת מסמנת הסכמה על הפתק לפני שמוסרות אותו למדריכה.</p>
     <div class="dilemma" id="dilemma-box" hidden>
+      <span class="dilemma-kicker">חדר הבקרה · אתיקה טכנולוגית</span>
       <fieldset class="choices"><legend>בחרו תיק לדיון</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
       <div id="dilemma-detail" hidden>
         <h3 id="dilemma-title"></h3><p id="dilemma-situation"></p><ul id="dilemma-perspectives"></ul>
         <fieldset class="choices"><legend>מה העמדה הראשונה שלכן?</legend><div class="choice-grid" id="initial-choices"></div></fieldset>
         <button class="btn ghost" id="reveal-twist" type="button" aria-controls="twist-panel" aria-expanded="false" disabled>חשפו את העדכון של הרגע האחרון</button>
         <div class="twist" id="twist-panel" hidden tabindex="-1"><h3>המצב השתנה</h3><p id="dilemma-twist"></p>
-          <fieldset class="choices"><legend>עכשיו, נשארות עם העמדה או משנות אותה?</legend><div class="choice-grid" id="final-choices"></div></fieldset>
+          <fieldset class="choices" id="final-field"><legend>עכשיו, נשארות עם העמדה או משנות אותה?</legend><div class="choice-grid" id="final-choices"></div></fieldset>
+          <section class="telemetry" id="impact-panel" aria-labelledby="impact-title" hidden>
+            <h4 id="impact-title">איך ההחלטה עשויה להשפיע?</h4><p>אלה שיקולים לדיון, לא נקודות.</p>
+            <dl aria-live="polite" aria-atomic="true">
+              <div><dt>פרטיות</dt><dd id="impact-privacy"></dd></div>
+              <div><dt>שוויון</dt><dd id="impact-equity"></dd></div>
+              <div><dt>חדשנות</dt><dd id="impact-innovation"></dd></div>
+            </dl>
+          </section>
+          <section class="consensus" id="consensus-panel" aria-labelledby="consensus-title" hidden>
+            <h4 id="consensus-title">נועלות את ההחלטה ביחד</h4>
+            <p id="consensus-guide">בחרו כמה חברות יש בצוות. כל אחת מסמנת בעצמה, בלי שמות, אחרי ששמעתן את דעתה.</p>
+            <label for="team-size">כמה חברות יש בצוות?</label>
+            <select id="team-size" aria-describedby="consensus-guide"><option value="">בחרו מספר</option></select>
+            <fieldset class="choices" id="agreements" hidden><legend>מי מסכימה עם העמדה הסופית?</legend><div class="choice-grid" id="agreement-list"></div></fieldset>
+            <p role="status" id="consensus-status" class="lock-status"></p>
+            <button class="btn ghost" id="lock-choice" type="button" disabled>נעלו את ההחלטה</button>
+            <button class="btn ghost" id="revise-choice" type="button" hidden>פתחו לעריכה והצביעו מחדש</button>
+          </section>
         </div>
       </div>
     </div>
     <p class="subtitle">סמנו כל פעולה אחרי שביצעתן אותה, גם אם עבדתן על נייר.</p>
     <div class="task-grid">
-      <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><small>שמענו את הקולות והחלטנו שוב אחרי העדכון.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><small>בחרנו אחרי העדכון, בדקנו השפעות וכולנו הסכמנו.</small></span></label>
       <label class="task"><input type="checkbox" id="task-advice"><span><strong>נימקנו את הבחירה</strong><small>תלינו פתק על הקיר או מסרנו אותו למדריכה.</small></span></label>
       <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><small>קראנו שני פתקים ושוחחנו על השאלה שמתחת לקיר.</small></span></label>
     </div>
@@ -102,14 +137,14 @@
     <p id="wall-status" role="status" class="mode">טוענות את הקיר…</p>
     <form class="wall-form" id="wall-form">
       <div class="field"><label for="wall-team">מספר הקבוצה</label><select id="wall-team" required><option value="">בחרו קבוצה</option></select></div>
-      <div class="field"><strong id="decision-label">העמדה שתופיע בפתק</strong><p class="decision-summary" id="decision-summary" aria-live="polite" aria-labelledby="decision-label">בחרו עמדה סופית בחלק הראשון.</p></div>
+      <div class="field"><strong id="decision-label">העמדה שתופיע בפתק</strong><p class="decision-summary" id="decision-summary" aria-live="polite" aria-labelledby="decision-label">בחרו עמדה ונעלו אותה בהסכמה בחלק הראשון.</p></div>
       <div class="field wide"><label for="wall-advice">למה בחרתן כך?</label><textarea id="wall-advice" maxlength="240" placeholder="בחרנו כך כי… ההחלטה תשפיע על…" required autocomplete="off" aria-describedby="reason-hint"></textarea><p class="quiet" id="reason-hint">כתבו משפט על הבחירה אחרי העדכון: למי היא עוזרת ומה החיסרון שלה?</p></div>
       <button class="btn" id="wall-submit" type="submit" disabled>תלו את הפתק</button><p class="feedback wide" role="status" id="post-feedback"></p>
     </form>
     <div class="wall-tools"><h3 class="wall-list-title">מה כתבו הקבוצות?</h3><button type="button" class="btn ghost" id="wall-refresh" hidden>רענון הקיר</button></div>
     <p id="wall-empty" class="quiet">עוד אין פתקים על הקיר.</p><ul class="wall-list" id="wall-list"></ul>
     <details id="clue-card" class="clue" hidden><summary>פתק מקופל מהמדריכות</summary><strong>רמז למעבר</strong><span id="clue-text"></span></details>
-    <aside class="backup"><strong>אין קליטה?</strong><span id="backup-copy">כתבו את העמדה והנימוק על נייר וקראו שני פתקים בעמדת המדריכה. אם הלוח עדיין ריק, בקשו מהמדריכה פתקי דוגמה ואת רמז המעבר.</span></aside>
+    <aside class="backup"><strong>אין קליטה?</strong><span id="backup-copy">נעלו את ההחלטה בהסכמת כולן, כתבו את העמדה והנימוק על נייר וקראו שני פתקים בעמדת המדריכה. אם הלוח עדיין ריק, בקשו מהמדריכה פתקי דוגמה ואת רמז המעבר.</span></aside>
     <aside class="discussion" aria-labelledby="discussion-title"><h3 id="discussion-title">שאלת שיח לצוות</h3><p id="discussion-question">איזה קול עדיין חסר בדיון, ואיך תשמעו אותו?</p></aside>
   </section>
   <section class="section gate" aria-labelledby="gate-title">
@@ -131,7 +166,7 @@
   <div class="moderation" id="remote-moderation" hidden><p>הסתרת פתקים ועריכת הרמז המשותף דורשות כניסה לניהול הלוח. קוד המדריכות של המרוץ אינו סיסמת ניהול.</p><a id="admin-link" class="btn ghost" target="_blank" rel="noopener noreferrer" hidden>פתיחת ניהול הלוח</a></div>
   <div class="buttons"><button class="btn" id="staff-unlock" type="button">פתחי את מעבר התחנה</button><button class="btn ghost" id="staff-close" type="button">סגירה</button></div>
 </dialog>
-<script src="./js/wall.js" defer></script>
+<script src="./js/wall-v3.js" defer></script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
