@@ -56,7 +56,6 @@
   .hero .value{margin-top:18px;max-width:45ch;background:var(--mint);border-inline-start:4px solid var(--green);border-radius:8px;padding:9px 12px;font-size:.96rem}.hero .value strong{display:block;color:var(--green)}
   .dilemma{margin-top:14px;padding:16px;background:var(--paper);border:1.5px solid var(--outline);border-radius:14px;box-shadow:3px 4px 0 #63382654}.dilemma h3{font-size:1.12rem}.dilemma p{margin-top:7px}.dilemma ul{display:grid;gap:6px;padding-inline-start:21px;margin:10px 0 14px}.dilemma .twist{padding:12px;margin-top:13px;background:var(--mango);border:1px dashed var(--outline);border-radius:10px}.dilemma .twist p{margin-top:3px}.choices{margin:11px 0;padding:0;border:0;min-inline-size:0}.choices legend{padding:0;font-weight:750}.choice-grid{margin-top:6px;display:grid;gap:7px}.choice-grid label{display:flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:7px 11px;background:#fffdf7;border:1px solid #826c57;border-radius:9px;cursor:pointer}.choice-grid label:has(:checked){background:var(--mint);border-color:var(--green);box-shadow:1px 2px 0 var(--green)}.choice-grid input{accent-color:var(--green);margin:0;flex:none;width:20px;height:20px}.dilemma button:disabled{opacity:.6;cursor:not-allowed}.decision-summary{padding:8px 10px;border-radius:8px;background:var(--mint);color:var(--green);overflow-wrap:anywhere}.discussion{margin-top:17px;padding:12px 15px;background:var(--pink);border:1px solid #805162;border-radius:10px}.discussion h3{font-size:1.07rem}.discussion p{margin-top:4px}
   @media(min-width:650px){.choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.wall-form{grid-template-columns:1fr minmax(0,2fr)}}
-  #reset-confirmation{padding:12px;margin:10px 0;border:1px dashed #805162;border-radius:10px;background:var(--pink)}#reset-confirmation .buttons{margin-top:9px}#reset-result:not(:empty){margin-bottom:8px}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
   </style>
   <script src="./js/gatekeeper.js" defer></script>
@@ -130,13 +129,7 @@
     <h3>ניהול פתקים במכשיר זה</h3><p class="quiet" id="staff-empty">אין פתקים לניהול.</p><menu id="staff-notes"></menu>
   </div>
   <div class="moderation" id="remote-moderation" hidden><p>הסתרת פתקים ועריכת הרמז המשותף דורשות כניסה לניהול הלוח. קוד המדריכות של המרוץ אינו סיסמת ניהול.</p><a id="admin-link" class="btn ghost" target="_blank" rel="noopener noreferrer" hidden>פתיחת ניהול הלוח</a></div>
-  <div id="reset-confirmation" hidden aria-labelledby="reset-title">
-    <h3 id="reset-title">לאפס את הפעילות במכשיר הזה?</h3>
-    <p>הטיוטה, הצ׳ק-ליסט והמעבר של הצוות יימחקו במכשיר הזה. הפתקים ורמז המדריכה יישארו על הקיר.</p>
-    <div class="buttons"><button class="btn ghost" id="reset-cancel" type="button">ביטול</button><button class="btn warn" id="reset-accept" type="button">כן, אפסי את הפעילות</button></div>
-  </div>
-  <p class="quiet" id="reset-result" role="status"></p>
-  <div class="buttons"><button class="btn" id="staff-unlock" type="button">פתחי את מעבר התחנה</button><button class="btn ghost" id="reset-activity" type="button" aria-controls="reset-confirmation" aria-expanded="false" hidden>איפוס פעילות</button><button class="btn ghost" id="staff-close" type="button">סגירה</button></div>
+  <div class="buttons"><button class="btn" id="staff-unlock" type="button">פתחי את מעבר התחנה</button><button class="btn ghost" id="staff-close" type="button">סגירה</button></div>
 </dialog>
 <script src="./js/wall.js" defer></script>
 <!--

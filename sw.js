@@ -1,5 +1,5 @@
 'use strict';
-const cacheName='nitzanim_v1_station04_shell_4';
+const cacheName='nitzanim_v1_station04_shell_5';
 const scope=new URL(self.registration.scope);
 const resources=['./','./index.html','./js/gatekeeper.js','./js/wall.js','./data/config.json','./data/dilemmas.json'];
 self.addEventListener('install', e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(resources)).then(()=>self.skipWaiting())));
