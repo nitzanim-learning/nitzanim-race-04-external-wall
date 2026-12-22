@@ -320,6 +320,85 @@ test('UX phases, exact missing requirements, and finish card', async ({page}) =>
   if(process.env.STATION_SCREENSHOTS) await page.locator('#finish').screenshot({path:`/downloads/station04-finish-${page.viewportSize().width}.png`});
 });
 
+test('refresh restores the last opened phase separately from the selected card', async ({page}) => {
+  const step=page.locator('#flow-step'), card=page.locator('#dilemma-choices input').first();
+  await expect(step).toHaveText('1 / 4');
+  await card.check();
+  await page.reload();
+  await expect(card).toBeChecked();
+  await expect(step).toHaveText('1 / 4');
+  await expect(page.locator('#dilemma-detail')).toBeHidden();
+  await page.locator('#start-discussion').click();
+  await expect(step).toHaveText('2 / 4');
+  await page.reload();
+  await expect(step).toHaveText('2 / 4');
+  await expect(page.locator('#dilemma-detail')).toBeVisible();
+  await page.locator('#back-to-choice').click();
+  await page.reload();
+  await expect(card).toBeChecked();
+  await expect(step).toHaveText('1 / 4');
+  expect(writes).toEqual([]);
+  expect(progressWrites).toEqual([]);
+});
+
+test('staff opens with one key press while hints stay progressive and make no writes', async ({page}) => {
+  await page.clock.install();
+  const logo=page.locator('#station-mark'), dialog=page.locator('#staff-dialog');
+  for(const key of ['Enter','Space']) {
+    await logo.focus();
+    await page.keyboard.press(key);
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('#staff-pin')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
+  const hint=page.locator('#station-hint'), button=hint.getByRole('button');
+  await page.locator('#dilemma-choices input').first().check();
+  await expect(hint).toBeHidden();
+  await page.clock.fastForward(180100);
+  await expect(button).toHaveText('צריכות רמז?');
+  await expect(hint).toBeVisible();
+  await button.click();
+  await expect(hint.locator('[role=status]')).not.toBeEmpty();
+  await expect(button).toHaveText('רמז נוסף');
+  if(process.env.STATION_SCREENSHOTS)await page.locator('#tasks').screenshot({path:`/downloads/station04-followup-hint-${page.viewportSize().width}.png`});
+  await button.click();
+  await expect(button).toHaveAttribute('aria-disabled','true');
+  await page.locator('#start-discussion').click();
+  await expect(hint).toBeHidden();
+  expect(writes).toEqual([]);
+  expect(progressWrites).toEqual([]);
+});
+
+test('victory chime is opt-in, short, and does not replay after refresh', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const create=AudioContext.prototype.createOscillator;
+    window.chimeNotes=[];
+    AudioContext.prototype.createOscillator=function(){
+      const oscillator=create.call(this), start=oscillator.start;
+      oscillator.start=function(...args){window.chimeNotes.push(this.frequency.value);return start.apply(this,args);};
+      return oscillator;
+    };
+  });
+  await page.reload();
+  const sound=page.locator('#sound-toggle');
+  await expect(sound).toHaveAttribute('aria-pressed','false');
+  await sound.click();
+  await expect.poll(()=>page.evaluate(()=>window.chimeNotes.length)).toBe(2);
+  await page.locator('#station-mark').press('Enter');
+  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-pin').press('Enter');
+  await page.locator('#staff-unlock').click();
+  await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
+  const victory=[523.25,659.25,783.99,1046.5];
+  const rounded=await page.evaluate(()=>window.chimeNotes.slice(-4).map(value=>Math.round(value*100)/100));
+  expect(rounded).toEqual(victory);
+  await page.reload();
+  await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
+  expect(await page.evaluate(()=>window.chimeNotes)).toEqual([]);
+});
+
 test('device-only wall is labelled and touch targets fit', async ({page}) => {
   test.skip(!(await ux(page)), 'UX shell not activated');
   // Isolate service worker from the mock mode; offline persistence is tested separately.
