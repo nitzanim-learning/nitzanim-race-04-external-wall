@@ -73,7 +73,8 @@ window.StationV5 = (() => {
   function startClock() {
     const chip = $('race-clock');
     const update = () => {
-      const raw = store('nitzanim_v1_start_time');
+      const team = store('nitzanim_v1_team_name');
+      const raw = team && team === store('nitzanim_v1_hub_registered_team') && store('nitzanim_v1_start_time');
       const then = raw && (/^\d+$/u.test(raw) ? Number(raw) : Date.parse(raw));
       chip.hidden = !(then > 0) || then > Date.now();
       if (chip.hidden) return;
@@ -82,13 +83,14 @@ window.StationV5 = (() => {
       $('race-elapsed').textContent = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
     };
     update(); setInterval(update,1000);
+    window.addEventListener('race:registration', update);
   }
   function openDemo() {
     const staff = $('staff-wall'), dialog = $('demo-dialog');
     const stages = {
       roles: ['דילמה עם תפקידים','דוגמה: שלוש חברות שולפות תפקידים שונים ומציגות טיעון. אחרי ששמעו את כולן, כל אחת מאשרת בעצמה. רק אז אפשר לנעול את ההחלטה.'],
       wall: ['תליית פתק','דוגמה בלבד: קבוצה 4 כתבה ״בחרנו במשימה בעילום שם, כדי לאפשר הזדמנות גם למי שלא השתתפה בחוג״. ברשת פתק חדש זוהר; בלי רשת משתמשים בלוח הנייר.'],
-      pass: ['המעבר לתחנה 05','תצוגה מקדימה בלבד: NIZ-4W7. בסיום אמיתי מופיעים גם רמז לאות הנסתרת, דילמת בונוס ושאלת טריוויה קצרה בדרך לתחנה הבאה.']
+      pass: ['המשך המרוץ','תצוגה מקדימה בלבד: NIZ-4W7. בסיום אמיתי מופיעים גם רמז לאות הנסתרת, דילמת בונוס ושאלת טריוויה קצרה לפני החזרה למפת המרוץ.']
     };
     const buttons = Array.from(dialog.querySelectorAll('[data-demo]'));
     const choose = key => {
@@ -129,7 +131,7 @@ window.StationV5 = (() => {
         const option = el('button',answer,'btn ghost'); option.type = 'button';
         option.addEventListener('click', () => {
           $('trivia-feedback').textContent = i === correct ? 'נכון מאוד!' : `התשובה היא: ${answers[correct]}.`;
-          button.textContent = 'המשיכו לתחנה הבאה'; button.focus();
+          button.textContent = 'חזרו למפת המרוץ'; button.focus();
           for (const choice of choices) choice.disabled = true;
         });
         return option;

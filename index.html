@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#21835f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2321835f'/%3E%3Cpath d='M21 36Q13 15 44 16Q47 45 27 44L23 50' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
   <title>קיר הקולות של ניצנים | תחנה 04</title>
+<link rel="stylesheet" href="./css/race-assist.css">
+<script src="./js/race-assist.js"></script>
   <link rel="stylesheet" href="./css/tokens.css">
   <style>
   /* Rubik and Varela Round distributed under OFL-1.1. Exact licenses are below. */
@@ -144,10 +146,12 @@
   .race-finish-burst span { position: absolute; width: 10px; height: 12px; clip-path: inset(0 round 2px); }
   @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
 </style>
+<link rel="stylesheet" href="./css/race-free-entry.css">
+<script src="./js/race-free-entry.js" defer></script>
 </head>
 <body data-station="04">
 <header class="wrap top">
-  <div class="top-brand"><button type="button" class="logo" id="station-mark" aria-label="לוגו התחנה" aria-describedby="staff-hint"><svg width="27" height="27" fill="none" aria-hidden="true" viewBox="0 0 30 30"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg></button><span>מרוץ ניצנים<span class="event">יום הנערה</span><span class="staff-hint" id="staff-hint">מדריכות: לחיצה ארוכה על הסמל. במקלדת: Enter או רווח.</span></span></div><span class="station-tag">תחנה <bdi dir="ltr">04 / 06</bdi></span>
+  <div class="top-brand"><button type="button" class="logo race-official-brand" id="station-mark" aria-label="לוגו התחנה" aria-describedby="staff-hint"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button><span>מרוץ ניצנים<span class="event">יום הנערה</span><span class="staff-hint" id="staff-hint">מדריכות: לחיצה ארוכה על הסמל. במקלדת: Enter או רווח.</span></span></div><span class="station-tag">תחנה <bdi dir="ltr">04 / 06</bdi></span>
 </header>
 <button class="v5-splash" id="station-splash" type="button" aria-label="דלגו על מסך הכניסה" hidden>
   <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg>
@@ -155,6 +159,22 @@
 </button>
 <div class="wrap race-utility"><p class="race-clock" id="race-clock" hidden>זמן המרוץ <bdi id="race-elapsed" dir="ltr"></bdi></p><button type="button" id="sound-toggle" aria-pressed="false" aria-label="צלילים" hidden>צלילים: כבויים</button></div>
 <main class="wrap">
+<section data-race-entry aria-label="כינוי הקבוצה והדירוג">
+  <details>
+    <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
+    <p data-race-entry-help id="race-entry-help">בטלפון אחד לקבוצה: בחרו כינוי לפני הפעילות הראשונה. שאר הטלפונים יכולים להצטרף לפעילות בלי להירשם.</p>
+    <form novalidate>
+      <label for="race-entry-name">כינוי הקבוצה</label>
+      <input id="race-entry-name" type="text" dir="auto" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="race-entry-help race-entry-status">
+      <div class="race-entry-actions">
+        <button type="submit">הרשמה לדירוג והתחלת השעון</button>
+        <button type="button" data-race-local>שמירת כינוי בלי דירוג</button>
+      </div>
+    </form>
+    <p data-race-entry-status id="race-entry-status" role="status"></p>
+  </details>
+</section>
+
   <section class="hero" aria-labelledby="hero-title">
     <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">תחנת דיון והחלטה</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>אתן ועדת ההחלטה. שקלו כמה עמדות, תלו את ההחלטה שלכן וקראו איך צוותים אחרים הכריעו.</p><p class="value"><strong id="value-title">מנהיגות מוסרית ושיקול דעת</strong><span id="value-statement">שמעו את מי שתושפע מההחלטה לפני שתבחרו.</span></p></details></div>
     <div class="art" aria-hidden="true">
@@ -252,7 +272,7 @@
       <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: שמעתן את כל הקולות!</span></p>
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
-      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">לתחנה הבאה <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למסך הסיום במפת המרוץ</a>
+      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
       <details id="bonus-dilemma"><summary>עוד: אתגר בונוס</summary><p>מערכת הספרייה ממליצה רק על הספרים הפופולריים. הצעה אחת: להציג גם ספר אחד מפתיע. הצעה שנייה: לתת לקוראות לכבות את ההמלצות. בחרו עמדה, בקשו ממישהי לנמק את ההפך, ונסו לנסח פשרה.</p></details>
     </div>
   </section>

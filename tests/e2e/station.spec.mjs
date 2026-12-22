@@ -171,7 +171,7 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await page.locator('#keyword').fill('מעזות ביחד');
   await page.locator('#keyword-form button').click();
   await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
-  await expect(page.locator('#next-link')).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/');
+  await expect(page.locator('#next-link')).toHaveAttribute('href', 'https://nitzanim-learning.github.io/nitzanim-race-hub/');
 });
 
 test('PIN failure, explicit staff release and cross-tab progress do not overwrite other stations', async ({page, context}) => {
@@ -219,6 +219,8 @@ test('V5 greeting, timer, print, fresh wall notes and transition', async ({page,
   test.skip(!(await page.locator('#nitzi-greeting').count()),'V5 shell not activated');
   await page.evaluate(() => {
     localStorage.setItem('nitzanim_v1_team_name', 'שועלות החלל');
+    localStorage.setItem('nitzanim_v1_hub_registered_team', 'שועלות החלל');
+    localStorage.setItem('nitzanim_v1_start_time', '1700000000000');
     localStorage.setItem('nitzanim_v1_start_time', String(Date.now() - 85000));
   });
   await page.reload();
@@ -248,9 +250,9 @@ test('V5 greeting, timer, print, fresh wall notes and transition', async ({page,
   await audit(page);
   await page.locator('#trivia-answers button').first().click();
   await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
-  await context.route('**/nitzanim-race-05-social-circle/',route=>route.fulfill({body:'Station 05'}));
+  await context.route('**/nitzanim-race-hub/',route=>route.fulfill({body:'race map'}));
   await page.locator('#trivia-next').click();
-  await expect(page).toHaveURL('https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/');
+  await expect(page).toHaveURL('https://nitzanim-learning.github.io/nitzanim-race-hub/');
 });
 
 test('UX phases, exact missing requirements, and finish card', async ({page}) => {
@@ -312,7 +314,7 @@ test('UX phases, exact missing requirements, and finish card', async ({page}) =>
   await expect(page.locator('#pass-summary')).toHaveText('סיימתן');
   await expect(page.locator('#passed')).toContainText('הראו למדריכה');
   await expect(page.locator('#passed')).toContainText('שמרו את האות לסוף');
-  await expect(page.locator('#next-link')).toContainText('לתחנה הבאה');
+  await expect(page.locator('#next-link')).toContainText('למפת המרוץ');
   await expect(page.locator('.found-letter')).toHaveText('נ');
   await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();

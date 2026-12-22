@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const noteInput=$('wall-advice'), teamInput=$('wall-team'), submit=$('wall-submit');
   const flowTitle=$('tasks-title'), action=$('flow-action'), stepBadge=$('flow-step');
   const startDiscussion=$('start-discussion'), reveal=$('reveal-twist'), keywordSubmit=$('keyword-submit');
+  let assistedFlow=false;
   let screen='choose', savedPhase=null, interacted=false, resumedChecks=state.checks.some(Boolean), noteSaved=false, boardModeKnown=false, victoryPlayed=false;
   const steps={choose:1,decide:2,write:3,read:4,check:4};
   function syncKeyword(){
@@ -85,6 +86,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('back-to-choice').hidden=isLocked();
     $('twist-lock-note').hidden=!reveal.disabled||draft.revealed;
     syncKeyword();
+    updateAssist();
   }
   function go(next,focus=false){
     const changed=screen!==next;
@@ -100,7 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // The selected card and the last screen are separate: clicking a card does not open it.
     if(savedPhase==='choose')go('choose');
     else if(savedPhase==='decide'&&selectedCase())go('decide');
-    else if(['write','read','check'].includes(savedPhase)&&isLocked())go(savedPhase);
+    else if(['write','read','check'].includes(savedPhase)&&(isLocked()||assistedFlow))go(savedPhase);
     else if(resumedChecks)go('check');
     else if(isLocked())go(hasOwnNote()?'read':'write');
     else if(draft.initial&&selectedCase())go('decide'); // Older drafts without a phase.
@@ -133,7 +135,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const decisionLabel=()=>isLocked()?`${selectedCase().title}: ${finalOption().label}`:'';
   function saveDraft(){
     if(!decisionUI)return;
-    try{localStorage.setItem(draftKey,JSON.stringify({...draft,phase:screen,reason:noteInput.value,team:teamInput.value}));}catch{}
+    try{localStorage.setItem(draftKey,JSON.stringify({...draft,phase:screen,assistedFlow,reason:noteInput.value,team:teamInput.value}));}catch{}
   }
   function updateSubmit(){
     const reason=writePending?'מחכות לאישור שהפתק נשמר.':!boardModeKnown?'מחכות לטעינת הקיר.':!boardReady?'הקיר לא זמין לפרסום כרגע. רעננו את הקיר.':!isLocked()?'נעלו את ההחלטה בהסכמת כולן.':!teamInput.value?'בחרו את מספר הקבוצה.':tidy(noteInput.value).length<12?'כתבו נימוק של לפחות 12 תווים.':'';
@@ -259,6 +261,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           const has=id=>selected.options.some(o=>o.id===id);
           draft=makeDraft(selected.id);
           savedPhase=Object.hasOwn(steps,stored.phase)?stored.phase:null;
+          assistedFlow=stored.assistedFlow===true;
           if(has(stored.initial))draft.initial=stored.initial;
           draft.revealed=stored.revealed===true&&!!draft.initial;
           if(draft.revealed&&has(stored.final))draft.final=stored.final;
@@ -383,8 +386,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const progressHeaders=()=>({apikey:config.publishableKey,'Content-Type':'application/json'});
   const attempted=new Set();
   async function sendProgress(){
+    window.dispatchEvent(new Event('race:station-complete'));
     if(!progressOn||!shared||!navigator.onLine)return;
-    const name=v5.team();
+    const name=window.RaceFreeEntry?.progressTeam() || 'קבוצה';
     if(attempted.has(name))return;
     attempted.add(name);
     try{
@@ -422,7 +426,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(!state.unlocked)return;
     $('keyword-form').hidden=state.unlocked;$('passed').hidden=!state.unlocked;
     $('next-code').textContent=state.unlocked?config.nextCode:'';
-    $('next-link').href=config.nextStationUrl;
+    // The completion link points to the map; no station is the default successor.
     if(state.unlocked)go('done',focus);else syncFlow();
   }
   function unlock(staff=false){
@@ -433,6 +437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(!alreadyUnlocked&&!victoryPlayed){victoryPlayed=true;v4.play('victory');}
     v4.celebrate();v5.vibrate();
     if(!alreadyUnlocked)sendProgress();
+    updateAssist();
     if(!recorded)v4.toast('המעבר נפתח, אבל המכשיר לא שמר את סימון ההשלמה.');
   }
   checks.forEach((check,i)=>{check.checked=state.checks[i];check.addEventListener('change',()=>{
@@ -514,6 +519,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     else hintButton.textContent='רמז נוסף';
   });
   for(const group of ['tasks','wall','gate','checklist'])for(const kind of ['click','input'])$(group).addEventListener(kind,event=>{if(!hint.contains(event.target))armHint();});
+  const assistTargets=[['tasks',['choose','decide']],['wall',['write','read']],['gate',['check']]];
+  const assistButtons=assistTargets.map(([id,screens])=>[window.RaceAssist?.mount($(id),{
+    current:()=>!state.unlocked&&screens.includes(screen)?screen:null,
+    advance:current=>{
+      if(current==='choose'){
+        if(!selectedCase()&&!content?.dilemmas.length)return 'הדילמות עדיין לא נטענו. אפשר לנסות שוב בעוד רגע, או להשתמש בהנחיות הנייר.';
+        if(!selectedCase()){draft=makeDraft(content.dilemmas[0].id);paintCase();}
+      }
+      if(current==='check'){unlock(true);return;}
+      assistedFlow=true;
+      participant(({choose:'decide',decide:'write',write:'read',read:'check'})[current]);
+    },
+    description:()=> 'האישור עובר לשלב הבא בלי ליצור פתק, להסכים בשם הקבוצה או להעניק נקודות.',
+  }),screens]);
+  function updateAssist(){
+    for(const [button,screens] of assistButtons)if(button)button.hidden=state.unlocked||!screens.includes(screen);
+  }
   // Keep the hints close to the current task and out of the first screen until needed.
   resetHints();
   updateSubmit();updatePass();restoreFlow();$('wall-skeleton').hidden=false;
