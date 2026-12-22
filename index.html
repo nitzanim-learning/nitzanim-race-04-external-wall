@@ -123,6 +123,27 @@
     @media print { .print-line { min-block-size: 9mm; border-block-end: 1px solid #777; } }
   </style>
   <script src="./js/v5.js" defer></script>
+
+<style>
+  .race-finish-link {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    align-items: center;
+    margin-inline-start: .5rem;
+    padding-inline: .35rem;
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .race-finish-link { display: none; }
+  body:has(#next-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
+  .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+  .race-finish-burst span { position: absolute; width: 10px; height: 12px; clip-path: inset(0 round 2px); }
+  @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
+</style>
 </head>
 <body data-station="04">
 <header class="wrap top">
@@ -231,7 +252,7 @@
       <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: שמעתן את כל הקולות!</span></p>
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
-      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">לתחנה הבאה <span aria-hidden="true">←</span></a>
+      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">לתחנה הבאה <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למסך הסיום במפת המרוץ</a>
       <details id="bonus-dilemma"><summary>עוד: אתגר בונוס</summary><p>מערכת הספרייה ממליצה רק על הספרים הפופולריים. הצעה אחת: להציג גם ספר אחד מפתיע. הצעה שנייה: לתת לקוראות לכבות את ההמלצות. בחרו עמדה, בקשו ממישהי לנמק את ההפך, ונסו לנסח פשרה.</p></details>
     </div>
   </section>
@@ -482,5 +503,58 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
+
+<script>
+(() => {
+  const codeId = 'next-code';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const colors = ['#267654', '#ed9ab8', '#daa53c'];
+  const codeAlreadyVisible = code => code && code.textContent.trim() && code.getClientRects().length;
+  function watch() {
+    // Restoring an already-visible result should not replay the burst.
+    if (codeAlreadyVisible(document.getElementById(codeId)) || motion.matches) return;
+    const observer = new MutationObserver(() => {
+      const code = document.getElementById(codeId);
+      if (!codeAlreadyVisible(code)) return;
+      observer.disconnect();
+      if (motion.matches || document.hidden || !Element.prototype.animate) return;
+      requestAnimationFrame(() => burst(code));
+    });
+    observer.observe(document.querySelector('main') || document.body, {
+      childList: true, subtree: true, characterData: true, attributes: true,
+      attributeFilter: ['hidden', 'class', 'style', 'open']
+    });
+  }
+  function burst(code) {
+    if (motion.matches || !codeAlreadyVisible(code)) return;
+    const rect = code.getBoundingClientRect();
+    const x = Math.max(48, Math.min(innerWidth - 48, rect.left + rect.width / 2));
+    const y = Math.max(72, Math.min(innerHeight - 56, rect.top + rect.height / 2));
+    const layer = document.createElement('div');
+    layer.className = 'race-finish-burst';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    const spread = Math.min(118, 50 + rect.width / 3);
+    for (let i = 0; i < 14; i++) {
+      const particle = document.createElement('span');
+      const angle = (i + .25) * Math.PI / 7;
+      const dx = Math.cos(angle) * (spread + i % 3 * 13);
+      const dy = Math.sin(angle) * (47 + i % 3 * 12);
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      particle.style.background = colors[i % colors.length];
+      layer.append(particle);
+      particle.animate([
+        { transform: 'translate(0, 0) scale(.25)', opacity: 0 },
+        { transform: `translate(${dx * .72}px, ${dy * .8}px) rotate(40deg)`, opacity: 1, offset: .38 },
+        { transform: `translate(${dx}px, ${dy + 24}px) rotate(125deg) scale(.6)`, opacity: 0 }
+      ], { duration: 980, delay: i % 4 * 19, easing: 'ease-out', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), 1080);
+  }
+  // Defer first inspection until the station's own startup scripts have run.
+  document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
+})();
+</script>
 </body>
 </html>
