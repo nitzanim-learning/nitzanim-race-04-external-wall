@@ -161,39 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(word!==normalize(config.completionKeyword)){keywordFeedback.textContent='זו עדיין לא מילת המפתח. חפשו את פתק הרמז ונסו שוב.';return;}
     keywordFeedback.textContent='';unlock();
   });
-  const resetButton=$('reset-activity'), resetPanel=$('reset-confirmation');
-  function showReset(open){
-    if(!resetButton)return;
-    resetPanel.hidden=!open;resetButton.setAttribute('aria-expanded',String(open));
-  }
-  if(resetButton){
-    resetButton.hidden=false;
-    resetButton.addEventListener('click',()=>{
-      showReset(resetPanel.hidden);$('reset-result').textContent='';
-      if(!resetPanel.hidden)$('reset-cancel').focus();
-    });
-    $('reset-cancel').addEventListener('click',()=>{showReset(false);resetButton.focus();});
-    $('reset-accept').addEventListener('click',()=>{
-      if(!staffDialog.open||resetPanel.hidden)return;
-      if(writePending){$('reset-result').textContent='ממתינות לאישור שמירת הפתק. נסי שוב בעוד רגע.';return;}
-      let cleared=true;
-      try{localStorage.removeItem('nitzanim_v1_station04');}catch{cleared=false;}
-      try{sessionStorage.removeItem(draftKey);sessionStorage.removeItem(`${storage}_reported`);}catch{cleared=false;}
-      state.checks.fill(false);state.unlocked=false;state.staff=false;
-      checks.forEach(check=>{check.checked=false;});
-      $('keyword-form').reset();$('keyword-form').hidden=false;$('passed').hidden=true;
-      keywordFeedback.textContent='';showFeedback('');$('wall-form').reset();
-      reported.clear();draft={caseId:'',initial:'',final:'',revealed:false};
-      if(content){$('dilemma-choices').querySelectorAll('input').forEach(input=>{input.checked=false;});paintCase();}
-      render();showReset(false);resetButton.focus();
-      $('reset-result').textContent=cleared?'הפעילות אופסה במכשיר הזה. הפתקים והרמז נשארו על הקיר.':'הפעילות אופסה במסך, אבל הדפדפן לא אפשר למחוק את המצב השמור. אל תשתמשי במכשיר הזה לצוות הבא.';
-    });
-  }
-  init(()=>{
-    $('staff-clue').value=board.clue;$('clue-feedback').textContent='';
-    if(resetButton){showReset(false);$('reset-result').textContent='';}
-    renderStaff();staffDialog.showModal();
-  });
+  init(()=>{$('staff-clue').value=board.clue;$('clue-feedback').textContent='';renderStaff();staffDialog.showModal();});
   $('staff-unlock').addEventListener('click',()=>{staffDialog.close();unlock(true);});
   $('staff-close').addEventListener('click',()=>staffDialog.close());
   $('clue-form').addEventListener('submit',e=>{
