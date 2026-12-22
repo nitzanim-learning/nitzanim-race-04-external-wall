@@ -5,6 +5,8 @@ const done = 'nitzanim_v1_station04_complete';
 const site = process.env.STATION_URL || 'http://127.0.0.1:4174/';
 const origin = new URL(site).origin;
 let browserErrors, writes, wallNotes, progressWrites;
+const ux = async page => !!await page.locator('#stage-choose').count();
+const maybeClick = async (page,id) => { if(await ux(page)) await page.locator(`#${id}`).click(); };
 
 test.beforeEach(async ({page, context}) => {
   browserErrors = []; writes = []; wallNotes = []; progressWrites = [];
@@ -61,6 +63,7 @@ async function roles(page, size = 3) {
 }
 async function choose(page) {
   await page.locator('#dilemma-choices input').first().check();
+  await maybeClick(page,'start-discussion');
   await page.locator('#initial-choices input').first().check();
   await page.locator('#reveal-twist').click();
   await page.locator('#final-choices input').last().check();
@@ -77,6 +80,7 @@ test('RTL, map, muted sound, accessible discussion and responsive fit', async ({
   await expect(page.locator('#station-toast')).toContainText('הגדרות הנגישות');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await audit(page);
+  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); }
   await page.locator('#discussion-open').click();
   await expect(page.locator('#discussion-dialog')).toBeVisible();
   await expect(page.locator('#discussion-modal-copy')).toHaveText(await page.locator('#discussion-question').textContent());
@@ -100,12 +104,13 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await expect(page.locator('#lock-choice')).toBeDisabled();
   await expect(page.locator('#wall-submit')).toBeDisabled();
   await approvals.nth(2).check(); await page.locator('#lock-choice').click();
-  await expect(page.locator('#wall-submit')).toBeEnabled();
+  if(!(await ux(page))) await expect(page.locator('#wall-submit')).toBeEnabled();
   await page.locator('#revise-choice').click();
   await expect(page.locator('#agreement-list input:checked')).toHaveCount(0);
   await expect(page.locator('#wall-submit')).toBeDisabled();
   for (const input of await approvals.all()) await input.check();
   await page.locator('#lock-choice').click();
+  await maybeClick(page,'to-note');
   await page.locator('#wall-team').selectOption('8');
   await page.locator('#wall-advice').fill('הנימוק הזה שייך לקבוצה שעבדה קודם.');
   await page.locator('#wall-team').selectOption('9');
@@ -115,8 +120,9 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   if (newRound) await roles(page);
   for (const input of await approvals.all()) await input.check();
   await page.locator('#lock-choice').click();
+  await maybeClick(page,'to-note');
   await page.locator('#wall-advice').fill('בחרנו בדרך הזו כדי להתחשב בכולן.');
-  if (!process.env.STATION_URL) {
+  if (!process.env.STATION_URL || await ux(page)) {
     await page.locator('#wall-submit').click();
     await expect(page.locator('#post-feedback')).toContainText('הפתק נתלה');
     if (newRound) await expect(page.locator('#wall-list li')).toHaveAttribute('data-new', 'true');
@@ -133,10 +139,16 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#wall-status')).toContainText('אין קליטה');
+  if(await ux(page)) {
+    if(await page.locator('#wall-reading').isVisible()) await page.locator('#back-to-note').click();
+    await expect(page.locator('#wall-advice')).toHaveValue(draft);
+    await page.locator('#back-to-discussion').click();
+  }
   await expect(page.locator('#revise-choice')).toBeVisible();
   await expect(page.locator('#agreement-list input:checked')).toHaveCount(3);
   await expect(page.locator('#wall-advice')).toHaveValue(draft);
   await expect(page.locator('#wall-submit')).toBeDisabled();
+  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); await page.locator('#read-finished').click(); }
   await page.locator('#task-person').check(); await page.locator('#task-advice').check(); await page.locator('#task-read').check();
   await page.locator('#keyword').fill('מעזות ביחד');
   await page.locator('#keyword-form button').click();
@@ -199,6 +211,7 @@ test('V5 greeting, timer, print, fresh wall notes and transition', async ({page,
   await expect(page.locator('.print-station')).toBeVisible();
   await expect(page.locator('#wall')).toBeHidden();
   await page.emulateMedia({media:'screen'});
+  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); }
   wallNotes.push({team:10,person:'החלטה חדשה',advice:'קראנו את הטיעונים של כולן.'});
   await page.locator('#wall-refresh').click();
   await expect(page.locator('#wall-list li')).toHaveAttribute('data-new','true');
@@ -220,4 +233,88 @@ test('V5 greeting, timer, print, fresh wall notes and transition', async ({page,
   await context.route('**/nitzanim-race-05-social-circle/',route=>route.fulfill({body:'Station 05'}));
   await page.locator('#trivia-next').click();
   await expect(page).toHaveURL('https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/');
+});
+
+test('UX phases, exact missing requirements, and finish card', async ({page}) => {
+  test.skip(!(await ux(page)), 'UX shell not activated');
+  await expect(page.locator('#flow-action')).toHaveText('בחרו דילמה אחת.');
+  await expect(page.locator('#checklist')).toBeHidden();
+  await expect(page.locator('#wall')).toBeHidden();
+  await expect(page.locator('#finish')).toBeHidden();
+  await expect(page.locator('#start-discussion')).toBeDisabled();
+  await expect(page.locator('#choice-lock-note')).toContainText('בחרו דילמה');
+  await page.locator('#dilemma-choices input').first().check();
+  await expect(page.locator('#dilemma-choices label:has(input:checked) .selected-word')).toBeVisible();
+  await page.locator('#start-discussion').click();
+  await expect(page.locator('#stage-choose')).toBeHidden();
+  await expect(page.locator('#reveal-twist')).toBeDisabled();
+  await expect(page.locator('#twist-lock-note')).toContainText('בחרו עמדה ראשונה');
+  await page.locator('#initial-choices input').first().check();
+  await page.locator('#reveal-twist').click();
+  await page.locator('#final-choices input').first().check();
+  await page.locator('#team-size').selectOption('2');
+  await expect(page.locator('#checklist')).toBeHidden();
+  await audit(page);
+  await roles(page,2);
+  for(const input of await page.locator('#agreement-list input').all()) await input.check();
+  await page.locator('#lock-choice').click();
+  await page.locator('#to-note').click();
+  await expect(page.locator('#wall-status')).toContainText('קיר משותף');
+  await expect(page.locator('#wall-lock-note')).toContainText('מספר הקבוצה');
+  await expect(page.locator('#wall-reading')).toBeHidden();
+  await page.locator('#wall-team').selectOption('9');
+  await expect(page.locator('#wall-lock-note')).toContainText('נימוק');
+  await audit(page);
+  await page.locator('#wall-advice').fill('בחרנו בדרך הזאת כדי לשמוע את כולן.');
+  await page.locator('#wall-submit').click();
+  await expect(page.locator('#post-feedback')).toContainText('הפתק נתלה');
+  await page.locator('#to-reading').click();
+  await expect(page.locator('#wall-form')).toBeHidden();
+  await expect(page.locator('#reading-alt')).toBeVisible();
+  await expect(page.locator('#checklist')).toBeHidden();
+  await page.locator('#read-finished').click();
+  await expect(page.locator('#keyword-submit')).toBeDisabled();
+  await expect(page.locator('#keyword-lock-note')).toContainText('קראו שני פתקים');
+  for(const id of ['task-person','task-advice','task-read']) await page.locator(`#${id}`).check();
+  await expect(page.locator('#checklist .done-word:visible')).toHaveCount(3);
+  await expect(page.locator('#keyword-lock-note')).toContainText('הקלידו');
+  await audit(page);
+  await page.locator('#keyword').fill('טעות');
+  await page.locator('#keyword-submit').click();
+  await expect(page.locator('#keyword-feedback')).toContainText('לא מילת המפתח');
+  await page.locator('#keyword').fill('מעזות ביחד');
+  await page.locator('#keyword-submit').click();
+  await expect(page.locator('#pass-summary')).toHaveText('סיימתן');
+  await expect(page.locator('#passed')).toContainText('הראו למדריכה');
+  await expect(page.locator('#passed')).toContainText('שמרו את האות לסוף');
+  await expect(page.locator('#next-link')).toContainText('לתחנה הבאה');
+  await expect(page.locator('.found-letter')).toHaveText('נ');
+  await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await audit(page);
+  if(process.env.STATION_SCREENSHOTS) await page.locator('#finish').screenshot({path:`/downloads/station04-finish-${page.viewportSize().width}.png`});
+});
+
+test('device-only wall is labelled and touch targets fit', async ({page}) => {
+  test.skip(!(await ux(page)), 'UX shell not activated');
+  // Isolate service worker from the mock mode; offline persistence is tested separately.
+  const isolated = await page.context().browser().newContext({viewport:page.viewportSize(),serviceWorkers:'block',reducedMotion:'reduce'});
+  await isolated.route('**/data/config.json', route => route.fulfill({json:{provider:'local'}}));
+  await isolated.route(url=>url.origin!==origin, route=>route.abort());
+  const local=await isolated.newPage();
+  try {
+    await local.goto(site);
+    await expect(local.locator('#dilemma-choices input').first()).toBeVisible();
+    await local.locator('#backup summary').click();
+    await expect(local.locator('#backup-copy')).toContainText('הקיר המקומי עובד בלי קליטה');
+    await local.locator('#backup summary').click();
+    const undersized=await local.evaluate(()=>Array.from(document.querySelectorAll('button,a,summary,.choice-grid label')).flatMap(el=>{
+      const box=el.getBoundingClientRect();return box.width&&box.height&&(box.width<44||box.height<44)?[el.id||el.textContent]:[];
+    }));
+    expect(undersized).toEqual([]);
+    if(process.env.STATION_SCREENSHOTS) await local.screenshot({path:`/downloads/station04-start-${local.viewportSize().width}.png`,fullPage:true});
+    await local.locator('#backup summary').click();
+    await local.locator('#paper-route').click();
+    await expect(local.locator('#wall-status')).toContainText('הפתקים נשמרים רק במכשיר הזה');
+  } finally { await isolated.close(); }
 });
