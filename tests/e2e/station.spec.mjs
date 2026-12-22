@@ -6,7 +6,7 @@ const site = process.env.STATION_URL || 'http://127.0.0.1:4174/';
 const origin = new URL(site).origin;
 let browserErrors, writes, wallNotes, progressWrites;
 const ux = async page => !!await page.locator('#stage-choose').count();
-const onlineCopy = async page => !!await page.locator('script[src$="wall-online.js"]').count();
+const onlineCopy = async page => !!await page.locator('script[src$="wall-online.js"],script[src$="wall-guide.js"]').count();
 const maybeClick = async (page,id) => { if(await ux(page)) await page.locator(`#${id}`).click(); };
 
 test.beforeEach(async ({page, context}) => {
@@ -269,6 +269,13 @@ test('UX phases, exact missing requirements, and finish card', async ({page}) =>
   await expect(page.locator('#twist-lock-note')).toContainText('בחרו עמדה ראשונה');
   await page.locator('#initial-choices input').first().check();
   await page.locator('#reveal-twist').click();
+  if(await page.locator('#initial-context').count()){
+    await expect(page.locator('#initial-context')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#initial-choices')).toBeHidden();
+    await page.locator('#initial-context summary').first().click();
+    await expect(page.locator('#initial-choices')).toBeVisible();
+    await page.locator('#initial-context summary').first().click();
+  }
   await page.locator('#final-choices input').first().check();
   await page.locator('#team-size').selectOption('2');
   await expect(page.locator('#checklist')).toBeHidden();
