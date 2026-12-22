@@ -87,12 +87,10 @@
     .flow-panel, #checklist { margin-top:1.1rem; }
     .now { background:var(--paper); color:var(--ink); border:2px solid var(--outline); border-radius:1rem; padding:.85rem 1rem; }
     .now-action { margin-top:.65rem; font-size:1.18rem; font-weight:750; }
-    .flow-backup { margin-top:.85rem; }
-    .flow-backup[open] > p { margin:.2rem 0 .6rem; }
     .flow-start:has(.dilemma:not([hidden])) .dilemma { margin-top:.85rem; }
     .flow-start :is(summary,select), .flow-panel :is(summary,select), #checklist label, dialog button { min-block-size:44px; min-inline-size:44px; }
     .hero-more summary, .flow-start summary, .flow-panel summary { min-block-size:44px; width:fit-content; max-width:100%; padding-block:.6rem; font-weight:750; cursor:pointer; }
-    .flow-start .quiet, .flow-panel .quiet, #checklist small, .flow-backup, .flow-panel .subtitle, .flow-panel .mode { font-size:1rem; line-height:1.55; }
+    .flow-start .quiet, .flow-panel .quiet, #checklist small, .flow-panel .subtitle, .flow-panel .mode { font-size:1rem; line-height:1.55; }
     .flow-panel .quiet, #checklist small { color:var(--ink); }
     .dilemma .quiet { color:#f1f9f3; }
     .flow-helper { margin-block:.4rem; }
@@ -141,14 +139,13 @@
       <div class="card three"><svg fill="none" viewBox="0 0 56 45"><path stroke="#174e38" stroke-linejoin="round" stroke-width="4" d="m28 2 5 16 17 5-17 5-5 15-5-15-17-5 17-5z"/></svg></div>
     </div>
   </section>
-  <noscript><p class="noscript">כדי לפרסם פתק ולהקליד מילת מפתח הפעילו JavaScript. אפשר גם לבצע את המשימה עם פתקים מנייר ולבקש את כרטיס המעבר מהמדריכה.</p></noscript>
+  <noscript><p class="noscript">כדי להפעיל את התחנה, הפעילו JavaScript בדפדפן.</p></noscript>
   <section class="section flow-start" id="tasks" aria-labelledby="tasks-title">
     <div class="now"><div class="step-head"><span class="step-badge" id="flow-step" aria-hidden="true">1 / 4</span><h2 id="tasks-title" tabindex="-1">מה עושים עכשיו</h2></div>
       <p class="now-action" id="flow-action" role="status">בחרו דילמה אחת.</p>
     </div>
-    <details class="backup flow-backup" id="backup"><summary>אין קליטה?</summary><p id="backup-copy">כתבו את הבחירה והנימוק על נייר והראו את הפתק למדריכה. בקשו שני פתקים לקריאה ואת רמז המעבר.</p><div class="buttons"><button id="paper-route" class="btn ghost" type="button">כתבנו פתק על נייר</button><button id="print-backup" class="btn ghost" type="button">הדפיסו את דף הגיבוי</button></div></details>
     <div class="skeleton" id="dilemma-skeleton" aria-hidden="true" hidden></div>
-    <p id="dilemma-fallback" class="backup">אם הדילמות לא נטענות, דונו על נייר: כלי הקבלה למעבדת הקוד ממליץ פחות על תלמידות שבבית הספר שלהן אין חוג קוד. האם תשתמשו בכלי עם אפשרות ערעור, תתנו משימה בעילום שם או תגרילו בין מי שעומדות בתנאי הסף? עכשיו מתברר שמי שלא תתקבל לא תקבל הסבר אוטומטי. אחרי העדכון, דונו על פרטיות, שוויון וחדשנות. כל אחת מסמנת הסכמה על הפתק לפני שמוסרות אותו למדריכה.</p>
+    <p id="dilemma-fallback" class="backup">הדילמות לא נטענו. רעננו את הדף.</p>
     <div class="dilemma" id="dilemma-box" hidden>
       <div id="stage-choose"><fieldset class="choices"><legend>דילמות לבחירה</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
         <button class="btn" id="start-discussion" type="button" aria-describedby="choice-lock-note" disabled>לדילמה שבחרתן</button><p class="quiet flow-helper" id="choice-lock-note">בחרו דילמה כדי להמשיך.</p></div>
@@ -210,7 +207,7 @@
   </section>
   <section class="section gate" id="checklist" aria-labelledby="checklist-title" hidden>
     <h3 id="checklist-title">צ׳ק-ליסט לסיום</h3>
-    <p class="subtitle">סמנו רק מה שעשיתן, גם אם עבדתן על נייר.</p>
+    <p class="subtitle">סמנו רק מה שעשיתן, לפני שתבדקו את הרמז.</p>
     <div class="task-grid">
       <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>בחרנו אחרי העדכון, בדקנו השפעות וכולנו הסכמנו.</small></span></label>
       <label class="task"><input type="checkbox" id="task-advice"><span><strong>נימקנו את הבחירה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>תלינו פתק על הקיר או מסרנו אותו למדריכה.</small></span></label>
@@ -289,7 +286,7 @@
   <p id="trivia-feedback" role="status"></p><button type="button" class="btn ghost" id="trivia-next">דלגו ועברו</button>
 </dialog>
 <div class="v5-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
-<script src="./js/wall-ux.js" defer></script>
+<script src="./js/wall-online.js" defer></script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
