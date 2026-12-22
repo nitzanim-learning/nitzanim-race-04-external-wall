@@ -1,7 +1,6 @@
 'use strict';
 /* Event convenience only: source is public. Never reuse this PIN. */
 window.NitzanimGatekeeper = (() => {
-  const STAFF_PIN = '2912';
   const fallback = {title:'קיר הקולות של ניצנים',provider:'local',apiUrl:'',publishableKey:'',adminUrl:'',
     completionKeyword:'מעזות ביחד',nextStationUrl:'https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/',nextCode:'NIZ-4W7'};
   const key = 'nitzanim_v1_station04';
@@ -21,7 +20,14 @@ window.NitzanimGatekeeper = (() => {
     logo.setAttribute('aria-haspopup','dialog');
     logo.addEventListener('keydown', e => { if (e.key!=='Enter' && e.key!==' ') return; e.preventDefault(); if (!e.repeat) { open(); pin.focus(); } });
     $('staff-cancel').addEventListener('click',()=>modal.close());
-    $('staff-form').addEventListener('submit',e=>{ e.preventDefault(); if (pin.value.trim()!==STAFF_PIN) { $('staff-message').textContent='הקוד לא מתאים. נסו שוב.'; pin.select(); return; } modal.close(); openStaff(); });
+    $('staff-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      let valid=false;
+      try { valid=await window.RaceAssist?.verifyLocalPin(pin.value); } catch { /* Keep the tools closed. */ }
+      if(!modal.open)return;
+      if(!valid){$('staff-message').textContent='הקוד לא מתאים. נסו שוב.';pin.select();return;}
+      pin.value='';modal.close();openStaff();
+    });
   }
   return {fallback,normalize,read,save,init};
 })();

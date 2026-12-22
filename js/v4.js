@@ -96,12 +96,25 @@ window.StationV4 = (() => {
     setTimeout(() => watcher.disconnect(), 1800);
   }
 
+  function animateStage(element) {
+    if (reduce.matches || !element.isConnected || !element.getClientRects().length) return;
+    element.classList.remove('stage-change');
+    element.getBoundingClientRect();
+    element.classList.add('stage-change');
+  }
+
   function stage(element, change) {
     if (!reduce.matches && typeof document.startViewTransition === 'function') {
-      document.startViewTransition(change);
+      const transition = document.startViewTransition(change);
+      // A viewport resize can cancel the animation without canceling the step.
+      void transition.ready.catch(async error => {
+        if (error.name !== 'InvalidStateError' && error.name !== 'AbortError') throw error;
+        await transition.updateCallbackDone;
+        animateStage(element);
+      });
     } else {
       change();
-      if (!reduce.matches) { element.classList.remove('stage-change'); element.getBoundingClientRect(); element.classList.add('stage-change'); }
+      animateStage(element);
     }
   }
 
