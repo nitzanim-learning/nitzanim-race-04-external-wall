@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_v4_1';
+const cacheName = 'nitzanim_v1_station04_shell_v4_2';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
 const assets = ['./css/tokens.css', './css/v4.css', './js/v4.js', './js/gatekeeper.js', './js/wall-v4.js'];

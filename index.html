@@ -72,7 +72,7 @@
   .consensus select{display:block;margin:5px 0 10px;min-width:48px;min-height:48px;padding:6px 9px;border-radius:8px;font:inherit;color:#102e25;background:#fff}
   .consensus .choices{margin-block:9px}.consensus .btn{margin-top:7px}.consensus .btn:disabled{opacity:1;color:#334155;background:#e2e8f0;border-color:#94a3b8;cursor:not-allowed}
   .consensus .lock-status{color:var(--station-accent);font-weight:700;min-height:1.5em}
-  .hero .art .card{max-width:42%}
+  .hero .art .card{max-width:40%}.hero .art .card.one{right:5%}.pass{position:relative;isolation:isolate;overflow:clip}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
   </style>
   <link rel="stylesheet" href="./css/v4.css">
@@ -87,7 +87,7 @@
 <main class="wrap">
   <section class="hero" aria-labelledby="hero-title">
     <div><span class="kicker">לוח משותף לכל הצוותים</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><p>אתן ועדת ההחלטה. שקלו כמה עמדות, תלו את ההחלטה שלכן וקראו איך צוותים אחרים הכריעו.</p><p class="value"><strong id="value-title">מנהיגות מוסרית ושיקול דעת</strong><span id="value-statement">שמעו את מי שתושפע מההחלטה לפני שתבחרו.</span></p><a class="btn" href="#tasks">מתחילות במשימה <span aria-hidden="true">↓</span></a></div>
-    <div class="art" aria-hidden="true"><canvas id="celebration" hidden></canvas>
+    <div class="art" aria-hidden="true">
       <div class="card one"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linejoin="round" stroke-width="4" d="M27 40 7 22C-5 10 11-3 23 8l4 5 5-5c11-10 27 3 17 14z"/></svg></div>
       <div class="card two"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linecap="round" stroke-width="4" d="M10 13h35m-35 9h35m-35 9h24"/></svg></div>
       <div class="card three"><svg fill="none" viewBox="0 0 56 45"><path stroke="#174e38" stroke-linejoin="round" stroke-width="4" d="m28 2 5 16 17 5-17 5-5 15-5-15-17-5 17-5z"/></svg></div>
@@ -165,7 +165,7 @@
     <div class="step-head"><span class="step-badge" aria-hidden="true">03</span><h2 id="gate-title">מצאתן את הרמז?</h2></div>
     <p class="subtitle">אחרי שסימנתן את הצ'ק-ליסט, הקלידו את מילת המפתח שהמדריכות השאירו בלוח.</p>
     <form id="keyword-form"><label for="keyword">מילת המפתח</label><input id="keyword" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבו את הרמז כאן"><button type="submit" class="btn">בדקו את הרמז</button><p id="keyword-feedback" class="feedback" role="status"></p></form>
-    <div id="passed" class="pass" role="status" hidden><strong id="pass-summary" tabindex="-1">המעבר נפתח!</strong><p>זהו קוד המעבר של התחנה:</p><code id="next-code" dir="ltr"></code><a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">עברו לתחנה הבאה <span aria-hidden="true">←</span></a></div>
+    <div id="passed" class="pass" role="status" hidden><canvas id="celebration" aria-hidden="true" hidden></canvas><strong id="pass-summary" tabindex="-1">המעבר נפתח!</strong><p>זהו קוד המעבר של התחנה:</p><code id="next-code" dir="ltr"></code><a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">עברו לתחנה הבאה <span aria-hidden="true">←</span></a></div>
   </section>
 </main>
 <footer class="wrap footer"><span>ניצנים · מרוץ יום הנערה</span><span>קיר הקולות · תחנה 04</span></footer>
