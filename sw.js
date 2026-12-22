@@ -1,8 +1,8 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_v4_2';
+const cacheName = 'nitzanim_v1_station04_shell_v5_1';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
-const assets = ['./css/tokens.css', './css/v4.css', './js/v4.js', './js/gatekeeper.js', './js/wall-v4.js'];
+const assets = ['./css/tokens.css', './css/v4.css', './js/v4.js', './js/gatekeeper.js', './js/wall-v5.js', './js/v5.js', './css/v5.css', './css/nitzi.svg', './css/secular-he.woff2', './css/secular-lat.woff2'];
 const data = ['./data/config.json', './data/dilemmas-v3.json'];
 const href = path => new URL(path, scope).href;
 
