@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const {fallback,normalize,read,save,init}=window.NitzanimGatekeeper;
   const storage='nitzanim_v1_station04_wall';
   const state=read();
-  let config={...fallback}, board={notes:[],clue:''}, shared=false, storageWorks=true, writePending=false;
+  let config={...fallback}, board={notes:[],clue:''}, shared=false, storageWorks=true, writePending=false, boardReady=false;
   const reported=new Set();
   const checks=['task-person','task-advice','task-read'].map($);
   const postFeedback=$('post-feedback'), keywordFeedback=$('keyword-feedback'), staffDialog=$('staff-wall');
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     catch {storageWorks=false;}
     return {notes:[],clue:''};
   }
-  function localWrite(){try{localStorage.setItem(storage,JSON.stringify(board));return true;}catch{storageWorks=false;mode('אי אפשר לשמור פתקים במכשיר זה. עברו ללוח מנייר.',false);return false;}}
+  function localWrite(){try{localStorage.setItem(storage,JSON.stringify(board));return true;}catch{storageWorks=false;boardReady=false;updateSubmit();mode('אי אפשר לשמור פתקים במכשיר זה. עברו ללוח מנייר.',false);return false;}}
   const showFeedback=(text,success=false)=>{postFeedback.textContent=text;postFeedback.classList.toggle('success',success);};
   const mode=(text,live)=>{$('wall-status').textContent=text;$('wall-status').dataset.live=String(live);};
   const tidy=text=>String(text??'').trim().replace(/\s+/gu,' ');
@@ -23,6 +23,77 @@ document.addEventListener('DOMContentLoaded', async () => {
     return !/(https?:|www\.|@|(?:[+\d][\s().-]*){7}|(?:^|[\s!,.?])(?:זונה|כלבה|מטומטמת|תתאבדי|fuck|bitch)(?=$|[\s!,.?]))/iu.test(text);
   };
   function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
+  const decisionUI=$('dilemma-box');
+  const draftKey=`${storage}_dilemma_draft`;
+  const noteInput=$('wall-advice'), teamInput=$('wall-team'), submit=$('wall-submit');
+  let content=null, draft={caseId:'',initial:'',final:'',revealed:false};
+  const selectedCase=()=>content?.dilemmas.find(d=>d.id===draft.caseId);
+  const finalLabel=()=>selectedCase()?.options.find(o=>o.id===draft.final)?.label;
+  const decisionLabel=()=>finalLabel()?`${selectedCase().title}: ${finalLabel()}`:'';
+  function saveDraft(){
+    if(!decisionUI)return;
+    try{sessionStorage.setItem(draftKey,JSON.stringify({...draft,reason:noteInput.value,team:teamInput.value}));}catch{}
+  }
+  function updateSubmit(){submit.disabled=writePending||!boardReady||(!!decisionUI&&!content);}
+  function radios(container,name,options,chosen,onPick){
+    container.replaceChildren(...options.map(option=>{
+      const label=node('label'), input=node('input');
+      input.type='radio';input.name=name;input.value=option.id;input.checked=option.id===chosen;
+      input.addEventListener('change',()=>onPick(option.id));label.append(input,node('span',option.label));return label;
+    }));
+  }
+  function syncSummary(){$('decision-summary').textContent=decisionLabel()||'בחרו עמדה סופית בחלק הראשון.';}
+  function paintCase(){
+    const selected=selectedCase(), detail=$('dilemma-detail'), reveal=$('reveal-twist'), twist=$('twist-panel');
+    detail.hidden=!selected;syncSummary();if(!selected)return;
+    $('dilemma-title').textContent=selected.title;$('dilemma-situation').textContent=selected.situation;
+    $('dilemma-perspectives').replaceChildren(...selected.perspectives.map(p=>node('li',p)));
+    $('dilemma-twist').textContent=selected.twist;twist.hidden=!draft.revealed;
+    reveal.disabled=!draft.initial;reveal.hidden=draft.revealed;reveal.setAttribute('aria-expanded',String(draft.revealed));
+    radios($('initial-choices'),'initial-stance',selected.options,draft.initial,id=>{
+      draft.initial=id;reveal.disabled=false;saveDraft();
+    });
+    radios($('final-choices'),'final-stance',selected.options,draft.final,id=>{
+      draft.final=id;syncSummary();saveDraft();
+    });
+  }
+  async function loadDilemmas(){
+    if(!decisionUI)return;
+    const controller=new AbortController(), deadline=setTimeout(()=>controller.abort(),2500);
+    try{
+      const response=await fetch('./data/dilemmas.json',{signal:controller.signal});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(!Array.isArray(data.dilemmas)||data.dilemmas.length<2||!data.value?.statement||!data.value.title||!data.discussion)return;
+      content=data;
+      $('value-title').textContent=data.value.title;$('value-statement').textContent=data.value.statement;
+      $('discussion-question').textContent=data.discussion;
+      try{
+        const stored=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+        const selected=data.dilemmas.find(d=>d.id===stored?.caseId);
+        if(selected){
+          const has=id=>selected.options.some(o=>o.id===id);
+          draft={caseId:selected.id,initial:has(stored.initial)?stored.initial:'',final:'',revealed:stored.revealed===true&&has(stored.initial)};
+          if(draft.revealed&&has(stored.final))draft.final=stored.final;
+          noteInput.value=typeof stored.reason==='string'?stored.reason.slice(0,240):'';
+          if(Array.from(teamInput.options).some(option=>option.value===stored.team))teamInput.value=stored.team;
+        }
+      }catch{}
+      radios($('dilemma-choices'),'dilemma-case',data.dilemmas.map(d=>({id:d.id,label:d.title})),draft.caseId,id=>{
+        draft={caseId:id,initial:'',final:'',revealed:false};noteInput.value='';saveDraft();paintCase();
+      });
+      $('reveal-twist').addEventListener('click',()=>{
+        if(!draft.initial)return;draft.revealed=true;saveDraft();paintCase();$('twist-panel').focus();
+      });
+      noteInput.addEventListener('input',saveDraft);teamInput.addEventListener('change',saveDraft);
+      paintCase();decisionUI.hidden=false;$('dilemma-fallback').hidden=true;
+    }catch{}finally{clearTimeout(deadline);updateSubmit();}
+  }
+  function resetNote(form){
+    if(!decisionUI){form.reset();return;}
+    noteInput.value='';
+    try{sessionStorage.removeItem(draftKey);}catch{}
+  }
   function persistReport(team){reported.add(team);try{sessionStorage.setItem(`${storage}_reported`,JSON.stringify([...reported]));}catch{}}
   try{for(const n of JSON.parse(sessionStorage.getItem(`${storage}_reported`)||'[]'))reported.add(n);}catch{}
   function render(){
@@ -71,9 +142,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   async function refresh(){
     if(!shared)return;
-    if(!navigator.onLine){mode('אין קליטה. מוצג העותק האחרון שנטען, אם קיים. השתמשו בפתקים מנייר עד שהחיבור יחזור.',false);return;}
-    try{const data=await api('wall_read');if(!data||!Array.isArray(data.notes))throw Error('response');board={notes:data.notes,clue:typeof data.clue==='string'?data.clue:''};try{localStorage.setItem(`${storage}_snapshot`, JSON.stringify(board));}catch{} mode('לוח משותף לכל הקבוצות · מתעדכן אוטומטית',true);render();}
-    catch{mode('הלוח המשותף לא זמין כרגע. פתקים חדשים לא נשמרים עד שהחיבור חוזר. אפשר לעבור לפתקים מנייר.',false);}
+    if(!navigator.onLine){boardReady=false;updateSubmit();mode('אין קליטה. אם נשמר עותק, הוא מוצג כאן. כתבו על נייר עד שהחיבור יחזור.',false);return;}
+    try{const data=await api('wall_read');if(!data||!Array.isArray(data.notes))throw Error('response');board={notes:data.notes,clue:typeof data.clue==='string'?data.clue:''};try{localStorage.setItem(`${storage}_snapshot`, JSON.stringify(board));}catch{} boardReady=true;updateSubmit();mode('לוח משותף לכל הקבוצות · מתעדכן אוטומטית',true);render();}
+    catch{boardReady=false;updateSubmit();mode('הלוח המשותף לא זמין כרגע. אי אפשר לתלות בו פתק. כתבו על נייר, או רעננו את הקיר אחרי שהחיבור יחזור.',false);}
   }
   function updatePass(focus=false){
     if(!state.unlocked)return;
@@ -105,24 +176,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   for(let i=1;i<=30;i++){const option=node('option',`קבוצה ${i}`);option.value=String(i);$('wall-team').append(option);}
   $('wall-form').addEventListener('submit',async e=>{
     e.preventDefault();if(writePending)return;
-    const team=Number($('wall-team').value), person=tidy($('wall-person').value), advice=tidy($('wall-advice').value);
-    if(!Number.isInteger(team)||team<1||team>30||!person||!advice){showFeedback('מלאו את מספר הקבוצה ושני חלקי הפתק.');return;}
+    if(!boardReady){showFeedback('הלוח לא זמין. העבירו את הפתק למדריכה על נייר.');return;}
+    const team=Number(teamInput.value), person=tidy(decisionUI?decisionLabel():$('wall-person').value), advice=tidy(noteInput.value);
+    if(decisionUI&&(!draft.revealed||!person)){showFeedback('בחרו עמדה סופית אחרי שחשפתן את העדכון.');$('dilemma-box').scrollIntoView({block:'start'});return;}
+    if(!Number.isInteger(team)||team<1||team>30||!person||!advice){showFeedback('מלאו את מספר הקבוצה ואת הנימוק שלכן.');return;}
+    if(decisionUI&&advice.length<12){showFeedback('כתבו משפט קצר שמסביר למי הבחירה עוזרת ומה החיסרון שלה.');noteInput.focus();return;}
     if(!allowed(person,advice)){showFeedback('הסירו קישורים, פרטי קשר או ניסוח פוגעני ונסו שוב.');return;}
     const duplicate='לקבוצה הזו כבר יש פתק. פנו למדריכה אם צריך לתקן אותו.';
     if(!shared){
       if(board.notes.some(note=>note.team===team)){showFeedback(duplicate);return;}
       board.notes.push({team,person,advice});if(!localWrite()){board.notes.pop();showFeedback('הפתק לא נשמר. כתבו אותו על נייר.');return;}
-      render();showFeedback('הפתק נתלה בלוח במכשיר הזה.',true);e.target.reset();return;
+      render();showFeedback('הפתק נתלה בלוח במכשיר הזה.',true);resetNote(e.target);return;
     }
     writePending=true;$('wall-submit').disabled=true;showFeedback('תולות את הפתק…');
     try{const response=await api('wall_submit',{p_team:team,p_person:person,p_advice:advice});
       if(response==='duplicate'){showFeedback(duplicate);return;}
       if(response!=='saved'){showFeedback('הפתק לא נקלט. בדקו את הטקסט ונסו שוב.');return;}
-      e.target.reset();showFeedback('הפתק נתלה בלוח המשותף.',true);await refresh();
+      resetNote(e.target);showFeedback('הפתק נתלה בלוח המשותף.',true);await refresh();
     }catch{showFeedback('לא התקבל אישור שמירה. רעננו את הלוח לפני שתנסו לפרסם שוב.');}
-    finally{writePending=false;$('wall-submit').disabled=false;}
+    finally{writePending=false;updateSubmit();}
   });
-  $('wall-submit').disabled=true;updatePass();
+  updateSubmit();updatePass();
+  const contentReady=loadDilemmas();
   const controller=new AbortController(), clock=setTimeout(()=>controller.abort(),2500);
   try{
     const response=await fetch('./data/config.json',{cache:'no-store',signal:controller.signal});
@@ -139,16 +214,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   if(shared){
     $('wall-refresh').hidden=false;$('wall-refresh').addEventListener('click',refresh);
     try{const stored=JSON.parse(localStorage.getItem(`${storage}_snapshot`));if(stored&&Array.isArray(stored.notes))board=stored;}catch{}
-    render();await refresh();
+    render();
     $('backup-copy').textContent='בלי חיבור לקיר המשותף, כתבו על נייר וקראו שני פתקים בעמדת המדריכה. בדקו עם המדריכה מה מילת המפתח.';
-    addEventListener('offline',refresh);addEventListener('online',refresh);
+    addEventListener('offline',refresh);addEventListener('online',()=>{refresh();if(!content)loadDilemmas();});
+    await refresh();
     setInterval(()=>{if(!document.hidden)refresh();},15000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   }else{
     board=localRead();try{localStorage.setItem(`${storage}_probe`,'1');localStorage.removeItem(`${storage}_probe`);}catch{storageWorks=false;}
     mode(storageWorks?'לוח מקומי · הפתקים נשמרים רק במכשיר הזה. השתמשו באותו מכשיר לכל הקבוצות.':'אי אפשר לשמור פתקים במכשיר זה. עברו ללוח מנייר.',false);
-    render();addEventListener('storage',event=>{if(event.key===storage){board=localRead();render();}});
+    boardReady=storageWorks;render();addEventListener('storage',event=>{if(event.key===storage){board=localRead();render();}});
   }
-  $('wall-submit').disabled=!shared&&!storageWorks;
+  updateSubmit();await contentReady;
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 });
