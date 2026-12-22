@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const noteInput=$('wall-advice'), teamInput=$('wall-team'), submit=$('wall-submit');
   const flowTitle=$('tasks-title'), action=$('flow-action'), stepBadge=$('flow-step');
   const startDiscussion=$('start-discussion'), reveal=$('reveal-twist'), keywordSubmit=$('keyword-submit');
-  let screen='choose', interacted=false, resumedChecks=state.checks.some(Boolean), noteSaved=false, boardModeKnown=false;
+  let screen='choose', savedPhase=null, interacted=false, resumedChecks=state.checks.some(Boolean), noteSaved=false, boardModeKnown=false, victoryPlayed=false;
   const steps={choose:1,decide:2,write:3,read:4,check:4};
   function syncKeyword(){
     const missing=['בחרו עמדה','כתבו פתק עם נימוק','קראו שני פתקים ושוחחו'].filter((_,i)=>!checks[i].checked);
@@ -87,7 +87,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncKeyword();
   }
   function go(next,focus=false){
+    const changed=screen!==next;
     screen=next;syncFlow();
+    if(changed)resetHints();
     if(focus){
       const heading=next==='done'?$('pass-summary'):flowTitle;
       heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
@@ -95,11 +97,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   function restoreFlow(){
     if(interacted||state.unlocked)return;
-    if(resumedChecks)go('check');
+    // The selected card and the last screen are separate: clicking a card does not open it.
+    if(savedPhase==='choose')go('choose');
+    else if(savedPhase==='decide'&&selectedCase())go('decide');
+    else if(['write','read','check'].includes(savedPhase)&&isLocked())go(savedPhase);
+    else if(resumedChecks)go('check');
     else if(isLocked())go(hasOwnNote()?'read':'write');
-    else if(selectedCase())go('decide');
+    else if(draft.initial&&selectedCase())go('decide'); // Older drafts without a phase.
+    else go('choose');
   }
-  function participant(next){interacted=true;go(next,true);}
+  function participant(next){interacted=true;go(next,true);saveDraft();}
   startDiscussion.addEventListener('click',()=>{if(selectedCase())participant('decide');});
   $('back-to-choice').addEventListener('click',()=>participant('choose'));
   $('to-note').addEventListener('click',()=>{if(isLocked()) participant('write');});
@@ -126,7 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const decisionLabel=()=>isLocked()?`${selectedCase().title}: ${finalOption().label}`:'';
   function saveDraft(){
     if(!decisionUI)return;
-    try{localStorage.setItem(draftKey,JSON.stringify({...draft,reason:noteInput.value,team:teamInput.value}));}catch{}
+    try{localStorage.setItem(draftKey,JSON.stringify({...draft,phase:screen,reason:noteInput.value,team:teamInput.value}));}catch{}
   }
   function updateSubmit(){
     const reason=writePending?'מחכות לאישור שהפתק נשמר.':!boardModeKnown?'מחכות לטעינת הקיר.':!boardReady?'הקיר לא זמין לפרסום כרגע. רעננו את הקיר.':!isLocked()?'נעלו את ההחלטה בהסכמת כולן.':!teamInput.value?'בחרו את מספר הקבוצה.':tidy(noteInput.value).length<12?'כתבו נימוק של לפחות 12 תווים.':'';
@@ -251,6 +258,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if(selected){
           const has=id=>selected.options.some(o=>o.id===id);
           draft=makeDraft(selected.id);
+          savedPhase=Object.hasOwn(steps,stored.phase)?stored.phase:null;
           if(has(stored.initial))draft.initial=stored.initial;
           draft.revealed=stored.revealed===true&&!!draft.initial;
           if(draft.revealed&&has(stored.final))draft.final=stored.final;
@@ -422,7 +430,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.staff=staff;state.unlocked=true;save(state);
     const recorded=v4.complete();
     v4.stage($('passed'),()=>updatePass(true));
-    v4.play(true);v4.celebrate();v5.vibrate();
+    if(!alreadyUnlocked&&!victoryPlayed){victoryPlayed=true;v4.play('victory');}
+    v4.celebrate();v5.vibrate();
     if(!alreadyUnlocked)sendProgress();
     if(!recorded)v4.toast('המעבר נפתח, אבל המכשיר לא שמר את סימון ההשלמה.');
   }
@@ -475,6 +484,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     }catch{showFeedback('לא התקבל אישור שמירה. רעננו את הלוח לפני שתנסו לפרסם שוב.');}
     finally{writePending=false;updateSubmit();syncFlow();}
   });
+  const hintData={
+    choose:['הסתכלו על שמות הדילמות. באיזה מצב יש לכן שתי דעות שונות?', 'סמנו דילמה אחת ואז לחצו על ״פתחו את הדילמה״.'],
+    decide:['בחרו עמדה ראשונה, גם אם עוד לא כולן מסכימות. אחרי העדכון תוכלו לשנות אותה.', 'אם כבר קראתן את העדכון, בדקו שלכל אחת היה תור לדבר ושהיא סימנה את ההסכמה שלה.'],
+    write:['התחילו ב״בחרנו כך כי…״ והוסיפו מי תושפע מהבחירה שלכן.', 'בדקו שבחרתן את מספר הקבוצה ושיש בפתק נימוק, בלי שמות ובלי פרטים מזהים.'],
+    read:['חפשו פתק מקבוצה אחרת שנימקה בחירה שונה משלכן.', 'אם עדיין אין שני פתקים של קבוצות אחרות, קראו עם המדריכה פתקי דוגמה ושוחחו עליהן.'],
+    check:['בדקו שסימנתן את שלוש הפעולות שעשיתן לפני שאתן מחפשות את הרמז.', 'פתחו את פתק הרמז מהמדריכות. אם הוא לא מופיע, בקשו מהמדריכה עזרה במקום לנחש.']
+  };
+  const hint=node('div','','flow-helper');hint.id='station-hint';hint.hidden=true;
+  const hintButton=node('button','צריכות רמז?','btn ghost');hintButton.type='button';hintButton.setAttribute('aria-controls','station-hint-copy');
+  const hintCopy=node('p');hintCopy.id='station-hint-copy';hintCopy.setAttribute('role','status');
+  hint.append(hintButton,hintCopy);
+  let hintTimer,hintIndex=0;
+  function armHint(){
+    clearTimeout(hintTimer);
+    if(!(screen in hintData)||!hint.hidden)return;
+    hintTimer=setTimeout(()=>{hint.hidden=false;},180000);
+  }
+  function resetHints(){
+    hint.hidden=true;hintIndex=0;hintCopy.textContent='';hintButton.removeAttribute('aria-disabled');hintButton.textContent='צריכות רמז?';
+    const group={choose:'tasks',decide:'tasks',write:'wall',read:'wall',check:'gate'}[screen];
+    if(group)$(group).append(hint);
+    armHint();
+  }
+  hintButton.addEventListener('click',()=>{
+    const messages=hintData[screen];if(!messages||hintIndex>=messages.length)return;
+    hintCopy.textContent=messages[hintIndex++];
+    if(hintIndex===messages.length){hintButton.setAttribute('aria-disabled','true');hintButton.textContent='קיבלתן שני רמזים';}
+    else hintButton.textContent='רמז נוסף';
+  });
+  for(const group of ['tasks','wall','gate','checklist'])for(const kind of ['click','input'])$(group).addEventListener(kind,event=>{if(!hint.contains(event.target))armHint();});
+  // Keep the hints close to the current task and out of the first screen until needed.
+  resetHints();
   updateSubmit();updatePass();restoreFlow();$('wall-skeleton').hidden=false;
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
   const contentReady=loadDilemmas();

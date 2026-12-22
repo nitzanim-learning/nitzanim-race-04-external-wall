@@ -18,7 +18,8 @@ window.NitzanimGatekeeper = (() => {
     logo.addEventListener('pointermove', e => { if (point && Math.hypot(e.clientX-point[0],e.clientY-point[1])>14) stop(); });
     for (const type of ['pointerup','pointercancel','pointerleave','blur','keyup']) logo.addEventListener(type,stop);
     logo.addEventListener('contextmenu', e => e.preventDefault());
-    logo.addEventListener('keydown', e => { if (e.key!=='Enter' && e.key!==' ') return; e.preventDefault(); if (e.repeat) return; stop(); logo.classList.add('holding'); hold=setTimeout(open,1500); });
+    logo.setAttribute('aria-haspopup','dialog');
+    logo.addEventListener('keydown', e => { if (e.key!=='Enter' && e.key!==' ') return; e.preventDefault(); if (!e.repeat) { open(); pin.focus(); } });
     $('staff-cancel').addEventListener('click',()=>modal.close());
     $('staff-form').addEventListener('submit',e=>{ e.preventDefault(); if (pin.value.trim()!==STAFF_PIN) { $('staff-message').textContent='הקוד לא מתאים. נסו שוב.'; pin.select(); return; } modal.close(); openStaff(); });
   }

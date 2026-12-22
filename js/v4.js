@@ -50,14 +50,16 @@ window.StationV4 = (() => {
 
   function play(success = false) {
     if (!sound || reduce.matches || audio?.state !== 'running') return;
-    const notes = success ? [440, 554, 659] : [440, 588];
+    const victory = success === 'victory';
+    const notes = victory ? [523.25, 659.25, 783.99, 1046.5] : success ? [440, 554, 659] : [440, 588];
     notes.forEach((frequency, i) => {
-      const t = audio.currentTime + i * .08, oscillator = audio.createOscillator(), envelope = audio.createGain();
+      const t = audio.currentTime + i * (victory ? .095 : .08), oscillator = audio.createOscillator(), envelope = audio.createGain();
       oscillator.type = 'sine'; oscillator.frequency.value = frequency;
       envelope.gain.setValueAtTime(.0001, t); envelope.gain.exponentialRampToValueAtTime(.065, t + .025);
-      envelope.gain.exponentialRampToValueAtTime(.0001, t + .14);
+      const length = victory && i === notes.length - 1 ? .24 : .15;
+      envelope.gain.exponentialRampToValueAtTime(.0001, t + length - .01);
       oscillator.connect(envelope).connect(audio.destination);
-      oscillator.start(t); oscillator.stop(t + .15);
+      oscillator.start(t); oscillator.stop(t + length);
     });
   }
 
