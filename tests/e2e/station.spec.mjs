@@ -6,6 +6,7 @@ const site = process.env.STATION_URL || 'http://127.0.0.1:4174/';
 const origin = new URL(site).origin;
 let browserErrors, writes, wallNotes, progressWrites;
 const ux = async page => !!await page.locator('#stage-choose').count();
+const onlineCopy = async page => !!await page.locator('script[src$="wall-online.js"]').count();
 const maybeClick = async (page,id) => { if(await ux(page)) await page.locator(`#${id}`).click(); };
 
 test.beforeEach(async ({page, context}) => {
@@ -70,6 +71,22 @@ async function choose(page) {
   await page.locator('#team-size').selectOption('3');
 }
 
+async function enterReading(page) {
+  if (!(await ux(page))) return;
+  if (!(await onlineCopy(page))) {
+    await page.locator('#backup summary').click();
+    await page.locator('#paper-route').click();
+    return;
+  }
+  await choose(page); await roles(page);
+  for(const input of await page.locator('#agreement-list input').all()) await input.check();
+  await page.locator('#lock-choice').click(); await page.locator('#to-note').click();
+  await page.locator('#wall-team').selectOption('14');
+  await page.locator('#wall-advice').fill('בחרנו בדרך הזאת כדי לשמוע את כל הטיעונים.');
+  await page.locator('#wall-submit').click();
+  await page.locator('#to-reading').click();
+}
+
 test('RTL, map, muted sound, accessible discussion and responsive fit', async ({page}) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#route-stations li')).toHaveCount(6);
@@ -80,7 +97,7 @@ test('RTL, map, muted sound, accessible discussion and responsive fit', async ({
   await expect(page.locator('#station-toast')).toContainText('הגדרות הנגישות');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await audit(page);
-  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); }
+  await enterReading(page);
   await page.locator('#discussion-open').click();
   await expect(page.locator('#discussion-dialog')).toBeVisible();
   await expect(page.locator('#discussion-modal-copy')).toHaveText(await page.locator('#discussion-question').textContent());
@@ -138,7 +155,7 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#wall-status')).toContainText('אין קליטה');
+  await expect(page.locator('#wall-status')).toContainText((await onlineCopy(page))?'הקיר המשותף לא זמין כרגע':'אין קליטה');
   if(await ux(page)) {
     if(await page.locator('#wall-reading').isVisible()) await page.locator('#back-to-note').click();
     await expect(page.locator('#wall-advice')).toHaveValue(draft);
@@ -148,7 +165,8 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await expect(page.locator('#agreement-list input:checked')).toHaveCount(3);
   await expect(page.locator('#wall-advice')).toHaveValue(draft);
   await expect(page.locator('#wall-submit')).toBeDisabled();
-  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); await page.locator('#read-finished').click(); }
+  if(await onlineCopy(page))return;
+  if(await ux(page)){ await enterReading(page); await page.locator('#read-finished').click(); }
   await page.locator('#task-person').check(); await page.locator('#task-advice').check(); await page.locator('#task-read').check();
   await page.locator('#keyword').fill('מעזות ביחד');
   await page.locator('#keyword-form button').click();
@@ -211,12 +229,12 @@ test('V5 greeting, timer, print, fresh wall notes and transition', async ({page,
   await expect(page.locator('.print-station')).toBeVisible();
   await expect(page.locator('#wall')).toBeHidden();
   await page.emulateMedia({media:'screen'});
-  if(await ux(page)){ await page.locator('#backup summary').click(); await page.locator('#paper-route').click(); }
+  await enterReading(page);
   wallNotes.push({team:10,person:'החלטה חדשה',advice:'קראנו את הטיעונים של כולן.'});
   await page.locator('#wall-refresh').click();
-  await expect(page.locator('#wall-list li')).toHaveAttribute('data-new','true');
+  await expect(page.locator('#wall-list li').filter({hasText:'החלטה חדשה'})).toHaveAttribute('data-new','true');
   await page.locator('#wall-refresh').click();
-  await expect(page.locator('#wall-list li')).toHaveCount(1);
+  await expect(page.locator('#wall-list li')).toHaveCount((await onlineCopy(page))?2:1);
   await hold(page);
   await page.locator('#staff-pin').fill('2912'); await page.locator('#staff-pin').press('Enter');
   await page.locator('#staff-unlock').click();
@@ -305,16 +323,20 @@ test('device-only wall is labelled and touch targets fit', async ({page}) => {
   try {
     await local.goto(site);
     await expect(local.locator('#dilemma-choices input').first()).toBeVisible();
-    await local.locator('#backup summary').click();
-    await expect(local.locator('#backup-copy')).toContainText('הקיר המקומי עובד בלי קליטה');
-    await local.locator('#backup summary').click();
+    if(await onlineCopy(local)) {
+      await expect(local.locator('#backup')).toHaveCount(0);
+      await expect(local.locator('body')).not.toContainText(/אין קליטה|בלי קליטה|מצב טיסה|אופליין/u);
+    } else {
+      await local.locator('#backup summary').click();
+      await expect(local.locator('#backup-copy')).toContainText('הקיר המקומי עובד בלי קליטה');
+      await local.locator('#backup summary').click();
+    }
     const undersized=await local.evaluate(()=>Array.from(document.querySelectorAll('button,a,summary,.choice-grid label')).flatMap(el=>{
       const box=el.getBoundingClientRect();return box.width&&box.height&&(box.width<44||box.height<44)?[el.id||el.textContent]:[];
     }));
     expect(undersized).toEqual([]);
     if(process.env.STATION_SCREENSHOTS) await local.screenshot({path:`/downloads/station04-start-${local.viewportSize().width}.png`,fullPage:true});
-    await local.locator('#backup summary').click();
-    await local.locator('#paper-route').click();
+    await enterReading(local);
     await expect(local.locator('#wall-status')).toContainText('הפתקים נשמרים רק במכשיר הזה');
   } finally { await isolated.close(); }
 });
