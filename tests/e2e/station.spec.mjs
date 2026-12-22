@@ -83,13 +83,20 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   for (const input of await approvals.all()) await input.check();
   await page.locator('#lock-choice').click();
   await page.locator('#wall-team').selectOption('8');
+  await page.locator('#wall-advice').fill('הנימוק הזה שייך לקבוצה שעבדה קודם.');
+  await page.locator('#wall-team').selectOption('9');
+  await expect(page.locator('#wall-advice')).toBeEmpty();
+  await expect(page.locator('#wall-submit')).toBeDisabled();
+  await expect(page.locator('#agreement-list input:checked')).toHaveCount(0);
+  for (const input of await approvals.all()) await input.check();
+  await page.locator('#lock-choice').click();
   await page.locator('#wall-advice').fill('בחרנו בדרך הזו כדי להתחשב בכולן.');
   if (!process.env.STATION_URL) {
     await page.locator('#wall-submit').click();
     await expect(page.locator('#post-feedback')).toContainText('הפתק נתלה');
     expect(writes).toHaveLength(1);
     expect(writes[0].url).toBe('/rest/v1/rpc/wall_submit');
-    expect(writes[0].data).toMatchObject({p_team: 8, p_advice: 'בחרנו בדרך הזו כדי להתחשב בכולן.'});
+    expect(writes[0].data).toMatchObject({p_team: 9, p_advice: 'בחרנו בדרך הזו כדי להתחשב בכולן.'});
     expect(Object.keys(writes[0].data).sort()).toEqual(['p_advice','p_person','p_team']);
     await page.locator('#wall-advice').fill('הטיוטה הזאת נשמרת בלי חיבור לרשת.');
   }
