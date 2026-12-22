@@ -1,0 +1,27 @@
+.voice-game { --voice-ink: #f3f5ff; --voice-muted: #c9d1ed; padding: clamp(1rem,3vw,2rem); border: 1px solid #565f99; border-radius: 1.5rem; background: #15172d; color: var(--voice-ink); }
+.voice-game .kicker,.voice-note,.voice-range { color: #bfeddc; }
+.voice-heading { display:flex; gap:.8rem; align-items:start; justify-content:space-between; flex-wrap:wrap; }
+.voice-heading h2 { margin-block:.2rem; font-size:clamp(1.55rem,5.5vw,2.7rem); }
+.voice-game :is(label,h3) { color:var(--voice-ink); }
+.voice-game :is(button,select) { min-height:44px; }
+.voice-game button:focus-visible,.voice-game select:focus-visible { outline:3px solid #f9d361; outline-offset:3px; }
+.voice-game [hidden] { display:none !important; }
+.voice-game .ghost { color:var(--voice-ink); border-color:#a8b6ee; }
+#voice-setup { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; }
+.voice-game select { max-width:100%; background:#282e50; color:white; border:1px solid #a8b6ee; border-radius:.55rem; padding:.45rem; font:inherit; }
+.voice-stage { margin-block:1rem; }
+.voice-field { height:clamp(150px,38vw,330px); overflow:hidden; position:relative; border:1px solid #6f81c8; border-radius:1rem; background:#1d2547; direction:ltr; }
+#voice-canvas { width:100%; height:100%; display:block; }
+.voice-field:not([data-ready="3d"]) #voice-canvas { display:none; }
+.voice-field[data-ready="3d"] .voice-static { display:none; }
+.voice-static { position:absolute; inset:0; display:flex; align-items:end; gap:20%; padding:1rem; background:linear-gradient(160deg,#29336a,#15172d); }
+.voice-static b { display:grid; align-items:center; justify-content:center; width:2rem; aspect-ratio:1; border-radius:50%; border:1px solid #a9bbff; }
+.voice-static b.active { background:#fbdb74; color:#15172d; }
+.voice-static i { position:absolute; top:42%; left:12%; width:1rem; aspect-ratio:1; border-radius:50%; background:#fbdb74; opacity:.75; }
+.voice-range { margin-top:.4rem; font-weight:650; }
+#voice-options { display:grid; gap:.55rem; max-width:58ch; margin-block:.75rem; }
+#voice-options button { text-align:start; white-space:normal; }
+#voice-guard { display:block; margin-block:.6rem; }
+.voice-counter { font-weight:700; color:#fae397; }
+.voice-note { margin-block:1rem 0; }
+#voice-status:empty { display:none; }

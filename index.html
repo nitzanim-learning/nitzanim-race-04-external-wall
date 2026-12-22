@@ -8,6 +8,9 @@
   <title>קיר הקולות של ניצנים | תחנה 04</title>
 <link rel="stylesheet" href="./css/race-assist.css">
 <script src="./js/race-assist.js"></script>
+<link rel="stylesheet" href="./css/voice-game.css">
+<link rel="stylesheet" href="./css/race-practice.css">
+<script src="./js/race-practice.js" defer></script>
   <link rel="stylesheet" href="./css/tokens.css">
   <style>
   /* Rubik and Varela Round distributed under OFL-1.1. Exact licenses are below. */
@@ -162,7 +165,7 @@
 <section data-race-entry aria-label="כינוי הקבוצה והדירוג">
   <details>
     <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
-    <p data-race-entry-help id="race-entry-help">בטלפון אחד לקבוצה: בחרו כינוי לפני הפעילות הראשונה. שאר הטלפונים יכולים להצטרף לפעילות בלי להירשם.</p>
+    <p data-race-entry-help id="race-entry-help">בטלפון אחד לקבוצה: בחרו כינוי לפני הפעילות הראשונה. שחקו יחד בטלפון הזה והעבירו אותו ביניכן בכל תור.</p>
     <form novalidate>
       <label for="race-entry-name">כינוי הקבוצה</label>
       <input id="race-entry-name" type="text" dir="auto" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="race-entry-help race-entry-status">
@@ -176,7 +179,7 @@
 </section>
 
   <section class="hero" aria-labelledby="hero-title">
-    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">תחנת דיון והחלטה</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>אתן ועדת ההחלטה. שקלו כמה עמדות, תלו את ההחלטה שלכן וקראו איך צוותים אחרים הכריעו.</p><p class="value"><strong id="value-title">מנהיגות מוסרית ושיקול דעת</strong><span id="value-statement">שמעו את מי שתושפע מההחלטה לפני שתבחרו.</span></p></details></div>
+    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">מנהיגות מוסרית ושיקול דעת</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>איך בוחרות פתרון כשכל אחת רואה חלק אחר מהבעיה? השמיעו את העמדות שלכן ואז בדקו מי עדיין לא קיבלה מקום. לא צריך להגיע לאותה תשובה כדי להקשיב.</p></details></div>
     <div class="art" aria-hidden="true">
       <div class="card one"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linejoin="round" stroke-width="4" d="M27 40 7 22C-5 10 11-3 23 8l4 5 5-5c11-10 27 3 17 14z"/></svg></div>
       <div class="card two"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linecap="round" stroke-width="4" d="M10 13h35m-35 9h35m-35 9h24"/></svg></div>
@@ -184,87 +187,32 @@
     </div>
   </section>
   <noscript><p class="noscript">כדי להפעיל את התחנה, הפעילו JavaScript בדפדפן.</p></noscript>
-  <section class="section flow-start" id="tasks" aria-labelledby="tasks-title">
-    <div class="now"><div class="step-head"><span class="step-badge" id="flow-step" aria-hidden="true">1 / 4</span><h2 id="tasks-title" tabindex="-1">מה עושים עכשיו</h2></div>
-      <p class="now-action" id="flow-action" role="status">בחרו דילמה אחת.</p>
+  <section class="section voice-game" id="tasks" aria-labelledby="voice-title">
+    <header class="voice-heading"><div><p class="kicker">משחק קבוצתי · תחנה 04</p><h2 id="voice-title">בונות קיר שמקשיב</h2></div><button class="btn ghost" type="button" id="voice-mode" aria-pressed="false">תצוגה דו־ממדית</button></header>
+    <p>אותה דילמה, קולות שונים. כל אחת עונה בתורה ומשגרת את הקול שלה. ככל שקול נשמע פחות בסבב, הוא עף רחוק יותר.</p>
+    <div id="voice-setup">
+      <label for="voice-team">כמה משחקות?</label><select id="voice-team"></select>
+      <label for="voice-case">באיזו דילמה משחקות?</label><select id="voice-case"></select>
+      <button class="btn" type="button" id="voice-start" disabled>התחילו סבב</button>
     </div>
-    <div class="skeleton" id="dilemma-skeleton" aria-hidden="true" hidden></div>
-    <p id="dilemma-fallback" class="backup">הדילמות לא נטענו. רעננו את הדף.</p>
-    <div class="dilemma" id="dilemma-box" hidden>
-      <div id="stage-choose"><fieldset class="choices"><legend>דילמות לבחירה</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
-        <button class="btn" id="start-discussion" type="button" aria-describedby="choice-lock-note" disabled>פתחו את הדילמה</button><p class="quiet flow-helper" id="choice-lock-note">בחרו דילמה כדי להמשיך.</p></div>
-      <div id="dilemma-detail" hidden>
-        <h3 id="dilemma-title">הדילמה שלכן</h3>
-        <details class="case-context" id="initial-context" open><summary>עוד: הדילמה והבחירה הראשונה שלכן</summary><p id="dilemma-situation"></p>
-          <details class="dilemma-more"><summary>עוד: מה חושבות הדמויות?</summary><ul id="dilemma-perspectives"></ul></details>
-          <fieldset class="choices"><legend>מה הייתן עושות לפני העדכון?</legend><div class="choice-grid" id="initial-choices"></div></fieldset>
-        </details>
-        <button class="btn ghost" id="reveal-twist" type="button" aria-controls="twist-panel" aria-describedby="twist-lock-note" aria-expanded="false" disabled>קראו את העדכון</button>
-        <p class="quiet flow-helper" id="twist-lock-note">בחרו עמדה ראשונה כדי לראות את העדכון.</p>
-        <div class="twist" id="twist-panel" hidden tabindex="-1"><h3>המצב השתנה</h3><p id="dilemma-twist"></p>
-          <fieldset class="choices" id="final-field"><legend>מה תעשו עכשיו? אפשר להישאר עם אותה בחירה.</legend><div class="choice-grid" id="final-choices"></div></fieldset>
-          <details class="telemetry" id="impact-panel" hidden><summary id="impact-title">עוד: איך ההחלטה עשויה להשפיע?</summary><p>אלה שיקולים לדיון, לא נקודות.</p>
-            <dl aria-live="polite" aria-atomic="true">
-              <div><dt>פרטיות</dt><dd id="impact-privacy"></dd></div>
-              <div><dt>שוויון</dt><dd id="impact-equity"></dd></div>
-              <div><dt>חדשנות</dt><dd id="impact-innovation"></dd></div>
-            </dl>
-          </details>
-          <section class="consensus" id="consensus-panel" aria-labelledby="consensus-title" hidden>
-            <h4 id="consensus-title">מקבלות החלטה ביחד</h4>
-            <p id="consensus-guide">בחרו את מספר המשתתפות כדי שלכל אחת יהיה תור.</p>
-            <label for="team-size">כמה חברות יש בצוות?</label>
-            <select id="team-size" aria-describedby="consensus-guide"><option value="">בחרו מספר</option></select>
-            <section class="roles" id="role-round" aria-labelledby="role-title" hidden>
-              <h5 id="role-title">כל אחת מדברת בתורה</h5><p>העבירו את הטלפון לפי התור. קראו את הקלף ואמרו משפט אחד בשם הדמות. אחר כך לחצו על ״הצגתי את הטיעון שלי״.</p>
-              <p class="role-card" id="role-card" role="status" aria-atomic="true"></p>
-              <div class="buttons"><button class="btn ghost" id="role-draw" type="button">שלפי תפקיד</button><button class="btn" id="role-spoke" type="button" hidden>הצגתי את הטיעון שלי</button></div>
-            </section>
-            <fieldset class="choices" id="agreements" hidden><legend>כל אחת מסמנת בעצמה שהיא מסכימה עם ההחלטה.</legend><div class="choice-grid" id="agreement-list"></div></fieldset>
-            <button class="btn ghost" id="lock-choice" type="button" aria-describedby="consensus-status" disabled>נעלו את ההחלטה</button>
-            <p role="status" id="consensus-status" class="lock-status"></p>
-            <button class="btn ghost" id="revise-choice" type="button" hidden>פתחו לעריכה והצביעו מחדש</button>
-          </section>
-        </div>
-        <div class="buttons"><button class="btn" id="to-note" type="button" hidden>לכתיבת הפתק</button><button class="btn ghost" id="back-to-choice" type="button">חזרה לבחירת הדילמה</button></div>
-      </div>
+    <div class="voice-stage">
+      <div id="voice-field" class="voice-field" aria-hidden="true"><canvas id="voice-canvas"></canvas><div class="voice-static" dir="ltr"><i></i><b>1</b><b>2</b><b>3</b></div></div>
+      <p id="voice-range" class="voice-range" aria-live="polite">מסלול הזריקה: קרוב · אמצע · רחוק</p>
     </div>
-  </section>
-  <section class="section wall flow-panel" id="wall" aria-labelledby="wall-title" hidden>
-    <div class="wall-head"><h2 id="wall-title">קיר הפתקים</h2></div>
-    <p class="subtitle flow-safety">פתק אחד לכל קבוצה. אל תכתבו שמות, פרטי קשר או סיפורים מזהים.</p>
-    <p id="wall-status" role="status" class="mode">בודקות אם הקיר משותף או מקומי…</p>
-    <div class="skeleton" id="wall-skeleton" aria-hidden="true" hidden></div>
-    <form class="wall-form" id="wall-form">
-      <div class="field"><label for="wall-team">מספר הקבוצה</label><select id="wall-team" required><option value="">בחרו קבוצה</option></select></div>
-      <div class="field"><strong id="decision-label">העמדה שתופיע בפתק</strong><p class="decision-summary" id="decision-summary" aria-live="polite">בחרו עמדה ונעלו אותה בהסכמה בחלק הראשון.</p></div>
-      <div class="field wide"><label for="wall-advice">למה בחרתן כך?</label><textarea id="wall-advice" maxlength="240" placeholder="בחרנו כך כי… ההחלטה תשפיע על…" required autocomplete="off" aria-describedby="reason-hint"></textarea><p class="quiet" id="reason-hint">כתבו במשפט אחד למי הבחירה שלכן עוזרת ומה החיסרון שלה.</p></div>
-      <button class="btn" id="wall-submit" type="submit" aria-describedby="wall-lock-note" disabled>תלו את הפתק</button><p class="quiet flow-helper" id="wall-lock-note">מחכות לטעינת הקיר.</p><p class="feedback wide" role="status" id="post-feedback"></p>
-    </form>
-    <div class="buttons" id="write-navigation" hidden><button class="btn" id="to-reading" type="button" hidden>קראו שני פתקים</button><button class="btn ghost" id="back-to-discussion" type="button">חזרה להחלטה</button></div>
-    <button type="button" class="btn ghost" id="wall-refresh" hidden>רענון הקיר</button>
-    <div id="wall-reading" hidden>
-    <div class="wall-tools"><h3 class="wall-list-title" id="wall-list-title">מה כתבו הקבוצות?</h3></div>
-    <p id="wall-empty" class="quiet" hidden>עוד אין פתקים על הקיר.</p><ul class="wall-list" id="wall-list"></ul>
-    <p id="reading-alt" class="quiet">עדיין אין שני פתקים של קבוצות אחרות? קראו עם המדריכה פתקי דוגמה ושוחחו על השאלה למטה.</p>
-    <aside class="discussion" aria-labelledby="discussion-title"><h3 id="discussion-title">על מה מדברות?</h3><p id="discussion-question">איזה קול עדיין חסר בדיון, ואיך תשמעו אותו?</p><button type="button" id="discussion-open" class="btn ghost">הציגו את השאלה בגדול</button></aside>
-    <div class="buttons"><button class="btn" id="read-finished" type="button">קראנו שני פתקים ושוחחנו</button><button class="btn ghost" id="back-to-note" type="button">חזרה לכתיבת הפתק</button></div>
+    <div id="voice-turn" hidden>
+      <p class="voice-counter" id="voice-count"></p><h3 id="voice-question" tabindex="-1">הדילמה שלכן</h3><p id="voice-context"></p>
+      <div id="voice-prompt" hidden><p><strong>קלף הקול שלכן:</strong> <span id="voice-clue"></span></p><div id="voice-options" role="group" aria-label="בחרו תשובה אחת"></div></div>
+      <button type="button" class="btn" id="voice-reveal">פתחי את קלף הקול שלך</button>
     </div>
-  </section>
-  <section class="section gate" id="checklist" aria-labelledby="checklist-title" hidden>
-    <h3 id="checklist-title">בדיקה לפני הסיום</h3>
-    <p class="subtitle">סמנו כל פעולה שעשיתן, ואז פתחו את פתק הרמז למטה.</p>
-    <div class="task-grid">
-      <label class="task"><input type="checkbox" id="task-person"><span><strong>קיבלנו החלטה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>בחרנו אחרי העדכון וכולנו הסכמנו.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-advice"><span><strong>כתבנו פתק</strong><span class="done-word" aria-hidden="true">הושלם</span><small>כתבנו למה בחרנו כך ותלינו את הפתק על הקיר.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><span class="done-word" aria-hidden="true">הושלם</span><small>קראנו שני פתקים ושוחחנו על השאלה בקיר.</small></span></label>
+    <div id="voice-result" hidden>
+      <h3 id="voice-result-title" tabindex="-1">כל הקולות על הקיר</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
+      <p id="voice-missing"></p>
+      <label for="voice-guard">איזה שינוי ימנע פגיעה בקול שעדיין קל לפספס?</label><select id="voice-guard"></select>
+      <p role="status" id="voice-guard-feedback"></p>
+      <button type="button" class="btn" id="voice-finish" disabled>סיימו את התחנה ושמרו התקדמות</button>
     </div>
-  </section>
-  <section class="section gate flow-panel" id="gate" aria-labelledby="gate-title" hidden>
-    <h2 id="gate-title">רמז המעבר</h2>
-    <details id="clue-card" class="clue" hidden><summary>פתחו את פתק הרמז מהמדריכות</summary><strong>רמז למעבר</strong><span id="clue-text"></span></details>
-    <p class="subtitle">הקלידו כאן את מה שכתוב בפתק. אם אין פתק רמז, בקשו מהמדריכה את מילת המפתח.</p>
-    <form id="keyword-form"><label for="keyword">מילת המפתח</label><input id="keyword" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבו את הרמז כאן"><button type="submit" class="btn" id="keyword-submit" aria-describedby="keyword-lock-note" disabled>בדקו את הרמז</button><p id="keyword-lock-note" class="quiet flow-helper">סמנו את שלוש הפעולות בצ׳ק-ליסט.</p><p id="keyword-feedback" class="feedback" role="status"></p></form>
+    <p class="voice-note">בלי חשבון, בלי שמות ובלי העלאת תשובות. הצלחתן כשכל חברות הצוות השתתפו ובחרתן ביחד דרך להקשיב לקול נוסף.</p>
+    <p id="voice-status" role="status"></p>
   </section>
   <section class="section gate flow-panel" id="finish" aria-labelledby="pass-summary" hidden>
     <div id="passed" class="pass" hidden>
@@ -273,7 +221,8 @@
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
       <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-      <details id="bonus-dilemma"><summary>עוד: אתגר בונוס</summary><p>מערכת הספרייה ממליצה רק על הספרים הפופולריים. הצעה אחת: להציג גם ספר אחד מפתיע. הצעה שנייה: לתת לקוראות לכבות את ההמלצות. בחרו עמדה, בקשו ממישהי לנמק את ההפך, ונסו לנסח פשרה.</p></details>
+      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p><p>בחרו בדילמה שלא שיחקתן, או חזרו לדילמה ששיחקתן. אחת מציעה עמדה; השנייה מצביעה על מי שעדיין לא נהנתה מהפתרון; השלישית מציעה בדיקה אחת שמראה אם ההחלטה באמת תעזור לה. בזוג, אחת לוקחת שני תורות.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
+      <p id="discussion-question" hidden>איזה קול עוד חסר, ואיך תשמעו אותו לפני שתחליטו?</p><button id="discussion-open" class="btn ghost" type="button">שאלה לשיחה</button>
     </div>
   </section>
   <details class="route" id="race-route">
@@ -286,18 +235,10 @@
     </div>
   </details>
   <section class="print-station" aria-labelledby="print-title" hidden>
-    <h1 id="print-title">מרוץ ניצנים · תחנה 04 · קיר הקולות</h1>
-    <p>מספר הקבוצה: _______  גודל הצוות: _______</p>
-    <h2>1. בחרו עמדה</h2>
-    <p>כלי לבחירת מועמדות למעבדת קוד ממליץ פחות על תלמידות שבבית הספר שלהן אין חוג. האם תשתמשו בהמלצה עם בדיקה וערעור, תתנו משימת קוד בעילום שם, או תגרילו בין מי שעומדות בתנאים?</p>
-    <p>העדכון: מי שלא תתקבל לא תקבל הסבר אוטומטי, אבל אפשר לפתוח חדר מחשבים נגיש למשימה. האם תשנו עמדה?</p>
-    <h2>2. שחקו תפקיד ונעלו הסכמה</h2>
-    <p>חלקו בהגרלה: מפתחת, משתמשת, רגולטורית, הורה. כל אחת מציגה טיעון קצר. מה יקרה לפרטיות, לשוויון ולחדשנות? סמנו קו אישור לכל משתתפת רק אם כולן מסכימות:</p>
-    <div class="print-line" aria-hidden="true"></div>
-    <h2>3. כתבו פתק, קראו שניים ומצאו את הרמז</h2>
-    <p>כתבו את העמדה ואת הנימוק, בלי שמות או פרטי קשר. תלו בלוח הנייר וקראו שני פתקים. שוחחו: איזה קול עדיין חסר? בקשו מהמדריכה את רמז המעבר.</p>
-    <p>העמדה והנימוק שלנו:</p><div class="print-line" aria-hidden="true"></div>
-    <div class="print-line" aria-hidden="true"></div>
+    <h1 id="print-title">מרוץ ניצנים · תחנה 04 · בונות קיר שמקשיב</h1>
+    <h2>1. אותה דילמה</h2><p>כלי קבלה למעבדת קוד ממליץ פחות על מי שלומדות בבית ספר בלי חוג קוד. האם תשתמשו בכלי עם ערעור, תציעו משימת קוד נגישה או תגרילו בין מי שעומדות בתנאי הסף?</p>
+    <h2>2. כולן משמיעות קול</h2><p>בתורכן, בחרו תשובה והסבירו אותה מנקודת מבט של מועמדת, רכזת או מפתחת. ציירו שלושה יעדים. קול שנשמע בפעם הראשונה מתקדם ליעד הרחוק; קול חוזר מגיע ליעד הקרוב.</p>
+    <h2>3. מקשיבות גם למה שחסר</h2><p>איזה קול כמעט לא נשמע? תארו דרך אחת לגלות אם מישהי נשארת בחוץ. המדריכה יכולה לפתוח את הסיום אחרי שסיימתן יחד.</p>
   </section>
 </main>
 <footer class="wrap footer"><span>ניצנים · מרוץ יום הנערה</span><span>קיר הקולות · תחנה 04</span></footer>
@@ -306,22 +247,17 @@
   <h2 id="discussion-modal-title">שאלת שיח לצוות</h2><p id="discussion-modal-copy"></p>
   <form method="dialog" class="buttons"><button type="submit" class="btn" autofocus>חזרה לתחנה</button></form>
 </dialog>
-<dialog id="staff-dialog" aria-labelledby="staff-title"><form id="staff-form"><h2 id="staff-title">כניסת מדריכה</h2><p>הקלידי את קוד המדריכות כדי לפתוח את המעבר.</p><label for="staff-pin">קוד מדריכות</label><input id="staff-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="one-time-code" autofocus><div class="buttons"><button class="btn" type="submit">כניסה לכלי המדריכה</button><button class="btn ghost" id="staff-cancel" type="button">ביטול</button></div><p id="staff-message" class="feedback" role="status"></p></form></dialog>
+<dialog id="staff-dialog" aria-labelledby="staff-title"><form id="staff-form"><h2 id="staff-title">כלי מדריכה</h2><p>הקלידי את קוד המדריכות כדי לפתוח את הכלים המקומיים.</p><label for="staff-pin">קוד מדריכות</label><input id="staff-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="one-time-code" autofocus><div class="buttons"><button class="btn" type="submit">כניסה לכלי המדריכה</button><button class="btn ghost" id="staff-cancel" type="button">ביטול</button></div><p id="staff-message" class="feedback" role="status"></p></form></dialog>
 <dialog id="staff-wall" aria-labelledby="staff-wall-title">
   <h2 id="staff-wall-title">כלי המדריכה</h2>
-  <p class="quiet">הצוותים יראו את הרמז בכרטיס נפרד בקיר, בלי לשייך אותו לקבוצה.</p>
-  <div class="moderation" id="local-moderation">
-    <form id="clue-form"><label for="staff-clue">ביטוי המעבר בלוח במכשיר זה</label><input type="text" id="staff-clue" maxlength="100" placeholder="כתבי את מילת המפתח" autocomplete="off"><div class="buttons"><button class="btn" type="submit">תלי את הרמז</button><button class="btn ghost" id="remove-clue" type="button">הסירי את הרמז</button></div><p class="feedback" id="clue-feedback" role="status"></p></form>
-    <h3>ניהול פתקים במכשיר זה</h3><p class="quiet" id="staff-empty">אין פתקים לניהול.</p><menu id="staff-notes"></menu>
-  </div>
-  <div class="moderation" id="remote-moderation" hidden><p>הסתרת פתקים ועריכת הרמז המשותף דורשות כניסה לניהול הלוח. קוד המדריכות של המרוץ אינו סיסמת ניהול.</p><a id="admin-link" class="btn ghost" hidden>פתיחת ניהול הלוח</a></div>
+  <p class="quiet">הסיוע במעבר מקומי בלבד. אין ניהול שרת מהמסך הזה.</p>
   <div class="buttons"><button class="btn" id="staff-unlock" type="button">פתחי את מעבר התחנה</button><button class="btn ghost" id="staff-demo" type="button">מצב הדגמה</button><button class="btn ghost" id="staff-close" type="button">סגירה</button></div>
 </dialog>
 <dialog id="demo-dialog" aria-labelledby="demo-title">
   <h2 id="demo-title">הדגמת תחנה 04</h2><p class="demo-banner">מצב הדגמה · לא נשמר ולא נשלח דבר</p>
   <div class="buttons" id="demo-controls" role="group" aria-label="שלבי הדגמה">
-    <button type="button" class="btn ghost" data-demo="roles" aria-pressed="true">דיון והצבעה</button>
-    <button type="button" class="btn ghost" data-demo="wall" aria-pressed="false">קיר</button>
+    <button type="button" class="btn ghost" data-demo="roles" aria-pressed="true">קלף ותשובה</button>
+    <button type="button" class="btn ghost" data-demo="wall" aria-pressed="false">זריקה</button>
     <button type="button" class="btn ghost" data-demo="pass" aria-pressed="false">מעבר</button>
   </div><h3 id="demo-step">דילמה עם תפקידים</h3><p id="demo-copy"></p>
   <form method="dialog" class="buttons"><button class="btn" type="submit" autofocus>סיום הדגמה</button></form>
@@ -332,7 +268,7 @@
   <p id="trivia-feedback" role="status"></p><button type="button" class="btn ghost" id="trivia-next">דלגו ועברו</button>
 </dialog>
 <div class="v5-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
-<script src="./js/wall-guide.js" defer></script>
+<script src="./js/voice-game.mjs" type="module"></script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
