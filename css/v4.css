@@ -1,0 +1,53 @@
+body { min-block-size: 100dvh; background: radial-gradient(ellipse at top right, #fce7cf, transparent 42rem), #f1d4b4; font-family: var(--type-body); }
+:focus-visible { outline-color: var(--focus); }
+.hero { padding: var(--space-lg); background-color: var(--surface); }
+.hero .kicker { transform: none; }
+.hero h1 { font-family: var(--type-body); font-weight: 750; }
+.hero h1 span { display: block; }
+.hero .art { overflow: hidden; }
+.pass code { font-family: var(--type-code); unicode-bidi: isolate; }
+.race-utility { display: flex; justify-content: flex-end; padding-block-end: .5rem; }
+#sound-toggle { border: 1px solid var(--green); border-radius: 999px; background: var(--surface); color: var(--deep); font-weight: 700; padding-inline: .85rem; }
+#sound-toggle[aria-pressed="true"] { background: var(--mint); }
+.btn, #sound-toggle, .route > summary, .clue > summary, .dilemma .choice-grid label, .wall-list button { min-block-size: var(--tap); min-inline-size: var(--tap); }
+#sound-toggle:active, .clue > summary:active, .route > summary:active, .choice-grid label:active { transform: translateY(2px); }
+.route { margin-block: var(--space-md); border: 1px solid var(--green); border-radius: 1rem; background: var(--surface); overflow: clip; box-shadow: 0 4px 0 #174e3822; }
+.route summary { padding: .65rem var(--space-md); color: var(--deep); cursor: pointer; font-weight: 750; }
+.route summary::marker { color: var(--green); }
+.route summary:focus-visible { outline-offset: -5px; }
+.route-count { font-weight: 500; color: var(--muted); margin-inline-start: .4rem; }
+.route-body { padding: 0 var(--space-md) var(--space-md); }
+.route-status { color: var(--muted); font-size: .92rem; }
+.route-status[data-state="error"] { color: #721d37; }
+.route-stations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+.route-stations li { position: relative; min-inline-size: 0; }
+.route-node { display: flex; align-items: center; flex-direction: column; gap: .2rem; color: var(--muted); text-align: center; font-size: .8rem; line-height: 1.3; text-decoration: none; border: 1px solid #9a866e; background: var(--paper); border-radius: .65rem; padding: .4rem .2rem; min-block-size: var(--tap); min-inline-size: var(--tap); }
+.route-node[data-done="true"] { background: var(--mint); color: var(--deep); border-color: var(--green); }
+.route-node[aria-current="step"] { background: var(--deep); color: #fff; border-color: var(--deep); }
+.route-node:is(a):hover { text-decoration: underline; }
+.route-node svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.route-node[data-done="true"] svg { animation: node-appear .26s ease-out backwards; }
+.route-no { font-weight: 800; direction: ltr; }
+.route-state { font-size: .73rem; }
+@media (min-width: 700px) {
+  .route-stations { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  .route-stations li:not(:last-child)::after { content: ""; position: absolute; inset-inline-end: -1rem; top: 45%; inline-size: 1rem; border-top: 2px dashed #8b9f8d; }
+  .route-stations li:has([data-done="true"])::after { border-color: var(--green); animation: connect .36s ease-out both; transform-origin: right center; }
+}
+.skeleton { min-block-size: 58px; margin-block: .75rem; border: 1px solid #b7a88f; border-radius: .7rem; background: linear-gradient(100deg, #eedfc8 25%, #fff7e9 50%, #eedfc8 75%) 0 0 / 210% 100%; animation: shimmer 1.2s ease-in-out 2; }
+.discussion .btn { margin-block-start: .65rem; }
+#discussion-dialog p { margin-block: .6rem; font-size: 1.08rem; }
+#celebration { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: 4; pointer-events: none; }
+.station-toast { position: fixed; inset-inline: var(--space-sm); inset-block-end: max(var(--space-sm), env(safe-area-inset-bottom)); z-index: 5; pointer-events: none; margin-inline: auto; max-inline-size: 25rem; color: white; background: var(--deep); border-radius: .75rem; box-shadow: var(--shadow); }
+.station-toast:not(:empty) { padding: .7rem 1rem; animation: stage-appear .22s ease-out; }
+@keyframes shimmer { to { background-position: -110% 0; } }
+@keyframes connect { from { transform: scaleX(0); } }
+@keyframes node-appear { from { transform: scale(.72); opacity: .5; } }
+@keyframes stage-appear { from { opacity: 0; transform: translateY(6px); } }
+.stage-change { animation: stage-appear .22s ease-out; }
+.route[open] > .route-body, .clue[open] > :not(summary) { animation: stage-appear .22s ease-out; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
