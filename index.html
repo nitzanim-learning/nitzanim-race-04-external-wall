@@ -81,13 +81,51 @@
   <link rel="stylesheet" href="./css/v5.css">
   <style>
     @page { size: A4; margin: 16mm; }
+    .staff-hint { display:block; font-size:.875rem; font-weight:600; color:#3e2e22; line-height:1.3; margin-top:.25rem; }
+    .hero-more { margin-top:.4rem; }
+    .flow-start { margin-top:1.1rem; }
+    .flow-panel, #checklist { margin-top:1.1rem; }
+    .now { background:var(--paper); color:var(--ink); border:2px solid var(--outline); border-radius:1rem; padding:.85rem 1rem; }
+    .now-action { margin-top:.65rem; font-size:1.18rem; font-weight:750; }
+    .flow-backup { margin-top:.85rem; }
+    .flow-backup[open] > p { margin:.2rem 0 .6rem; }
+    .flow-start:has(.dilemma:not([hidden])) .dilemma { margin-top:.85rem; }
+    .flow-start :is(summary,select), .flow-panel :is(summary,select), #checklist label, dialog button { min-block-size:44px; min-inline-size:44px; }
+    .hero-more summary, .flow-start summary, .flow-panel summary { min-block-size:44px; width:fit-content; max-width:100%; padding-block:.6rem; font-weight:750; cursor:pointer; }
+    .flow-start .quiet, .flow-panel .quiet, #checklist small, .flow-backup, .flow-panel .subtitle, .flow-panel .mode { font-size:1rem; line-height:1.55; }
+    .flow-panel .quiet, #checklist small { color:var(--ink); }
+    .dilemma .quiet { color:#f1f9f3; }
+    .flow-helper { margin-block:.4rem; }
+    .dilemma-more { margin-block:.25rem; }
+    .dilemma .choices label:has(input:checked) { border:2px solid #103f42; }
+    .dilemma .choices label:has(input:checked) .selected-word { display:inline-block; }
+    .selected-word, .done-word { display:none; color:#174e38; background:#d6eed8; border-radius:.4rem; padding:0 .35rem; font-weight:750; }
+    #checklist label:has(input:checked) .done-word { display:inline-block; margin-inline-start:.4rem; }
+    .flow-safety { font-weight:700; }
+    .flow-panel h2 { font-size:clamp(1.45rem,4vw,2rem); }
+    #flow-step { flex-shrink:0; direction:ltr; border-radius:999px; }
+    #wall-status { overflow-wrap:anywhere; }
+    #wall-form + .buttons, #wall-refresh { margin-top:.7rem; }
+    .route-state,.route-no { font-size:.88rem; }
+    @media(max-width:649px) {
+      .top { padding-block:10px; }
+      .hero { padding:15px 17px 12px; gap:5px; }
+      .hero .nitzi-greeting { margin-bottom:.4rem; }
+      .hero .nitzi-greeting img { width:32px; height:32px; }
+      .hero .kicker { margin-bottom:.45rem; }
+      .hero h1 { font-size:2.45rem; margin-bottom:.1rem; }
+      .hero .art { height:56px; }
+      .hero .art .card { height:51px; }
+      .hero .art .card svg { max-height:25px; }
+    }
+
     @media print { .print-line { min-block-size: 9mm; border-block-end: 1px solid #777; } }
   </style>
   <script src="./js/v5.js" defer></script>
 </head>
 <body data-station="04">
 <header class="wrap top">
-  <div class="top-brand"><button type="button" class="logo" id="station-mark" aria-label="לוגו התחנה; לחיצה ממושכת למדריכות"><svg width="27" height="27" fill="none" aria-hidden="true" viewBox="0 0 30 30"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg></button><span>מרוץ ניצנים<span class="event">יום הנערה</span></span></div><span class="station-tag">תחנה <bdi dir="ltr">04 / 06</bdi></span>
+  <div class="top-brand"><button type="button" class="logo" id="station-mark" aria-label="לוגו התחנה" aria-describedby="staff-hint"><svg width="27" height="27" fill="none" aria-hidden="true" viewBox="0 0 30 30"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg></button><span>מרוץ ניצנים<span class="event">יום הנערה</span><span class="staff-hint" id="staff-hint">מדריכות: לחיצה ארוכה על הסמל</span></span></div><span class="station-tag">תחנה <bdi dir="ltr">04 / 06</bdi></span>
 </header>
 <button class="v5-splash" id="station-splash" type="button" aria-label="דלגו על מסך הכניסה" hidden>
   <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg>
@@ -96,45 +134,39 @@
 <div class="wrap race-utility"><p class="race-clock" id="race-clock" hidden>זמן המרוץ <bdi id="race-elapsed" dir="ltr"></bdi></p><button type="button" id="sound-toggle" aria-pressed="false" aria-label="צלילים" hidden>צלילים: כבויים</button></div>
 <main class="wrap">
   <section class="hero" aria-labelledby="hero-title">
-    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">לוח משותף לכל הצוותים</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><p>אתן ועדת ההחלטה. שקלו כמה עמדות, תלו את ההחלטה שלכן וקראו איך צוותים אחרים הכריעו.</p><p class="value"><strong id="value-title">מנהיגות מוסרית ושיקול דעת</strong><span id="value-statement">שמעו את מי שתושפע מההחלטה לפני שתבחרו.</span></p><a class="btn" href="#tasks">מתחילות במשימה <span aria-hidden="true">↓</span></a></div>
+    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">תחנת דיון והחלטה</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>אתן ועדת ההחלטה. שקלו כמה עמדות, תלו את ההחלטה שלכן וקראו איך צוותים אחרים הכריעו.</p><p class="value"><strong id="value-title">מנהיגות מוסרית ושיקול דעת</strong><span id="value-statement">שמעו את מי שתושפע מההחלטה לפני שתבחרו.</span></p></details></div>
     <div class="art" aria-hidden="true">
       <div class="card one"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linejoin="round" stroke-width="4" d="M27 40 7 22C-5 10 11-3 23 8l4 5 5-5c11-10 27 3 17 14z"/></svg></div>
       <div class="card two"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linecap="round" stroke-width="4" d="M10 13h35m-35 9h35m-35 9h24"/></svg></div>
       <div class="card three"><svg fill="none" viewBox="0 0 56 45"><path stroke="#174e38" stroke-linejoin="round" stroke-width="4" d="m28 2 5 16 17 5-17 5-5 15-5-15-17-5 17-5z"/></svg></div>
     </div>
   </section>
-  <details class="route" id="race-route" open>
-    <summary>מפת המרוץ <span id="route-count" class="route-count"></span></summary>
-    <div class="route-body" id="route-body" aria-busy="true">
-      <p class="route-status" id="route-status" role="status">טוענות את ההתקדמות…</p>
-      <p class="route-status" id="race-global" hidden></p>
-      <div id="route-skeleton" class="skeleton" aria-hidden="true"></div>
-      <ol class="route-stations" id="route-stations" hidden></ol>
-    </div>
-  </details>
   <noscript><p class="noscript">כדי לפרסם פתק ולהקליד מילת מפתח הפעילו JavaScript. אפשר גם לבצע את המשימה עם פתקים מנייר ולבקש את כרטיס המעבר מהמדריכה.</p></noscript>
-  <section class="section" id="tasks" aria-labelledby="tasks-title">
-    <div class="step-head"><span class="step-badge" aria-hidden="true">01</span><h2 id="tasks-title">ועדת ההחלטה שלכן</h2></div>
-    <p class="subtitle">בחרו דילמה וקראו את שלוש נקודות המבט. תנו לכל אחת בצוות מקום להציע עמדה.</p>
+  <section class="section flow-start" id="tasks" aria-labelledby="tasks-title">
+    <div class="now"><div class="step-head"><span class="step-badge" id="flow-step" aria-hidden="true">1 / 4</span><h2 id="tasks-title" tabindex="-1">מה עושים עכשיו</h2></div>
+      <p class="now-action" id="flow-action" role="status">בחרו דילמה אחת.</p>
+    </div>
+    <details class="backup flow-backup" id="backup"><summary>אין קליטה?</summary><p id="backup-copy">כתבו את הבחירה והנימוק על נייר והראו את הפתק למדריכה. בקשו שני פתקים לקריאה ואת רמז המעבר.</p><div class="buttons"><button id="paper-route" class="btn ghost" type="button">כתבנו פתק על נייר</button><button id="print-backup" class="btn ghost" type="button">הדפיסו את דף הגיבוי</button></div></details>
     <div class="skeleton" id="dilemma-skeleton" aria-hidden="true" hidden></div>
     <p id="dilemma-fallback" class="backup">אם הדילמות לא נטענות, דונו על נייר: כלי הקבלה למעבדת הקוד ממליץ פחות על תלמידות שבבית הספר שלהן אין חוג קוד. האם תשתמשו בכלי עם אפשרות ערעור, תתנו משימה בעילום שם או תגרילו בין מי שעומדות בתנאי הסף? עכשיו מתברר שמי שלא תתקבל לא תקבל הסבר אוטומטי. אחרי העדכון, דונו על פרטיות, שוויון וחדשנות. כל אחת מסמנת הסכמה על הפתק לפני שמוסרות אותו למדריכה.</p>
     <div class="dilemma" id="dilemma-box" hidden>
-      <span class="dilemma-kicker">חדר הבקרה · אתיקה טכנולוגית</span>
-      <fieldset class="choices"><legend>בחרו תיק לדיון</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
+      <div id="stage-choose"><fieldset class="choices"><legend>דילמות לבחירה</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
+        <button class="btn" id="start-discussion" type="button" aria-describedby="choice-lock-note" disabled>לדילמה שבחרתן</button><p class="quiet flow-helper" id="choice-lock-note">בחרו דילמה כדי להמשיך.</p></div>
       <div id="dilemma-detail" hidden>
-        <h3 id="dilemma-title">הדילמה שלכן</h3><p id="dilemma-situation"></p><ul id="dilemma-perspectives"></ul>
+        <h3 id="dilemma-title">הדילמה שלכן</h3><p id="dilemma-situation"></p>
+        <details class="dilemma-more"><summary>עוד: שלוש נקודות מבט</summary><ul id="dilemma-perspectives"></ul></details>
         <fieldset class="choices"><legend>מה העמדה הראשונה שלכן?</legend><div class="choice-grid" id="initial-choices"></div></fieldset>
-        <button class="btn ghost" id="reveal-twist" type="button" aria-controls="twist-panel" aria-expanded="false" disabled>חשפו את העדכון של הרגע האחרון</button>
+        <button class="btn ghost" id="reveal-twist" type="button" aria-controls="twist-panel" aria-describedby="twist-lock-note" aria-expanded="false" disabled>קראו את העדכון</button>
+        <p class="quiet flow-helper" id="twist-lock-note">בחרו עמדה ראשונה כדי לראות את העדכון.</p>
         <div class="twist" id="twist-panel" hidden tabindex="-1"><h3>המצב השתנה</h3><p id="dilemma-twist"></p>
           <fieldset class="choices" id="final-field"><legend>עכשיו, נשארות עם העמדה או משנות אותה?</legend><div class="choice-grid" id="final-choices"></div></fieldset>
-          <section class="telemetry" id="impact-panel" aria-labelledby="impact-title" hidden>
-            <h4 id="impact-title">איך ההחלטה עשויה להשפיע?</h4><p>אלה שיקולים לדיון, לא נקודות.</p>
+          <details class="telemetry" id="impact-panel" hidden><summary id="impact-title">עוד: איך ההחלטה עשויה להשפיע?</summary><p>אלה שיקולים לדיון, לא נקודות.</p>
             <dl aria-live="polite" aria-atomic="true">
               <div><dt>פרטיות</dt><dd id="impact-privacy"></dd></div>
               <div><dt>שוויון</dt><dd id="impact-equity"></dd></div>
               <div><dt>חדשנות</dt><dd id="impact-innovation"></dd></div>
             </dl>
-          </section>
+          </details>
           <section class="consensus" id="consensus-panel" aria-labelledby="consensus-title" hidden>
             <h4 id="consensus-title">נועלות את ההחלטה ביחד</h4>
             <p id="consensus-guide">בחרו כמה חברות יש בצוות. כל אחת שולפת תפקיד, מציגה טיעון ומסמנת בעצמה, בלי שמות.</p>
@@ -146,50 +178,70 @@
               <div class="buttons"><button class="btn ghost" id="role-draw" type="button">שלפי תפקיד</button><button class="btn" id="role-spoke" type="button" hidden>הצגתי את הטיעון שלי</button></div>
             </section>
             <fieldset class="choices" id="agreements" hidden><legend>מי מסכימה עם העמדה הסופית?</legend><div class="choice-grid" id="agreement-list"></div></fieldset>
+            <button class="btn ghost" id="lock-choice" type="button" aria-describedby="consensus-status" disabled>נעלו את ההחלטה</button>
             <p role="status" id="consensus-status" class="lock-status"></p>
-            <button class="btn ghost" id="lock-choice" type="button" disabled>נעלו את ההחלטה</button>
             <button class="btn ghost" id="revise-choice" type="button" hidden>פתחו לעריכה והצביעו מחדש</button>
           </section>
         </div>
+        <div class="buttons"><button class="btn" id="to-note" type="button" hidden>לכתיבת הפתק</button><button class="btn ghost" id="back-to-choice" type="button">חזרה לבחירת הדילמה</button></div>
       </div>
     </div>
-    <p class="subtitle">סמנו כל פעולה אחרי שביצעתן אותה, גם אם עבדתן על נייר.</p>
-    <div class="task-grid">
-      <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><small>בחרנו אחרי העדכון, בדקנו השפעות וכולנו הסכמנו.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-advice"><span><strong>נימקנו את הבחירה</strong><small>תלינו פתק על הקיר או מסרנו אותו למדריכה.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><small>קראנו שני פתקים ושוחחנו על השאלה שמתחת לקיר.</small></span></label>
-    </div>
   </section>
-  <section class="section wall" id="wall" aria-labelledby="wall-title">
-    <div class="wall-head"><div class="step-head"><span class="step-badge" aria-hidden="true">02</span><h2 id="wall-title">מצטרפות לקיר</h2></div></div>
-    <p class="subtitle">פתק אחד לכל קבוצה. הלוח המשותף גלוי למי שפותחת את התחנה, לכן אל תכתבו שמות, פרטי קשר או סיפורים מזהים.</p>
-    <p id="wall-status" role="status" class="mode">טוענות את הקיר…</p>
+  <section class="section wall flow-panel" id="wall" aria-labelledby="wall-title" hidden>
+    <div class="wall-head"><h2 id="wall-title">קיר הפתקים</h2></div>
+    <p class="subtitle flow-safety">פתק אחד לכל קבוצה. אל תכתבו שמות, פרטי קשר או סיפורים מזהים.</p>
+    <p id="wall-status" role="status" class="mode">בודקות אם הקיר משותף או מקומי…</p>
     <div class="skeleton" id="wall-skeleton" aria-hidden="true" hidden></div>
     <form class="wall-form" id="wall-form">
       <div class="field"><label for="wall-team">מספר הקבוצה</label><select id="wall-team" required><option value="">בחרו קבוצה</option></select></div>
       <div class="field"><strong id="decision-label">העמדה שתופיע בפתק</strong><p class="decision-summary" id="decision-summary" aria-live="polite">בחרו עמדה ונעלו אותה בהסכמה בחלק הראשון.</p></div>
       <div class="field wide"><label for="wall-advice">למה בחרתן כך?</label><textarea id="wall-advice" maxlength="240" placeholder="בחרנו כך כי… ההחלטה תשפיע על…" required autocomplete="off" aria-describedby="reason-hint"></textarea><p class="quiet" id="reason-hint">כתבו משפט על הבחירה אחרי העדכון: למי היא עוזרת ומה החיסרון שלה?</p></div>
-      <button class="btn" id="wall-submit" type="submit" disabled>תלו את הפתק</button><p class="feedback wide" role="status" id="post-feedback"></p>
+      <button class="btn" id="wall-submit" type="submit" aria-describedby="wall-lock-note" disabled>תלו את הפתק</button><p class="quiet flow-helper" id="wall-lock-note">מחכות לטעינת הקיר.</p><p class="feedback wide" role="status" id="post-feedback"></p>
     </form>
-    <div class="wall-tools"><h3 class="wall-list-title">מה כתבו הקבוצות?</h3><button type="button" class="btn ghost" id="wall-refresh" hidden>רענון הקיר</button></div>
+    <div class="buttons" id="write-navigation" hidden><button class="btn" id="to-reading" type="button" hidden>לקריאת שני פתקים</button><button class="btn ghost" id="back-to-discussion" type="button">חזרה להחלטה</button></div>
+    <button type="button" class="btn ghost" id="wall-refresh" hidden>רענון הקיר</button>
+    <div id="wall-reading" hidden>
+    <div class="wall-tools"><h3 class="wall-list-title" id="wall-list-title">מה כתבו הקבוצות?</h3></div>
     <p id="wall-empty" class="quiet" hidden>עוד אין פתקים על הקיר.</p><ul class="wall-list" id="wall-list"></ul>
-    <details id="clue-card" class="clue" hidden><summary>פתק מקופל מהמדריכות</summary><strong>רמז למעבר</strong><span id="clue-text"></span></details>
-    <aside class="backup" aria-label="גיבוי ללא חיבור"><strong>אין קליטה?</strong><span id="backup-copy">נעלו את ההחלטה בהסכמת כולן, כתבו את העמדה והנימוק על נייר וקראו שני פתקים בעמדת המדריכה. אם הלוח עדיין ריק, בקשו מהמדריכה פתקי דוגמה ואת רמז המעבר.</span></aside>
+    <p id="reading-alt" class="quiet">אין שני פתקים על הקיר? בקשו מהמדריכה שני פתקים ואת רמז המעבר.</p>
     <aside class="discussion" aria-labelledby="discussion-title"><h3 id="discussion-title">שאלת שיח לצוות</h3><p id="discussion-question">איזה קול עדיין חסר בדיון, ואיך תשמעו אותו?</p><button type="button" id="discussion-open" class="btn ghost">פתחו את שאלת השיח</button></aside>
-  </section>
-  <section class="section gate" aria-labelledby="gate-title">
-    <div class="step-head"><span class="step-badge" aria-hidden="true">03</span><h2 id="gate-title">מצאתן את הרמז?</h2></div>
-    <p class="subtitle">אחרי שסימנתן את הצ'ק-ליסט, הקלידו את מילת המפתח שהמדריכות השאירו בלוח.</p>
-    <form id="keyword-form"><label for="keyword">מילת המפתח</label><input id="keyword" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבו את הרמז כאן"><button type="submit" class="btn">בדקו את הרמז</button><p id="keyword-feedback" class="feedback" role="status"></p></form>
-    <div id="passed" class="pass" hidden>
-      <canvas id="celebration" aria-hidden="true" hidden></canvas><strong id="pass-summary" tabindex="-1">המעבר נפתח!</strong>
-      <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: שמעתן את כל הקולות!</span></p>
-      <p>זהו קוד המעבר של התחנה:</p><code id="next-code" dir="ltr"></code>
-      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">עברו לתחנה הבאה <span aria-hidden="true">←</span></a>
-      <p class="letter-hunt">רמז לאוספות: ניצי השאירה אות קטנה ליד קוד המעבר. <span class="found-letter">נ</span></p>
-      <details id="bonus-dilemma"><summary>אתגר בונוס</summary><p>מערכת הספרייה ממליצה רק על הספרים הפופולריים. הצעה אחת: להציג גם ספר אחד מפתיע. הצעה שנייה: לתת לקוראות לכבות את ההמלצות. בחרו עמדה, בקשו ממישהי לנמק את ההפך, ונסו לנסח פשרה.</p></details>
+    <div class="buttons"><button class="btn" id="read-finished" type="button">קראנו שני פתקים ושוחחנו</button><button class="btn ghost" id="back-to-note" type="button">חזרה לכתיבת הפתק</button></div>
     </div>
   </section>
+  <section class="section gate" id="checklist" aria-labelledby="checklist-title" hidden>
+    <h3 id="checklist-title">צ׳ק-ליסט לסיום</h3>
+    <p class="subtitle">סמנו רק מה שעשיתן, גם אם עבדתן על נייר.</p>
+    <div class="task-grid">
+      <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>בחרנו אחרי העדכון, בדקנו השפעות וכולנו הסכמנו.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-advice"><span><strong>נימקנו את הבחירה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>תלינו פתק על הקיר או מסרנו אותו למדריכה.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><span class="done-word" aria-hidden="true">הושלם</span><small>קראנו שני פתקים ושוחחנו על השאלה שמתחת לקיר.</small></span></label>
+    </div>
+  </section>
+  <section class="section gate flow-panel" id="gate" aria-labelledby="gate-title" hidden>
+    <h2 id="gate-title">רמז המעבר</h2>
+    <details id="clue-card" class="clue" hidden><summary>פתחו את פתק הרמז מהמדריכות</summary><strong>רמז למעבר</strong><span id="clue-text"></span></details>
+    <p class="subtitle">אם אין כאן פתק רמז, בקשו מהמדריכה את מילת המפתח. זו לא האות שאוספות לסוף.</p>
+    <form id="keyword-form"><label for="keyword">מילת המפתח</label><input id="keyword" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבו את הרמז כאן"><button type="submit" class="btn" id="keyword-submit" aria-describedby="keyword-lock-note" disabled>בדקו את הרמז</button><p id="keyword-lock-note" class="quiet flow-helper">סמנו את שלוש הפעולות בצ׳ק-ליסט.</p><p id="keyword-feedback" class="feedback" role="status"></p></form>
+  </section>
+  <section class="section gate flow-panel" id="finish" aria-labelledby="pass-summary" hidden>
+    <div id="passed" class="pass" hidden>
+      <canvas id="celebration" aria-hidden="true" hidden></canvas><h2 id="pass-summary" tabindex="-1">סיימתן</h2>
+      <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: שמעתן את כל הקולות!</span></p>
+      <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
+      <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
+      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/">לתחנה הבאה <span aria-hidden="true">←</span></a>
+      <details id="bonus-dilemma"><summary>עוד: אתגר בונוס</summary><p>מערכת הספרייה ממליצה רק על הספרים הפופולריים. הצעה אחת: להציג גם ספר אחד מפתיע. הצעה שנייה: לתת לקוראות לכבות את ההמלצות. בחרו עמדה, בקשו ממישהי לנמק את ההפך, ונסו לנסח פשרה.</p></details>
+    </div>
+  </section>
+  <details class="route" id="race-route">
+    <summary>מפת המרוץ <span id="route-count" class="route-count"></span></summary>
+    <div class="route-body" id="route-body" aria-busy="true">
+      <p class="route-status" id="route-status" role="status">טוענות את ההתקדמות…</p>
+      <p class="route-status" id="race-global" hidden></p>
+      <div id="route-skeleton" class="skeleton" aria-hidden="true"></div>
+      <ol class="route-stations" id="route-stations" hidden></ol>
+    </div>
+  </details>
   <section class="print-station" aria-labelledby="print-title" hidden>
     <h1 id="print-title">מרוץ ניצנים · תחנה 04 · קיר הקולות</h1>
     <p>מספר הקבוצה: _______  גודל הצוות: _______</p>
@@ -237,7 +289,7 @@
   <p id="trivia-feedback" role="status"></p><button type="button" class="btn ghost" id="trivia-next">דלגו ועברו</button>
 </dialog>
 <div class="v5-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
-<script src="./js/wall-v5.js" defer></script>
+<script src="./js/wall-ux.js" defer></script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
