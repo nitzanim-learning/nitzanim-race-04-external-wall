@@ -95,6 +95,9 @@
     .dilemma .quiet { color:#f1f9f3; }
     .flow-helper { margin-block:.4rem; }
     .dilemma-more { margin-block:.25rem; }
+    .case-context { margin-block:.35rem; }
+    .case-context:not([data-revealed="true"]) > summary { display:none; }
+    .case-context[open][data-revealed="true"] { padding-inline:.55rem; border-inline-start:2px solid #7890ab; }
     .dilemma .choices label:has(input:checked) { border:2px solid #103f42; }
     .dilemma .choices label:has(input:checked) .selected-word { display:inline-block; }
     .selected-word, .done-word { display:none; color:#174e38; background:#d6eed8; border-radius:.4rem; padding:0 .35rem; font-weight:750; }
@@ -148,15 +151,17 @@
     <p id="dilemma-fallback" class="backup">הדילמות לא נטענו. רעננו את הדף.</p>
     <div class="dilemma" id="dilemma-box" hidden>
       <div id="stage-choose"><fieldset class="choices"><legend>דילמות לבחירה</legend><div class="choice-grid" id="dilemma-choices"></div></fieldset>
-        <button class="btn" id="start-discussion" type="button" aria-describedby="choice-lock-note" disabled>לדילמה שבחרתן</button><p class="quiet flow-helper" id="choice-lock-note">בחרו דילמה כדי להמשיך.</p></div>
+        <button class="btn" id="start-discussion" type="button" aria-describedby="choice-lock-note" disabled>פתחו את הדילמה</button><p class="quiet flow-helper" id="choice-lock-note">בחרו דילמה כדי להמשיך.</p></div>
       <div id="dilemma-detail" hidden>
-        <h3 id="dilemma-title">הדילמה שלכן</h3><p id="dilemma-situation"></p>
-        <details class="dilemma-more"><summary>עוד: שלוש נקודות מבט</summary><ul id="dilemma-perspectives"></ul></details>
-        <fieldset class="choices"><legend>מה העמדה הראשונה שלכן?</legend><div class="choice-grid" id="initial-choices"></div></fieldset>
+        <h3 id="dilemma-title">הדילמה שלכן</h3>
+        <details class="case-context" id="initial-context" open><summary>עוד: הדילמה והבחירה הראשונה שלכן</summary><p id="dilemma-situation"></p>
+          <details class="dilemma-more"><summary>עוד: מה חושבות הדמויות?</summary><ul id="dilemma-perspectives"></ul></details>
+          <fieldset class="choices"><legend>מה הייתן עושות לפני העדכון?</legend><div class="choice-grid" id="initial-choices"></div></fieldset>
+        </details>
         <button class="btn ghost" id="reveal-twist" type="button" aria-controls="twist-panel" aria-describedby="twist-lock-note" aria-expanded="false" disabled>קראו את העדכון</button>
         <p class="quiet flow-helper" id="twist-lock-note">בחרו עמדה ראשונה כדי לראות את העדכון.</p>
         <div class="twist" id="twist-panel" hidden tabindex="-1"><h3>המצב השתנה</h3><p id="dilemma-twist"></p>
-          <fieldset class="choices" id="final-field"><legend>עכשיו, נשארות עם העמדה או משנות אותה?</legend><div class="choice-grid" id="final-choices"></div></fieldset>
+          <fieldset class="choices" id="final-field"><legend>מה תעשו עכשיו? אפשר להישאר עם אותה בחירה.</legend><div class="choice-grid" id="final-choices"></div></fieldset>
           <details class="telemetry" id="impact-panel" hidden><summary id="impact-title">עוד: איך ההחלטה עשויה להשפיע?</summary><p>אלה שיקולים לדיון, לא נקודות.</p>
             <dl aria-live="polite" aria-atomic="true">
               <div><dt>פרטיות</dt><dd id="impact-privacy"></dd></div>
@@ -165,16 +170,16 @@
             </dl>
           </details>
           <section class="consensus" id="consensus-panel" aria-labelledby="consensus-title" hidden>
-            <h4 id="consensus-title">נועלות את ההחלטה ביחד</h4>
-            <p id="consensus-guide">בחרו כמה חברות יש בצוות. כל אחת שולפת תפקיד, מציגה טיעון ומסמנת בעצמה, בלי שמות.</p>
+            <h4 id="consensus-title">מקבלות החלטה ביחד</h4>
+            <p id="consensus-guide">בחרו את מספר המשתתפות כדי שלכל אחת יהיה תור.</p>
             <label for="team-size">כמה חברות יש בצוות?</label>
             <select id="team-size" aria-describedby="consensus-guide"><option value="">בחרו מספר</option></select>
             <section class="roles" id="role-round" aria-labelledby="role-title" hidden>
-              <h5 id="role-title">דילמה עם תפקידים</h5><p>העבירו את הטלפון בתור. כל אחת שולפת קלף, וטוענת משפט אחד מנקודת המבט של התפקיד שלה.</p>
+              <h5 id="role-title">כל אחת מדברת בתורה</h5><p>העבירו את הטלפון לפי התור. קראו את הקלף ואמרו משפט אחד בשם הדמות. אחר כך לחצו על ״הצגתי את הטיעון שלי״.</p>
               <p class="role-card" id="role-card" role="status" aria-atomic="true"></p>
               <div class="buttons"><button class="btn ghost" id="role-draw" type="button">שלפי תפקיד</button><button class="btn" id="role-spoke" type="button" hidden>הצגתי את הטיעון שלי</button></div>
             </section>
-            <fieldset class="choices" id="agreements" hidden><legend>מי מסכימה עם העמדה הסופית?</legend><div class="choice-grid" id="agreement-list"></div></fieldset>
+            <fieldset class="choices" id="agreements" hidden><legend>כל אחת מסמנת בעצמה שהיא מסכימה עם ההחלטה.</legend><div class="choice-grid" id="agreement-list"></div></fieldset>
             <button class="btn ghost" id="lock-choice" type="button" aria-describedby="consensus-status" disabled>נעלו את ההחלטה</button>
             <p role="status" id="consensus-status" class="lock-status"></p>
             <button class="btn ghost" id="revise-choice" type="button" hidden>פתחו לעריכה והצביעו מחדש</button>
@@ -192,32 +197,32 @@
     <form class="wall-form" id="wall-form">
       <div class="field"><label for="wall-team">מספר הקבוצה</label><select id="wall-team" required><option value="">בחרו קבוצה</option></select></div>
       <div class="field"><strong id="decision-label">העמדה שתופיע בפתק</strong><p class="decision-summary" id="decision-summary" aria-live="polite">בחרו עמדה ונעלו אותה בהסכמה בחלק הראשון.</p></div>
-      <div class="field wide"><label for="wall-advice">למה בחרתן כך?</label><textarea id="wall-advice" maxlength="240" placeholder="בחרנו כך כי… ההחלטה תשפיע על…" required autocomplete="off" aria-describedby="reason-hint"></textarea><p class="quiet" id="reason-hint">כתבו משפט על הבחירה אחרי העדכון: למי היא עוזרת ומה החיסרון שלה?</p></div>
+      <div class="field wide"><label for="wall-advice">למה בחרתן כך?</label><textarea id="wall-advice" maxlength="240" placeholder="בחרנו כך כי… ההחלטה תשפיע על…" required autocomplete="off" aria-describedby="reason-hint"></textarea><p class="quiet" id="reason-hint">כתבו במשפט אחד למי הבחירה שלכן עוזרת ומה החיסרון שלה.</p></div>
       <button class="btn" id="wall-submit" type="submit" aria-describedby="wall-lock-note" disabled>תלו את הפתק</button><p class="quiet flow-helper" id="wall-lock-note">מחכות לטעינת הקיר.</p><p class="feedback wide" role="status" id="post-feedback"></p>
     </form>
-    <div class="buttons" id="write-navigation" hidden><button class="btn" id="to-reading" type="button" hidden>לקריאת שני פתקים</button><button class="btn ghost" id="back-to-discussion" type="button">חזרה להחלטה</button></div>
+    <div class="buttons" id="write-navigation" hidden><button class="btn" id="to-reading" type="button" hidden>קראו שני פתקים</button><button class="btn ghost" id="back-to-discussion" type="button">חזרה להחלטה</button></div>
     <button type="button" class="btn ghost" id="wall-refresh" hidden>רענון הקיר</button>
     <div id="wall-reading" hidden>
     <div class="wall-tools"><h3 class="wall-list-title" id="wall-list-title">מה כתבו הקבוצות?</h3></div>
     <p id="wall-empty" class="quiet" hidden>עוד אין פתקים על הקיר.</p><ul class="wall-list" id="wall-list"></ul>
-    <p id="reading-alt" class="quiet">אין שני פתקים על הקיר? בקשו מהמדריכה שני פתקים ואת רמז המעבר.</p>
-    <aside class="discussion" aria-labelledby="discussion-title"><h3 id="discussion-title">שאלת שיח לצוות</h3><p id="discussion-question">איזה קול עדיין חסר בדיון, ואיך תשמעו אותו?</p><button type="button" id="discussion-open" class="btn ghost">פתחו את שאלת השיח</button></aside>
+    <p id="reading-alt" class="quiet">עדיין אין שני פתקים של קבוצות אחרות? קראו עם המדריכה פתקי דוגמה ושוחחו על השאלה למטה.</p>
+    <aside class="discussion" aria-labelledby="discussion-title"><h3 id="discussion-title">על מה מדברות?</h3><p id="discussion-question">איזה קול עדיין חסר בדיון, ואיך תשמעו אותו?</p><button type="button" id="discussion-open" class="btn ghost">הציגו את השאלה בגדול</button></aside>
     <div class="buttons"><button class="btn" id="read-finished" type="button">קראנו שני פתקים ושוחחנו</button><button class="btn ghost" id="back-to-note" type="button">חזרה לכתיבת הפתק</button></div>
     </div>
   </section>
   <section class="section gate" id="checklist" aria-labelledby="checklist-title" hidden>
-    <h3 id="checklist-title">צ׳ק-ליסט לסיום</h3>
-    <p class="subtitle">סמנו רק מה שעשיתן, לפני שתבדקו את הרמז.</p>
+    <h3 id="checklist-title">בדיקה לפני הסיום</h3>
+    <p class="subtitle">סמנו כל פעולה שעשיתן, ואז פתחו את פתק הרמז למטה.</p>
     <div class="task-grid">
-      <label class="task"><input type="checkbox" id="task-person"><span><strong>בחרנו עמדה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>בחרנו אחרי העדכון, בדקנו השפעות וכולנו הסכמנו.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-advice"><span><strong>נימקנו את הבחירה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>תלינו פתק על הקיר או מסרנו אותו למדריכה.</small></span></label>
-      <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><span class="done-word" aria-hidden="true">הושלם</span><small>קראנו שני פתקים ושוחחנו על השאלה שמתחת לקיר.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-person"><span><strong>קיבלנו החלטה</strong><span class="done-word" aria-hidden="true">הושלם</span><small>בחרנו אחרי העדכון וכולנו הסכמנו.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-advice"><span><strong>כתבנו פתק</strong><span class="done-word" aria-hidden="true">הושלם</span><small>כתבנו למה בחרנו כך ותלינו את הפתק על הקיר.</small></span></label>
+      <label class="task"><input type="checkbox" id="task-read"><span><strong>קראנו שני פתקים</strong><span class="done-word" aria-hidden="true">הושלם</span><small>קראנו שני פתקים ושוחחנו על השאלה בקיר.</small></span></label>
     </div>
   </section>
   <section class="section gate flow-panel" id="gate" aria-labelledby="gate-title" hidden>
     <h2 id="gate-title">רמז המעבר</h2>
     <details id="clue-card" class="clue" hidden><summary>פתחו את פתק הרמז מהמדריכות</summary><strong>רמז למעבר</strong><span id="clue-text"></span></details>
-    <p class="subtitle">אם אין כאן פתק רמז, בקשו מהמדריכה את מילת המפתח. זו לא האות שאוספות לסוף.</p>
+    <p class="subtitle">הקלידו כאן את מה שכתוב בפתק. אם אין פתק רמז, בקשו מהמדריכה את מילת המפתח.</p>
     <form id="keyword-form"><label for="keyword">מילת המפתח</label><input id="keyword" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבו את הרמז כאן"><button type="submit" class="btn" id="keyword-submit" aria-describedby="keyword-lock-note" disabled>בדקו את הרמז</button><p id="keyword-lock-note" class="quiet flow-helper">סמנו את שלוש הפעולות בצ׳ק-ליסט.</p><p id="keyword-feedback" class="feedback" role="status"></p></form>
   </section>
   <section class="section gate flow-panel" id="finish" aria-labelledby="pass-summary" hidden>
@@ -286,7 +291,7 @@
   <p id="trivia-feedback" role="status"></p><button type="button" class="btn ghost" id="trivia-next">דלגו ועברו</button>
 </dialog>
 <div class="v5-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
-<script src="./js/wall-online.js" defer></script>
+<script src="./js/wall-guide.js" defer></script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
