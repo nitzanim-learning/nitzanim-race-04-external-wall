@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sizeInput=$('team-size'), agreementList=$('agreement-list'), lock=$('lock-choice'), revise=$('revise-choice');
   const dimensions=['privacy','equity','innovation'], maxTeamSize=30;
   const makeDraft=caseId=>({caseId,initial:'',final:'',revealed:false,size:0,approvals:[],locked:false});
-  let content=null, draft=makeDraft(''), loadingDilemmas=false;
+  let content=null, draft=makeDraft(''), draftTeam='', loadingDilemmas=false;
   const sizeValid=n=>Number.isInteger(n)&&n>=1&&n<=maxTeamSize;
   const allAgree=()=>sizeValid(draft.size)&&draft.approvals.length===draft.size&&draft.approvals.every(a=>a===true);
   const isLocked=()=>draft.locked&&draft.revealed&&!!finalOption()&&allAgree();
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             draft.locked=stored.locked===true&&allAgree();
           }
           noteInput.value=typeof stored.reason==='string'?stored.reason.slice(0,240):'';
-          if(Array.from(teamInput.options).some(option=>option.value===stored.team))teamInput.value=stored.team;
+          if(Array.from(teamInput.options).some(option=>option.value===stored.team))teamInput.value=draftTeam=stored.team;
         }
       }catch{}
       radios($('dilemma-choices'),'dilemma-case',data.dilemmas.map(d=>({id:d.id,label:d.title})),draft.caseId,id=>{
@@ -151,7 +151,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         draft.revealed=true;saveDraft();
         v4.stage($('twist-panel'),()=>{paintCase();$('twist-panel').focus();});v4.play();
       });
-      noteInput.addEventListener('input',saveDraft);teamInput.addEventListener('change',saveDraft);
+      noteInput.addEventListener('input',saveDraft);
+      teamInput.addEventListener('change',()=>{
+        const nextTeam=teamInput.value;
+        if(draftTeam&&draftTeam!==nextTeam){
+          clearAgreement();noteInput.value='';paintAgreement();
+          v4.toast('מספר הקבוצה השתנה. כל חברות הקבוצה החדשה צריכות לאשר מחדש.');
+        }
+        draftTeam=nextTeam;saveDraft();
+      });
       paintCase();decisionUI.hidden=false;$('dilemma-fallback').hidden=true;
     }catch{}finally{clearTimeout(deadline);loadingDilemmas=false;$('dilemma-skeleton').hidden=true;$('dilemma-fallback').hidden=!!content;updateSubmit();}
   }
