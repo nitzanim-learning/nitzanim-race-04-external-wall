@@ -4,23 +4,32 @@ import AxeBuilder from '@axe-core/playwright';
 const done = 'nitzanim_v1_station04_complete';
 const site = process.env.STATION_URL || 'http://127.0.0.1:4174/';
 const origin = new URL(site).origin;
-let browserErrors, writes;
+let browserErrors, writes, wallNotes, progressWrites;
 
 test.beforeEach(async ({page, context}) => {
-  browserErrors = []; writes = [];
+  browserErrors = []; writes = []; wallNotes = []; progressWrites = [];
   await page.emulateMedia({reducedMotion: 'reduce'});
   page.on('console', event => { if (event.type() === 'error') browserErrors.push(event.text()); });
   page.on('pageerror', error => browserErrors.push(error.message));
   await context.route(url => url.origin !== origin, async route => {
     const request = route.request(), url = new URL(request.url());
+    if (url.hostname === 'dqskpereaqhyyqgpgmkz.supabase.co' && url.pathname === '/rest/v1/race_progress' && request.method() !== 'OPTIONS') {
+      const headers = {'access-control-allow-origin': '*'};
+      if(request.method()==='POST'){
+        progressWrites.push(request.postDataJSON());
+        return route.fulfill({status: 201, headers, body: ''});
+      }
+      return route.fulfill({json:[1,2,3,4,5,6,6].map(station=>({team_name:'הצוות השלם',station})),headers});
+    }
     if (url.hostname === 'dqskpereaqhyyqgpgmkz.supabase.co' && request.method() === 'POST') {
       const headers = {'access-control-allow-origin': '*'};
-      if (url.pathname.endsWith('/wall_read')) return route.fulfill({json: {notes: [], clue: ''}, headers});
+      if (url.pathname.endsWith('/wall_read')) return route.fulfill({json: {notes: wallNotes, clue: ''}, headers});
       writes.push({url: url.pathname, data: request.postDataJSON()});
+      if (url.pathname.endsWith('/wall_submit')) { const {p_team:team,p_person:person,p_advice:advice}=request.postDataJSON();wallNotes.push({team,person,advice}); }
       return route.fulfill({json: 'saved', headers});
     }
     if (url.hostname === 'dqskpereaqhyyqgpgmkz.supabase.co' && request.method() === 'OPTIONS') {
-      return route.fulfill({status: 204, headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': 'apikey, content-type', 'access-control-allow-methods': 'POST'}});
+      return route.fulfill({status: 204, headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': 'apikey, content-type, prefer', 'access-control-allow-methods': 'GET, POST'}});
     }
     return route.abort();
   });
@@ -40,6 +49,15 @@ async function hold(page) {
   const {x, y, width, height} = await logo.boundingBox();
   await page.mouse.move(x + width / 2, y + height / 2);
   await page.mouse.down(); await expect(page.locator('#staff-dialog')).toBeVisible({timeout: 2100}); await page.mouse.up();
+}
+async function roles(page, size = 3) {
+  const assigned = [];
+  for(let i=0;i<size;i++){
+    await page.locator('#role-draw').click();
+    assigned.push((await page.locator('#role-card').textContent()).match(/· ([^:]+):/u)[1]);
+    await page.locator('#role-spoke').click();
+  }
+  expect(new Set(assigned.slice(0,4)).size).toBe(Math.min(size,4));
 }
 async function choose(page) {
   await page.locator('#dilemma-choices input').first().check();
@@ -71,6 +89,12 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await choose(page);
   for (const id of ['privacy', 'equity', 'innovation']) await expect(page.locator(`#impact-${id}`)).not.toBeEmpty();
   const approvals = page.locator('#agreement-list input');
+  const newRound = await page.locator('#role-round').count() > 0;
+  if (newRound) {
+    await expect(page.locator('#agreements')).toBeHidden();
+    await expect(page.locator('#lock-choice')).toBeDisabled();
+    await roles(page);
+  }
   await expect(approvals).toHaveCount(3);
   await approvals.nth(0).check(); await approvals.nth(1).check();
   await expect(page.locator('#lock-choice')).toBeDisabled();
@@ -88,12 +112,15 @@ test('consensus requires all individual approvals, resets on edit, and preserves
   await expect(page.locator('#wall-advice')).toBeEmpty();
   await expect(page.locator('#wall-submit')).toBeDisabled();
   await expect(page.locator('#agreement-list input:checked')).toHaveCount(0);
+  if (newRound) await roles(page);
   for (const input of await approvals.all()) await input.check();
   await page.locator('#lock-choice').click();
   await page.locator('#wall-advice').fill('בחרנו בדרך הזו כדי להתחשב בכולן.');
   if (!process.env.STATION_URL) {
     await page.locator('#wall-submit').click();
     await expect(page.locator('#post-feedback')).toContainText('הפתק נתלה');
+    if (newRound) await expect(page.locator('#wall-list li')).toHaveAttribute('data-new', 'true');
+    await expect(page.locator('.v5-flight')).toHaveCount(0);
     expect(writes).toHaveLength(1);
     expect(writes[0].url).toBe('/rest/v1/rpc/wall_submit');
     expect(writes[0].data).toMatchObject({p_team: 9, p_advice: 'בחרנו בדרך הזו כדי להתחשב בכולן.'});
@@ -135,6 +162,18 @@ test('PIN failure, explicit staff release and cross-tab progress do not overwrit
   await expect(page.locator('#staff-wall')).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), done)).toBeNull();
   await expect(page.locator('#remote-moderation')).toBeVisible();
+  if (await page.locator('#staff-demo').count()) {
+    await page.locator('#staff-demo').click();
+    await expect(page.locator('#demo-dialog')).toContainText('מצב הדגמה');
+    await page.locator('[data-demo=wall]').click();
+    await expect(page.locator('#demo-step')).toHaveText('תליית פתק');
+    await page.locator('[data-demo=pass]').click();
+    await expect(page.locator('#demo-dialog')).toContainText('NIZ-4W7');
+    await audit(page);
+    expect(await page.evaluate(key => localStorage.getItem(key), done)).toBeNull();
+    expect(progressWrites).toEqual([]);
+    await page.locator('#demo-dialog button[type=submit]').click();
+  }
   await page.locator('#staff-unlock').click();
   await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
   await expect(other.locator('#route-count')).toContainText('2 מתוך 6');
@@ -143,4 +182,42 @@ test('PIN failure, explicit staff release and cross-tab progress do not overwrit
   await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
   await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-done', 'true');
   expect(writes).toEqual([]);
+});
+
+
+test('V5 greeting, timer, print, fresh wall notes and transition', async ({page, context}) => {
+  test.skip(!(await page.locator('#nitzi-greeting').count()),'V5 shell not activated');
+  await page.evaluate(() => {
+    localStorage.setItem('nitzanim_v1_team_name', 'שועלות החלל');
+    localStorage.setItem('nitzanim_v1_start_time', String(Date.now() - 85000));
+  });
+  await page.reload();
+  await expect(page.locator('#nitzi-greeting')).toContainText('שועלות החלל');
+  await expect(page.locator('#race-elapsed')).toHaveText(/01:[2-5]\d/u);
+  await expect(page.locator('.print-station')).toBeHidden();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('.print-station')).toBeVisible();
+  await expect(page.locator('#wall')).toBeHidden();
+  await page.emulateMedia({media:'screen'});
+  wallNotes.push({team:10,person:'החלטה חדשה',advice:'קראנו את הטיעונים של כולן.'});
+  await page.locator('#wall-refresh').click();
+  await expect(page.locator('#wall-list li')).toHaveAttribute('data-new','true');
+  await page.locator('#wall-refresh').click();
+  await expect(page.locator('#wall-list li')).toHaveCount(1);
+  await hold(page);
+  await page.locator('#staff-pin').fill('2912'); await page.locator('#staff-pin').press('Enter');
+  await page.locator('#staff-unlock').click();
+  await expect.poll(() => progressWrites).toEqual([{team_name:'שועלות החלל',station:4}]);
+  await expect(page.locator('#race-global')).toHaveText('1 קבוצות כבר סיימו את המרוץ');
+  await expect(page.locator('.found-letter')).toHaveText('נ');
+  await page.locator('#bonus-dilemma summary').click();
+  await expect(page.locator('#bonus-dilemma p')).toContainText('הספרייה');
+  await page.locator('#next-link').click();
+  await expect(page.locator('#trivia-dialog')).toBeVisible();
+  await audit(page);
+  await page.locator('#trivia-answers button').first().click();
+  await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
+  await context.route('**/nitzanim-race-05-social-circle/',route=>route.fulfill({body:'Station 05'}));
+  await page.locator('#trivia-next').click();
+  await expect(page).toHaveURL('https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/');
 });
