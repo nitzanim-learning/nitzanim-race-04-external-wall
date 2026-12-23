@@ -11,6 +11,7 @@
   };
   const progressKey = 'nitzanim_v1_station04_newsroom_v1';
   const completeKey = 'nitzanim_v1_station04_complete';
+  const receiptKey = 'nitzanim_v1_station04_report_receipt';
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const identity = () => JSON.stringify([stored('nitzanim_v1_team_name'),stored('nitzanim_v1_start_time')]);
   const blank = (index = 0) => ({team:identity(),phase:'case',index,claim:null,proof:[],accepted:false});
@@ -30,6 +31,7 @@
   let state = readState();
   let config = gate.fallback, loaded = false, pendingProgress = false;
   const stationState = gate.read();
+  let reportIdentity = null, reportTeam = null, receipt = null;
   let done = stationState.unlocked || ['1','true'].includes(stored(completeKey));
   const save = () => { try { sessionStorage.setItem(progressKey,JSON.stringify(state)); } catch { /* The game also runs without session storage. */ } };
   const setStatus = (text,kind='') => { $('check-status').textContent = text; $('check-status').dataset.kind = kind; };
@@ -155,22 +157,66 @@
     if (state.index === cases.length-1) { state.phase='edition';save();renderEdition();return; }
     state=blank(state.index+1);save();renderCase();
   }
+  const receiptText = {
+    pending:'ממתינות לאישור מהשרת. קוד המעבר כבר זמין.',
+    acknowledged:'השרת אישר שקיבל את הדיווח על השלמת התחנה. האישור אינו דירוג סופי.',
+    offline:'הדיווח לא נשלח כי לא היה חיבור לרשת. הראו למדריכה את הקוד.',
+    unconfirmed:'לא התקבל אישור מהשרת. הראו למדריכה את הקוד ובדקו אם התחנה מופיעה בלוח.',
+    local:'השלמתן את התחנה ללא רישום לדירוג במכשיר הזה.',
+  };
+  const registeredTeam = () => window.RaceFreeEntry?.progressTeam() || 'קבוצה';
+  function renderReceipt() {
+    if (!done) return;
+    const official = registeredTeam() !== 'קבוצה';
+    let state = official ? 'unconfirmed' : 'local';
+    if (official) {
+      if (receipt?.identity === identity()) state = receipt.state;
+      else {
+        try {
+          const prior = JSON.parse(stored(receiptKey));
+          if (prior?.identity === identity() && ['acknowledged','offline','unconfirmed'].includes(prior.state)) state = prior.state;
+        } catch { /* A missing receipt cannot confirm a write. */ }
+      }
+    }
+    const output = $('race-receipt');
+    if (output.dataset.state !== state) {
+      output.dataset.state = state;
+      output.textContent = receiptText[state];
+    }
+    $('race-receipt-board').hidden = !['acknowledged','unconfirmed'].includes(state);
+  }
+  function recordReceipt(state) {
+    if (reportTeam === 'קבוצה' || reportIdentity !== identity()) return;
+    receipt = { identity:reportIdentity,state };
+    try { localStorage.setItem(receiptKey,JSON.stringify(receipt)); } catch { /* Display the in-page result even without storage. */ }
+    renderReceipt();
+  }
   async function reportCompletion() {
-    if (!done || !pendingProgress || !loaded || !navigator.onLine || !config.apiUrl || !config.publishableKey) return;
+    if (!done || !pendingProgress) return;
+    if (!navigator.onLine) { recordReceipt('offline'); return; }
+    if (!loaded) return;
+    if (!config.apiUrl || !config.publishableKey || reportIdentity !== identity()) {
+      pendingProgress=false;recordReceipt('unconfirmed');return;
+    }
     pendingProgress=false;
+    recordReceipt('pending');
     try {
-      await fetch(new URL('/rest/v1/race_progress',config.apiUrl),{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_name:window.RaceFreeEntry?.progressTeam()||'קבוצה',station:4})});
-    } catch { /* Local completion does not depend on the report. */ }
+      const response = await fetch(new URL('/rest/v1/race_progress',config.apiUrl),{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_name:reportTeam,station:4}),signal:AbortSignal.timeout(10000),redirect:'error'});
+      recordReceipt(response.ok?'acknowledged':'unconfirmed');
+    } catch { recordReceipt('unconfirmed'); }
   }
   function showFinish(moveFocus=true) {
     $('news-start').hidden=true;$('tasks').hidden=true;$('finish').hidden=false;$('passed').hidden=false;$('next-code').textContent=config.nextCode;
     if(moveFocus)focus('pass-summary');
+    renderReceipt();
   }
   function complete(staff=false) {
     if(done)return;
     done=true;stationState.checks=[true,true,true];stationState.unlocked=true;stationState.staff=staff;gate.save(stationState);
     let recorded=false;
     try { localStorage.setItem(completeKey,'true'); recorded=true; } catch { /* Keep the visible code. */ }
+    reportIdentity=identity();reportTeam=registeredTeam();
+    if (reportTeam !== 'קבוצה') receipt={identity:reportIdentity,state:navigator.onLine?'pending':'offline'};
     pendingProgress=true;showFinish();window.dispatchEvent(new Event('race:station-complete'));void reportCompletion();
     if(!recorded)$('station-toast').textContent='המעבר נפתח, אבל המכשיר לא שמר את סימון ההשלמה.';
   }
@@ -206,6 +252,7 @@
   $('open-pass').addEventListener('click',()=>{if(state?.phase==='edition'&&state.accepted)complete();});
   $('news-start').hidden=Boolean(done||state);$('paper-print').hidden=false;
   startClock();
+  for (const event of ['race:registration','pageshow','storage']) window.addEventListener(event,renderReceipt);
   if(done)showFinish(false);
   else if(state?.phase==='edition')renderEdition(false);
   else if(state)renderCase(false);
