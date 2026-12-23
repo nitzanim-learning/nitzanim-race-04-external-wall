@@ -12,7 +12,7 @@ export default defineConfig({
     launchOptions: {executablePath: process.env.CHROME_BIN || undefined},
     trace: 'retain-on-failure',
   },
-  projects: [375, 1440].map(width => ({name: `chromium-${width}`, use: {viewport: {width, height: width === 375 ? 812 : 1000}, hasTouch: width === 375}})),
+  projects: [320, 375, 1440].map(width => ({name: `chromium-${width}`, use: {viewport: {width, height: width === 320 ? 720 : width === 375 ? 812 : 1000}, hasTouch: width < 480}})),
   webServer: process.env.STATION_URL ? undefined : {
     command: 'python3 -m http.server 4174 --bind 127.0.0.1',
     url: 'http://127.0.0.1:4174/',
