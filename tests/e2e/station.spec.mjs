@@ -90,6 +90,16 @@ test('practice teaches the throw without writing progress or starting the clock'
   await expect(page.locator('#voice-clock')).toHaveText(/^0:4[45]$/);
 });
 
+test('the projectiles are identified by a visible ring as well as color',async({page})=>{
+  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  const key=page.locator('#voice-ball-key');await expect(key).toBeHidden();
+  await submit(page,'מיכל');await expect(key).toBeVisible();
+  await expect(key).toContainText('חלק: שלכן');await expect(key).toContainText('עם טבעת: של היריבה');
+  const rival=page.locator('#throw-rival-ball');await expect(rival).toBeVisible();
+  expect(await rival.evaluate(el=>window.getComputedStyle(el,'::after').borderTopWidth)).not.toBe('0px');
+  await page.locator('#voice-next').click();await expect(key).toBeHidden();
+});
+
 test('examples are optional after the round only and show three distinct alternatives',async({page})=>{
   await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
   await expect(page.locator('#voice-examples')).toBeHidden();
