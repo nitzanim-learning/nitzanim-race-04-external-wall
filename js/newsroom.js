@@ -91,6 +91,20 @@
     renderProof();
     if (moveFocus) focus('accepted-title');
   }
+  function photoComparison() {
+    const comparison = element('div','','photo-comparison');
+    const legend = element('p','השוו בין ההמחשות. איזה פרט נשאר זהה גם אחרי החיתוך?','quiet photo-prompt');
+    comparison.append(legend);
+    for (const sample of [
+      {file:'gate-archive',caption:'ארכיון בית הספר · לפני שבוע',alt:'שער סגור. מימין למנעול מדבקה צהובה אלכסונית. לצדי השער רואים קיר ולוח.'},
+      {file:'gate-repost',caption:'השיתוף החדש · ״צולם היום!״',alt:'תקריב של מנעול שער סגור. מימין למנעול מדבקה צהובה אלכסונית. הקיר והלוח מחוץ לתמונה.'},
+    ]) {
+      const still = element('figure','','photo-sample'), image = element('img');
+      image.src=`./css/evidence/${sample.file}.svg`;image.alt=sample.alt;image.width=320;image.height=140;image.loading='lazy';
+      still.append(image,element('figcaption',sample.caption));comparison.append(still);
+    }
+    return comparison;
+  }
   function renderCase(moveFocus=true) {
     showPanel('case');
     const rec = current();
@@ -117,6 +131,7 @@
       const body = element('div','', 'source-body'), button = element('button','צרפו כמקור','btn ghost attach');
       button.type='button';button.dataset.proof=source.id;
       button.addEventListener('click',() => chooseProof(source.id));
+      if (source.compare) body.append(photoComparison());
       body.append(element('p',source.body),button);card.append(summary,body);
       return card;
     });
