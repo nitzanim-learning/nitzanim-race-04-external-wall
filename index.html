@@ -309,7 +309,9 @@
   <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 19C4 9 11 5 25 4c1 13-4 19-13 17m-5 5 11-13"/></svg>
   <span>תחנה 04 · קיר הקולות</span><small>לחצו לדילוג</small>
 </button>
-<div class="wrap race-utility"><p class="race-clock" id="race-clock" hidden>זמן המרוץ <bdi id="race-elapsed" dir="ltr"></bdi></p><button type="button" id="sound-toggle" aria-pressed="false" aria-label="צלילים" hidden>צלילים: כבויים</button></div>
+<div class="wrap race-utility">
+  <p class="race-clock" id="race-clock" role="timer" hidden>זמן המרוץ <bdi id="race-elapsed" dir="ltr"></bdi></p>
+  <p class="race-clock race-clock-finish" id="race-local-finish" hidden><span id="race-local-finish-status" role="status"></span> <a href="https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html">לוח התוצאות</a></p><button type="button" id="sound-toggle" aria-pressed="false" aria-label="צלילים" hidden>צלילים: כבויים</button></div>
 <main class="wrap">
 <section data-race-entry aria-label="כינוי הקבוצה והדירוג">
   <details>
