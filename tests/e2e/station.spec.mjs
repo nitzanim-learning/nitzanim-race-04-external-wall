@@ -110,6 +110,30 @@ test('the clock waits for handoff across reload, then times out without giving t
   await expect(page.locator('#voice-clock')).toHaveText(/^0:[23]\d$/);
 });
 
+test('a typed answer survives refresh in the same round without restarting the clock', async({page})=>{
+  await page.goto('/');await page.clock.install();await page.locator('#voice-start').click();await startRound(page);
+  await page.locator('#voice-answer').fill('מיכ');await page.clock.fastForward(12_000);
+  await page.reload();await expect(page.locator('#voice-answer')).toHaveValue('מיכ');
+  await expect(page.locator('#voice-status')).toContainText('הטיוטה חזרה');
+  await expect(page.locator('#voice-clock')).toHaveText(/^0:3[123]$/);
+  await submit(page,'מיכל');await expect(page.locator('#voice-team-answer')).toHaveText('מיכל');
+  await page.locator('#voice-next').click();await startRound(page);
+  await expect(page.locator('#voice-answer')).toBeEmpty();
+  await page.locator('#voice-answer').fill('כדורגל');await page.clock.fastForward(46_000);
+  await expect(page.locator('#voice-landing-title')).toHaveText('הזמן נגמר');
+  await page.reload();await expect(page.locator('#voice-team-answer')).toHaveText('לא נזרק כדור');
+  expect(await page.evaluate(()=>Object.hasOwn(JSON.parse(sessionStorage.getItem('nitzanim_v1_station04_throw_rounds_v2')),'draft'))).toBe(false);
+});
+
+test('a fresh group does not restore a draft from a previous group',async({page})=>{
+  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.locator('#voice-answer').fill('מיכ');
+  await page.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','קבוצת בדיקה שונה'));
+  await page.reload();await expect(page.locator('#voice-start')).toBeVisible();
+  await page.locator('#voice-start').click();await startRound(page);
+  await expect(page.locator('#voice-answer')).toBeEmpty();
+});
+
 test('a spelling suggestion needs confirmation and a hint never scores', async({page})=>{
   await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-hint').click();await expect(page.locator('#voice-context')).toContainText('רמז:');
