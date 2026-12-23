@@ -261,6 +261,16 @@
 .throw-track-note a { color:#c0cdff; }
 .throw-actions { display:flex; flex-wrap:wrap; margin-top:.65rem; gap:.5rem; align-items:center; }
 .throw-actions .btn { margin:0!important; }
+.throw-examples { margin-block:.9rem .18rem; border:1px solid #62719e; border-radius:.75rem; background:#202641; color:#e0e8ff; }
+.throw-examples summary { cursor:pointer; padding:.65rem .75rem; min-height:44px; font-weight:700; }
+.throw-examples summary:focus-visible { outline:2px solid var(--team); outline-offset:2px; border-radius:.65rem; }
+.throw-examples[open] summary { border-block-end:1px solid #62719e; color:#fff0be; }
+.throw-examples .examples-panel { padding:.55rem .75rem .7rem; }
+.throw-examples .examples-panel p { margin:.1rem 0 .4rem; font-size:.85rem; }
+.throw-examples .examples-panel a { color:#d8e2ff; }
+.throw-examples ul { list-style:none; margin:.4rem 0; padding:0; }
+.throw-examples li { display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:.15rem .7rem; padding:.38rem 0; border-block-end:1px solid #535f8b; }
+.throw-examples li span { font-size:.81rem; color:#d8e2ff; }
 .throw-game .voice-note { color:#c0cdea; font-size:.83rem; }
 @media (max-width:600px) { .voice-game.throw-game { padding-block-end:3.4rem; } }
 .throw-game details.voice-note summary { cursor:pointer; width:fit-content; text-decoration:underline; text-underline-offset:.18em; }
@@ -388,6 +398,11 @@
         </div>
         <p class="throw-track-note" id="voice-discovery" hidden><strong id="voice-discovery-label">גיליתן בסיבוב</strong><span id="voice-discovery-text"></span> <a id="voice-discovery-link" aria-label="למקור (נפתח בכרטיסייה חדשה)" href="https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/" target="_blank" rel="noopener">למקור</a></p>
         <div class="throw-actions"><button type="button" class="btn" id="voice-next">לסיבוב הבא</button><button type="button" class="btn ghost" id="voice-replay">צפו שוב בזריקה</button></div>
+        <details class="throw-examples" id="voice-examples"><summary>אילו תשובות נוספות היו עובדות?</summary><div class="examples-panel">
+          <p>שלוש דוגמאות מהמאגר. הדרגות הן של המשחק, לא נתוני הצבעה.</p>
+          <ul id="voice-example-list"></ul>
+          <p><a id="voice-example-source" href="https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/" target="_blank" rel="noopener" aria-label="למקור של השאלה (נפתח בכרטיסייה חדשה)">למקור של השאלה</a></p>
+        </div></details>
       </section>
       <section id="voice-result" class="throw-panel" aria-labelledby="voice-result-title" hidden>
         <h3 id="voice-result-title" tabindex="-1">תוצאות המשחק</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
@@ -641,6 +656,21 @@
     const marker=$(`voice-${prefix}-mark`);marker.hidden=rank<0;
     if(rank>=0)marker.style.setProperty('--at',`${marks[rank]}%`);
   }
+  function renderExamples(q,result){
+    const options=[...new Set(q.entries.values())];
+    const shown=new Set([result.answer,result.rival]);
+    $('voice-examples').open=false;
+    $('voice-example-list').replaceChildren(...ranks.flatMap((label,rank)=>{
+      const candidate=options.find(entry=>entry.rank===rank&&!shown.has(entry.label));
+      if(!candidate)return [];
+      const li=document.createElement('li'), answer=document.createElement('bdi'), info=document.createElement('span');
+      answer.textContent=candidate.label;info.textContent=`${label} · ${lengths[rank]} מ׳`;
+      li.append(answer,info);return [li];
+    }));
+    const link=$('voice-example-source');
+    link.parentElement.hidden=!q.source;
+    if(q.source)link.href=q.source;
+  }
   function showLanding(result,animate,{focus=true}={}){
     clearInterval(clock);clearTimeout(landingTimer);clearSuggestion();setPhase('landed');
     $('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=true;$('voice-landing').hidden=true;
@@ -654,7 +684,8 @@
       const delta=pointsFor(result.rank)-pointsFor(result.rivalRank);
       $('voice-landing-title').textContent=result.rank<0?'הזמן נגמר':delta>0?'זרקתן רחוק יותר!':delta<0?'היריבה זרקה רחוק יותר':'נחתתן באותו מרחק!';
       describeSide('team',result.answer,result.rank);describeSide('rival',result.rival,result.rivalRank);
-      const q=round(), fact=state.round===2?(specialFacts[result.answer]||specialFacts[result.rival]):'';
+      const q=round();renderExamples(q,result);
+      const fact=state.round===2?(specialFacts[result.answer]||specialFacts[result.rival]):'';
       const story=fact||(!result.answer&&result.rank<0?q.fallback:'');
       $('voice-discovery').hidden=!story;
       $('voice-discovery-label').textContent=fact?'שווה להכיר: ':'רעיון לפעם הבאה: ';
