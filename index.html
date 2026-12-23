@@ -203,6 +203,76 @@
 #voice-result ul { padding-inline-start:1.4em; }
 #voice-next { margin-block-start:.45rem; }
 @media (prefers-reduced-motion:reduce) { .throw-field.is-throwing #throw-arm { animation:none; } }
+.voice-game.throw-game { --team:#ffe282; --rival:#c6b5ff; --soft:#bac8ec; background:radial-gradient(ellipse at 80% -15%,#34366e 0,transparent 58%),#16182f; border-color:#747eb3; padding:clamp(.85rem,2.7vw,1.7rem); overflow:hidden; }
+.throw-game .voice-heading { flex-wrap:nowrap; align-items:start; }
+.throw-game .voice-heading h2 { font-size:clamp(1.65rem,7vw,3rem); color:#fff; line-height:1.03; }
+.throw-game .voice-heading .btn { flex:none; font-size:.82rem; padding:.32rem .55rem; }
+.throw-deck { color:#e6eaff; max-width:55ch; margin:.7rem 0; }
+.throw-scores { margin:.8rem 0 .5rem; }
+.throw-scores p { min-height:3.2rem; background:#222641; border:1px solid #525e96; font-size:.88rem; }
+.throw-scores p:first-child { border-inline-start:4px solid var(--team); }
+.throw-scores p:last-child { border-inline-start:4px solid var(--rival); }
+.throw-scores p:last-child strong { color:var(--rival); }
+.throw-steps { list-style:none; display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; padding:0; margin:.55rem 0 .8rem; }
+.throw-steps li { text-align:center; padding:.35rem .15rem; color:#d3dcfa; background:#263051; border:1px solid #505d91; border-radius:.5rem; font-size:.8rem; }
+.throw-steps li[aria-current] { color:#191a2f; background:var(--team); border-color:var(--team); font-weight:750; }
+.throw-steps li[data-done]:not([aria-current]) { border-color:#79caad; color:#b1f0d9; }
+.throw-field { height:clamp(154px,41vw,310px); }
+.throw-game[data-phase="question"] .throw-field { height:clamp(115px,32vw,250px); }
+.throw-field:not([data-ready="3d"]) .throw-player { height:92%; max-width:31%; }
+.throw-field .throw-ball.rival-ball { background:radial-gradient(circle at 32% 25%,#f5ecff,#cbb7ff 50%,#8f68d1); box-shadow:0 0 .6rem #d6bcff; }
+.throw-panel { min-width:0; padding:clamp(.7rem,2vw,1.1rem); border:1px solid #6673a7; border-radius:.9rem; background:#212642; }
+.throw-panel h3 { margin:.05rem 0 .32rem; font-size:clamp(1.23rem,5vw,1.65rem); line-height:1.28; }
+.throw-panel p { margin:.25rem 0 .55rem; }
+.throw-panel .voice-counter { margin:0 0 .35rem; gap:.5rem; }
+.throw-category { color:#cbd4ff; font-size:.86rem; }
+.throw-timer { display:flex; align-items:center; gap:.42rem; direction:ltr; white-space:nowrap; }
+.throw-timer meter { width:clamp(2.2rem,11vw,4.8rem); height:.64rem; accent-color:#9ce6c7; }
+.throw-timer[data-low] { color:#ffc3af; }
+.throw-timer[data-low] meter { accent-color:#ffc3af; }
+#voice-answer { font-size:max(16px,1rem); }
+.throw-panel .throw-help { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:.45rem 0 0; }
+.throw-help button { font-size:.86rem; }
+#voice-status { color:#fce2a4; overflow-wrap:anywhere; }
+#voice-context:not(:empty) { color:#b8f4db; }
+.throw-game[data-phase="result"] .throw-stage { display:none; }
+.throw-stage { margin:.8rem 0 .5rem; }
+.throw-stage .voice-range { margin:.36rem 0 .45rem; }
+.throw-landing { min-width:0; }
+.throw-landing h3 { margin:.15rem 0 .5rem; font-size:clamp(1.2rem,5vw,1.55rem); }
+.throw-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.throw-compare article { min-width:0; padding:.62rem; border-radius:.65rem; border:1px solid #63709d; background:#24294a; overflow-wrap:anywhere; }
+.throw-compare article:first-child { border-block-start:3px solid var(--team); }
+.throw-compare article:last-child { border-block-start:3px solid var(--rival); }
+.throw-compare h4,.throw-compare p { margin:0; }
+.throw-compare h4 { color:#d8def8; font-size:.84rem; }
+.throw-compare article > bdi { display:block; margin:.25rem 0; font-weight:750; font-size:clamp(1rem,4vw,1.28rem); }
+.throw-compare article p { font-size:.84rem; color:#e0e8ff; }
+.throw-compare .throw-value { display:block; margin:.16rem 0; font-size:1rem; color:#fff2c8; }
+.throw-compare article:last-child .throw-value { color:#ede2ff; }
+.throw-track { position:relative; min-height:4.4rem; direction:ltr; border-radius:.65rem; border:1px solid #52698c; margin:.48rem 0; background:#17273d; overflow:hidden; }
+.throw-track::before { content:""; position:absolute; inset:50% 6% auto; height:1px; background:#a1b7db; }
+.throw-mark,.throw-tick { position:absolute; left:clamp(12%,var(--at),89%); transform:translateX(-50%); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.throw-mark { padding:.03rem .24rem; color:#1e2239; border-radius:.3rem; font-size:.75rem; top:.18rem; background:var(--team); font-weight:750; }
+.throw-mark.rival { top:1.55rem; background:var(--rival); }
+.throw-tick { inset-block-end:.15rem; color:#d2dff4; font-size:.73rem; }
+.throw-track-note { color:#dee5ff; font-size:.91rem; margin:.47rem 0; overflow-wrap:anywhere; }
+.throw-track-note strong { color:#aef0d8; }
+.throw-track-note a { color:#c0cdff; }
+.throw-actions { display:flex; flex-wrap:wrap; margin-top:.65rem; gap:.5rem; align-items:center; }
+.throw-actions .btn { margin:0!important; }
+.throw-game .voice-note { color:#c0cdea; font-size:.83rem; }
+@media (max-width:600px) { .voice-game.throw-game { padding-block-end:3.4rem; } }
+.throw-game details.voice-note summary { cursor:pointer; width:fit-content; text-decoration:underline; text-underline-offset:.18em; }
+#voice-tally { display:grid; gap:.55rem; margin:.55rem 0; padding:0!important; list-style:none; }
+#voice-tally li { padding:.6rem .75rem; border-radius:.6rem; background:#252b4a; border:1px solid #566493; overflow-wrap:anywhere; }
+#voice-tally li strong { display:block; color:#c9d5ff; }
+#voice-result { scroll-margin-block-start:1rem; }
+#voice-landing-title,#voice-question,#voice-ready { scroll-margin-block:1rem 4rem; }
+@media (max-width:365px) { .throw-game .voice-heading .btn { font-size:.75rem; } .throw-compare article { padding:.45rem; } }
+@media (min-width:760px) { .throw-play { display:grid; gap:0 1rem; grid-template-columns:minmax(0,1fr) minmax(17rem,.87fr); align-items:start; } .throw-play:has(#voice-turn[hidden]):has(#voice-landing[hidden]),.throw-play:has(#voice-result:not([hidden])) { display:block; } .throw-stage { grid-row:1 / span 2; grid-column:1; margin:0; } .throw-panel,#voice-landing { grid-column:2; } #voice-start { align-self:center; } }
+@media (prefers-reduced-motion:reduce) { .throw-field .throw-ball { animation:none!important; } }
+
 </style>
 </head>
 <body data-station="04">
@@ -240,13 +310,29 @@
     </div>
   </section>
   <noscript><p class="noscript">כדי להפעיל את התחנה, הפעילו JavaScript בדפדפן.</p></noscript>
-  <section class="section voice-game" id="tasks" aria-labelledby="voice-title">
+  <section class="section voice-game throw-game" data-phase="setup" id="tasks" aria-labelledby="voice-title">
     <header class="voice-heading"><div><p class="kicker">קיר הקולות · תחנה 04</p><h2 id="voice-title">תשובה באוויר</h2></div><button class="btn ghost" type="button" id="voice-mode" aria-pressed="false" hidden>מעבר לדו־ממד</button></header>
-    <p>חושבות על תשובה שאחרות פחות יחשבו עליה, מקלידות וזורקות. תשובה פחות צפויה מעיפה את הכדור רחוק יותר ושווה יותר נקודות.</p>
+    <p class="throw-deck" id="voice-deck">תחשבו על תשובה לא צפויה, הקלידו ושגרו. ככל שהיא פחות צפויה במשחק, הכדור עף רחוק יותר ומרוויח יותר נקודות.</p>
     <div class="throw-scores" role="group" aria-label="ניקוד במשחק">
       <p>הקבוצה שלכן <strong id="voice-score">0</strong></p><p>יריבה ממוחשבת <strong id="voice-rival">0</strong></p>
     </div>
-    <div class="voice-stage">
+    <ol class="throw-steps" id="voice-steps"><li>1 · שמות</li><li>2 · ספורט</li><li>3 · נובל</li></ol>
+    <div id="voice-setup" class="throw-panel">
+      <p>3 סיבובים · 45 שניות לסיבוב · טלפון אחד לקבוצה</p>
+      <button class="btn" type="button" id="voice-start">התחילו משחק</button>
+    </div>
+    <div class="throw-play">
+      <section id="voice-turn" class="throw-panel" aria-labelledby="voice-question" hidden>
+        <p class="voice-counter"><span id="voice-count"></span><span class="throw-timer" id="voice-timer" hidden><meter id="voice-meter" min="0" max="45" value="45" aria-label="שניות שנותרו"></meter><span id="voice-clock" role="timer" aria-label="זמן לסיבוב" dir="ltr"></span></span></p>
+        <p id="voice-category" class="throw-category"></p><h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3>
+        <p id="voice-handoff" hidden></p>
+        <button type="button" id="voice-ready" class="btn" hidden>מוכנות! התחילו שעון</button>
+        <form id="voice-answer-form" hidden><label for="voice-answer">התשובה שלכן</label><div class="throw-form-row"><input id="voice-answer" type="text" maxlength="64" dir="auto" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="voice-context" required><button type="submit" class="btn" id="voice-throw">זרקו!</button></div><div class="throw-help"><button type="button" class="btn ghost" id="voice-hint" aria-expanded="false" aria-controls="voice-context">רמז</button></div></form>
+        <p id="voice-context" role="status"></p>
+        <p id="voice-status" role="status"></p>
+        <button id="voice-suggestion" type="button" class="btn ghost" hidden></button>
+      </section>
+    <div class="voice-stage throw-stage" id="voice-stage">
       <div id="voice-field" class="voice-field throw-field" aria-hidden="true">
         <canvas id="voice-canvas"></canvas>
         <div class="throw-sky"></div>
@@ -265,26 +351,30 @@
           <rect x="36" y="95" width="42" height="21" rx="4" fill="#063044"/>
           <image href="./css/nitzanim-official.png" x="37" y="99" width="40" height="12" preserveAspectRatio="xMidYMid meet"/>
         </svg>
-        <span id="throw-ball" class="throw-ball"></span>
+        <span id="throw-ball" class="throw-ball"></span><span id="throw-rival-ball" class="throw-ball rival-ball" hidden></span>
       </div>
-      <p id="voice-range" class="voice-range">מסלול הזריקה מחכה לכן.</p>
+      <p id="voice-range" class="voice-range" hidden></p>
     </div>
-    <div id="voice-setup">
-      <p>שלושה סיבובים, 45 שניות לכל סיבוב. התייעצו, ואז העבירו את ההקלדה לחברה אחרת בסיבוב הבא.</p>
-      <button class="btn" type="button" id="voice-start">התחילו משחק</button>
+      <section id="voice-landing" class="throw-landing" aria-labelledby="voice-landing-title" hidden>
+        <h3 id="voice-landing-title" tabindex="-1">תוצאות הסיבוב</h3>
+        <div class="throw-compare">
+          <article><h4>הקבוצה שלכן</h4><bdi id="voice-team-answer"></bdi><p><strong id="voice-team-value" class="throw-value"></strong><span id="voice-team-tier"></span></p></article>
+          <article><h4>היריבה הממוחשבת</h4><bdi id="voice-rival-answer"></bdi><p><strong id="voice-rival-value" class="throw-value"></strong><span id="voice-rival-tier"></span></p></article>
+        </div>
+        <div class="throw-track" aria-hidden="true">
+          <span id="voice-team-mark" class="throw-mark">אתן</span><span id="voice-rival-mark" class="throw-mark rival">יריבה</span>
+          <span class="throw-tick" style="--at:12%">0</span><span class="throw-tick" style="--at:39%">8 מ׳</span><span class="throw-tick" style="--at:63%">15 מ׳</span><span class="throw-tick" style="--at:89%">23 מ׳</span>
+        </div>
+        <p class="throw-track-note" id="voice-discovery" hidden><strong id="voice-discovery-label">גיליתן בסיבוב</strong><span id="voice-discovery-text"></span> <a id="voice-discovery-link" aria-label="למקור (נפתח בכרטיסייה חדשה)" href="https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/" target="_blank" rel="noopener">למקור</a></p>
+        <div class="throw-actions"><button type="button" class="btn" id="voice-next">לסיבוב הבא</button><button type="button" class="btn ghost" id="voice-replay">צפו שוב בזריקה</button></div>
+      </section>
+      <section id="voice-result" class="throw-panel" aria-labelledby="voice-result-title" hidden>
+        <h3 id="voice-result-title" tabindex="-1">תוצאות המשחק</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
+        <p>דברו רגע: איזו תשובה הפתיעה אתכן? מאיזו אישה הייתן רוצות לשמוע עוד?</p>
+        <button type="button" class="btn" id="voice-finish">פתחו את קוד המעבר</button>
+      </section>
     </div>
-    <div id="voice-turn" hidden>
-      <p class="voice-counter"><span id="voice-count"></span><span id="voice-clock" role="timer" aria-label="זמן לסיבוב" dir="ltr"></span></p>
-      <h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3><p id="voice-context"></p>
-      <form id="voice-answer-form"><label for="voice-answer">התשובה שלכן</label><div class="throw-form-row"><input id="voice-answer" type="text" maxlength="64" dir="auto" autocomplete="off" enterkeyhint="send" required><button type="submit" class="btn" id="voice-throw">זרקו!</button></div></form>
-      <p id="voice-status" role="status"></p>
-      <button type="button" class="btn" id="voice-next" hidden>לסיבוב הבא</button>
-    </div>
-    <div id="voice-result" hidden>
-      <h3 id="voice-result-title" tabindex="-1">תוצאות המשחק</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
-      <button type="button" class="btn" id="voice-finish">פתחו את קוד המעבר</button>
-    </div>
-    <p class="voice-note">המשחק משתמש במאגר תשובות מקומי ובדרגות שכיחות של המשחק, לא בנתוני שחקניות אחרות. הנקודות נשארות בתחנה ואינן משפיעות על תוצאות המרוץ.</p>
+    <details class="voice-note"><summary>איך הניקוד עובד?</summary><p>התשובות מסווגות לפי דרגות שקבענו במשחק, לא לפי נתונים על שחקניות אחרות. נפוצה: 8 מ׳ ו־40 נקודות. פחות צפויה: 15 מ׳ ו־75 נקודות. מפתיעה: 23 מ׳ ו־115 נקודות. התשובות והנקודות נשארות במכשיר ולא משפיעות על תוצאות המרוץ.</p></details>
   </section>
   <section class="section gate flow-panel" id="finish" aria-labelledby="pass-summary" hidden>
     <div id="passed" class="pass" hidden>
@@ -331,7 +421,7 @@
     <button type="button" class="btn ghost" data-demo="roles" aria-pressed="true">קלף ותשובה</button>
     <button type="button" class="btn ghost" data-demo="wall" aria-pressed="false">זריקה</button>
     <button type="button" class="btn ghost" data-demo="pass" aria-pressed="false">מעבר</button>
-  </div><h3 id="demo-step">דילמה עם תפקידים</h3><p id="demo-copy"></p>
+  </div><h3 id="demo-step">איך מתחיל סיבוב?</h3><p id="demo-copy"></p>
   <form method="dialog" class="buttons"><button class="btn" type="submit" autofocus>סיום הדגמה</button></form>
 </dialog>
 <dialog id="trivia-dialog" aria-labelledby="trivia-title" aria-describedby="trivia-question">
@@ -347,7 +437,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // The weights are game design, not measured popularity. Names are verified against
   // the Israel Olympic Committee and the Nobel Prize's official list of women laureates.
-  const questions = [
+  const originalQuestions = [
     {
       title:'שם פרטי לנערה שמתחיל באות מ׳', cue:'שם אחד, בעברית. חפשו שם שבטח לא קפץ לכולן לראש.', rival:1,
       names:[['מיה|מאיה|maya',0],['מיכל|michal',0],['מיקה|mika',0],['מיכאלה|michaela',1],['מילי|mili',1],['מור|mor',1],['מורן|moran',1],['מיטל|meital',1],['מעיין|מעין|maayan',1],['מאי|may',1],['מרים|miriam',1],['מילה|mila',1],['מירי|miri',1],['מריה|maria',1],['מישל|michelle',2],['מוריה|moria',2],['מרב|מירב|merav|meirav',2],['מלאני|melanie',2],['מילנה|milena',2],['מרגלית|margalit',2],['מזל|mazal',2],['מחול|machol',2],['מנאל|manal',2],['מונה|mona',2],['מונא|muna',2],['מוניקה|monica',2],['מאי לי|מיילי|miley',2],['מרטינה|martina',2],['מרינה|marina',2],['מינא|mina',2],['מנוחה',2],['מיקאלה',2],['מאלק|malak',2],['מארי|מרי|mary',2],['מרתה|מרטה|martha',2],['מיכלינה',2],['מוריאל|muriel',2],['מורין|maureen',2],['מרילין|marilyn',2],['מייס|mays',2],['מייסא|maysa',2],['מגדלנה|magdalena',2]],
@@ -358,117 +448,297 @@
     },
     {
       title:'אישה שזכתה בפרס נובל', cue:'אפשר לבחור מכל תחום. כתבו שם מלא; אפשר גם באנגלית.', rival:2,
-      names:[['מארי קירי|מרי קירי|marie curie',0],['עדה יונת|ada yonath',0],['מלאלה יוספזאי|מלאלה יוספזיי|מלאלה|malala yousafzai',0],['אמא תרזה|האם תרזה|mother teresa',1],['קטלין קריקו|קטלין קאריקו|katalin kariko',1],['טו יו יו|טו יויו|tu youyou',2],['ואנגרי מאטאיי|ונגרי מאטאי|wangari maathai',2],['דוריס לסינג|דורות לסינג|doris lessing',2],['טוני מוריסון|toni morrison',1],['דונה סטריקלנד|donna strickland',2],['אנדראה גז|אנדריאה גז|andrea ghez',2],['ג׳ניפר דאודנה|ג׳ניפר דאודנא|jennifer doudna',2],['עמנואל שרפנטייה|עמנואל שרפנטיה|emmanuelle charpentier',2],['קרולין ברטוצי|קרולין ברטוזי|carolyn bertozzi',2],['פרנסס ארנולד|frances arnold',2],['דורותי הודג׳קין|דורותי קרופוט הודג׳קין|dorothy hodgkin|dorothy crowfoot hodgkin',2],['אירנה ז׳וליו קירי|אירן ז׳וליו קירי|irene joliot curie',2],['ברברה מקלינטוק|barbara mcclintock',2],['ריטה לוי מונטלצ׳יני|rita levi montalcini',2],['מריה רסה|מריה ראסה|maria ressa',2],['שירין עבאדי|שירין איבאדי|shirin ebadi',2],['אן ל׳הולייה|אן לולייה|anne lhuillier',2],['האן קאנג|האן קנג|han kang',2],['אנני ארנו|annie ernaux',2],['אליס מונרו|alice munro',2],['סווטלנה אלכסייביץ׳|סבטלנה אלכסייביץ|svetlana alexievich',2],['נדין גורדימר|nadine gordimer',2],['פרל בק|pearl buck',2]],
+      names:[['מארי קירי|מרי קירי|marie curie',0],['עדה יונת|ada yonath|ada e yonath',0],['מלאלה יוספזאי|מלאלה יוספזיי|מלאלה|malala yousafzai',0],['אמא תרזה|האם תרזה|mother teresa',1],['קטלין קריקו|קטלין קאריקו|katalin kariko',1],['טו יו יו|טו יויו|tu youyou',2],['ואנגרי מאטאיי|ונגרי מאטאי|wangari maathai',2],['דוריס לסינג|דורות לסינג|doris lessing',2],['טוני מוריסון|toni morrison',1],['דונה סטריקלנד|donna strickland',2],['אנדראה גז|אנדריאה גז|andrea ghez',2],['ג׳ניפר דאודנה|ג׳ניפר דאודנא|jennifer doudna',2],['עמנואל שרפנטייה|עמנואל שרפנטיה|emmanuelle charpentier',2],['קרולין ברטוצי|קרולין ברטוזי|carolyn bertozzi',2],['פרנסס ארנולד|frances arnold',2],['דורותי הודג׳קין|דורותי קרופוט הודג׳קין|dorothy hodgkin|dorothy crowfoot hodgkin',2],['אירנה ז׳וליו קירי|אירן ז׳וליו קירי|irene joliot curie',2],['ברברה מקלינטוק|barbara mcclintock',2],['ריטה לוי מונטלצ׳יני|rita levi montalcini',2],['מריה רסה|מריה ראסה|maria ressa',2],['שירין עבאדי|שירין איבאדי|shirin ebadi',2],['אן ל׳הולייה|אן לולייה|anne lhuillier',2],['האן קאנג|האן קנג|han kang',2],['אנני ארנו|annie ernaux',2],['אליס מונרו|alice munro',2],['סווטלנה אלכסייביץ׳|סבטלנה אלכסייביץ|svetlana alexievich',2],['נדין גורדימר|nadine gordimer',2],['פרל בק|pearl buck',2]],
     },
   ];
-  const normalize = text => text.normalize('NFKD').toLowerCase().replace(/\p{M}|[^\p{L}]/gu,'');
-  const lookup = questions.map(q => new Map(q.names.flatMap(([names, rank]) => names.split('|').map(name => [normalize(name), rank]))));
-  const points = [40,75,115];
-  const lengths = [8,15,23];
-  let state, clock, view, webglMode = false, lastRank = -1;
-  let onComplete = () => {};
-  const field = $('voice-field');
-  const ball = $('throw-ball');
-  const roundDuration = 45000;
-  function identity(){
-    try { return `${localStorage.getItem('nitzanim_v1_team_name') ?? ''}:${localStorage.getItem('nitzanim_v1_start_time') ?? ''}`; }
-    catch { return ''; }
+  // Editorial game scores, not analytics. Paris 2024 programme and Nobel Prize official data.
+  const sport = {
+    title:'ענף ספורט שבו נשים התחרו באולימפיאדת פריז 2024', category:'אתגר הספורט', cue:'חשבו על המים, על מסלול הריצה, על מגרש או על אולם. מספיק לכתוב ענף אחד.', fallback:'גם קיאק, סיף ושחייה אמנותית כבר נותנים כיוון לסיבוב.', rivals:['סיף', 'קליעה', 'טניס שולחן'],
+    names:[['שחייה|שחיה|swimming',0],['כדורסל|כדור סל|basketball',0],['אתלטיקה|ריצה|ריצת מאה מטר|ריצת מרתון|מרתון|קפיצה לגובה|קפיצה לרוחק|ריצת משוכות|הטלת כידון|athletics|running|track and field|marathon',0],['כדורגל|כדור רגל|football|soccer',0],['טניס|tennis',0],['ג׳ודו|גודו|judo',0],['כדורעף|כדור עף|volleyball',0],['התעמלות מכשירים|התעמלות|התעמלות קרקע|התעמלות אמנותית על מכשירים|gymnastics|artistic gymnastics',0],['התעמלות אמנותית|התעמלות אומנותית|rhythmic gymnastics',1],['כדורעף חופים|beach volleyball',1],['איגרוף|אגרוף|boxing',1],['היאבקות|האבקות|wrestling',1],['טאקוונדו|טקוואנדו|טאקוואנדו|taekwondo',1],['בדמינטון|כדורנוצה|badminton',1],['טניס שולחן|פינג פונג|table tennis|ping pong',1],['הרמת משקולות|הרמת משקלות|weightlifting',1],['רכיבה על אופניים|אופניים|רכיבת אופניים|אופני כביש|אופני מסלול|אופני הרים|bmx|cycling|track cycling|mountain bike',1],['כדוריד|כדור יד|handball',1],['סיף|סיוף|סייף|fencing',1],['קליעה|קליעה למטרה|shooting',1],['קפיצה למים|קפיצות למים|diving',1],['שחייה אמנותית|שחייה צורנית|שחייה אומנותית|שחייה מסונכרנת|artistic swimming|synchronized swimming',1],['כדורמים|כדור מים|water polo',1],['סקייטבורד|סקייט בורד|skateboard|skateboarding',1],['רכיבה על סוסים|רכיבה|רכיבה אומנותית|דרסאז׳|קפיצות ראווה|equestrian|dressage',1],['הוקי שדה|הוקי|hockey|field hockey',2],['טריאתלון|טריאטלון|triathlon',2],['חתירה|חתירה בסירה|rowing',2],['גלישת גלים|גלישה על גלים|גלישה|surfing',2],['שיט|שייט|מפרשיות|גלישת רוח|גלישת קייט|sailing|windsurfing|kiteboarding',2],['שחייה במים פתוחים|שחיה במים פתוחים|marathon swimming|open water swimming',2],['קשתות|חץ וקשת|ירי בחץ וקשת|archery',2],['רוגבי שביעיות|רוגבי|rugby sevens|rugby',2],['טיפוס ספורטיבי|טיפוס|טיפוס קירות|sport climbing|climbing',2],['קיאק|קיאקים|קנו|חתירת קיאק|קאנו|קיאק סלאלום|קאנו ספרינט|canoe|canoe slalom|canoe sprint|kayak',2],['קרב חמש מודרני|קרב חמש|פנטתלון|modern pentathlon|pentathlon',2],['ברייקינג|ברייקדאנס|ברייק דאנס|breaking|breakdance',2],['כדורסל 3x3|כדורסל 3 על 3|3x3 basketball|3×3 basketball',2],['טרמפולינה|קפיצה בטרמפולינה|trampoline',2]],
+    source:'https://www.olympics.com/en/news/olympic-games-paris-2024-sports-calendar-released',
+  };
+  const nameRound = Object.assign(originalQuestions[0],{
+    title:'שם פרטי לנערה שמתחיל באות מ׳', category:'חימום', cue:'חשבו על שם קצר, שם שנשמע בשפה אחרת או שם של סבתא. כתבו שם אחד.',
+    fallback:'אפשר לחשוב גם על שמות כמו מרים, מנאל או מוריה.', rivals:['מיכאלה','מרים','מיטל'],
+  });
+  nameRound.names.push(['מרסל|marcel',2],['מלכה|malka',2],['מינה|minah',2],['מיטב|meitav',2],['מיתר|meitar',1],['מילי|milly',1],['מריאם|מרים|mariam',1],['מירה|mira',1],['מיאל|miel',2],['מלאני|melany',2],['מוראל|moral',2],['מילאן|milan',2],['מילנה|milana',2],['מירל|mirel',2],['מישל|michel',2],['מייסון|ميسون|maysoun',2],['מונירא|מונירה|munira',2],['מיה־לי|מיה לי|miyali',2],['מדי|maddie',2],['מוניק|monique',2],['מתת|matat',2],['מוריה|מורייה|moriyah',2]);
+  const legacySport = Object.assign(originalQuestions[1], {
+    category:'אתגר הספורט', fallback:'לדוגמה: יעל ארד זכתה במדליה אולימפית בג׳ודו.', rivals:['ענבר לניר'],
+  });
+  const nobel = Object.assign(originalQuestions[2], {
+    title:'אישה שזכתה בפרס נובל עד 2025', category:'אתגר נובל',
+    cue:'חשבו על מדענית, סופרת או פעילה למען השלום. אפשר לכתוב בעברית או באנגלית.',
+    fallback:'מלאלה יוספזאי זכתה בפרס נובל לשלום על מאבקה למען זכותם של ילדים וילדות לחינוך.',
+    rivals:['ואנגרי מאטאיי','דונה סטריקלנד','טו יו יו'], source:'https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/',
+  });
+  nobel.names = nobel.names.filter(([names])=>!names.startsWith('דוריס')).concat([
+    ['דוריס לסינג|דוריס לזינג|doris lessing',2], ['מאריה קורינה מצ׳אדו|מריה קורינה מצ׳אדו|מריה קורינה מצאדו|maria corina machado',2],
+    ['מרי ברנקו|מרי ברונקו|מרי א׳ ברנקו|mary brunkow',2], ['גרטי קורי|gerty cori',2],
+    ['רוזלין יאלו|rosalyn yalow',2], ['אליזבת בלקברן|אליזבת בלקבורן|elizabeth blackburn',2],
+    ['ג׳יין אדמס|גיין אדמס|jane addams',2], ['ברטה פון זוטנר|bertha von suttner',2], ['גרייס דה לדדה|גרציה דלדה|grazia deledda',2],
+    ['סלמה לגרלף|סלמה לגרלוף|selma lagerlof',2], ['סיגריד אונדסט|sigrid undset',2], ['גבריאלה מיסטרל|gabriela mistral',2],
+    ['אונג סן סו צ׳י|אונג סן סו צי|aung san suu kyi',2], ['ריגוברטה מנצ׳ו|ריגוברטה מנצו|rigoberta menchu',2],
+    ['אלפרידה ילינק|elfriede jelinek',2], ['אולגה טוקרצ׳וק|אולגה טוקרצוק|olga tokarczuk',2],
+    ['ויסלבה שימבורסקה|ויסלאבה שימבורסקה|wislawa szymborska',2], ['נלי זק״ש|נלי זקס|nelly sachs',2],
+    ['לואיז גליק|לואיז גלוק|louise gluck',2], ['נדיה מוראד|נאדיה מוראד|nadia murad',2],
+    ['נרגס מוחמדי|נרגס מחמדי|narges mohammadi',2], ['טוואכול כרמאן|תוואכול כרמאן|tawakkol karman',2],
+    ['אלן ג׳ונסון סירליף|אלן גונסון סירליף|ellen johnson sirleaf',2], ['לימה בואי|ליימה גבווי|leymah gbowee',2],
+    ['אסתר דופלו|esther duflo',2], ['קלאודיה גולדין|claudia goldin',2], ['אלינור אוסטרום|elinor ostrom',2],
+    ['מיי בריט מוזר|מאי בריט מוסר|may britt moser',2], ['לינדה באק|לינדה בק|linda buck',2],
+    ['קרול גריידר|carol greider',2], ['פרנסואז בארה סינוסי|francoise barre sinoussi',2],
+    ['כריסטינה נוסליין פולהרד|כריסטיאנה ניסליין פולהרד|christiane nusslein volhard',2],
+  ]);
+  const officialNames = [["Ada E. Yonath"],["Alice Munro"],["Alva Myrdal"],["Andrea Ghez"],["Anne L’Huillier"],["Annie Ernaux"],["Aung San Suu Kyi"],["Barbara McClintock"],["Bertha von Suttner","Baroness Bertha Sophie Felicita von Suttner, née Countess Kinsky von Chinic und Tettau"],["Betty Williams","Elizabeth Williams"],["Carol W. Greider"],["Carolyn Bertozzi","Carolyn R. Bertozzi"],["Christiane Nüsslein-Volhard"],["Claudia Goldin"],["Donna Strickland"],["Doris Lessing"],["Dorothy Crowfoot Hodgkin"],["Elfriede Jelinek"],["Elinor Ostrom"],["Elizabeth H. Blackburn"],["Ellen Johnson Sirleaf"],["Emily Greene Balch"],["Emmanuelle Charpentier"],["Esther Duflo"],["Frances H. Arnold"],["Françoise Barré-Sinoussi"],["Gabriela Mistral"],["Gertrude B. Elion"],["Gerty Cori","Gerty Theresa Cori, née Radnitz"],["Grazia Deledda"],["Han Kang"],["Herta Müller"],["Irène Joliot-Curie"],["Jane Addams"],["Jennifer A. Doudna"],["Jody Williams"],["Katalin Karikó"],["Leymah Gbowee"],["Linda B. Buck"],["Louise Glück"],["Mairead Corrigan"],["Malala Yousafzai"],["Maria Corina Machado"],["Maria Goeppert Mayer"],["Maria Ressa"],["Marie Curie","Marie Curie, née Skłodowska"],["Mary E. Brunkow"],["May-Britt Moser"],["Mother Teresa"],["Nadia Murad","Nadia Murad Basee Taha"],["Nadine Gordimer"],["Narges Mohammadi"],["Nelly Sachs"],["Olga Tokarczuk"],["Pearl Buck"],["Rigoberta Menchú Tum"],["Rita Levi-Montalcini"],["Rosalyn Yalow"],["Selma Lagerlöf","Selma Ottilia Lovisa Lagerlöf"],["Shirin Ebadi"],["Sigrid Undset"],["Svetlana Alexievich"],["Tawakkol Karman"],["Toni Morrison"],["Tu Youyou"],["Wangari Maathai","Wangari Muta Maathai"],["Wisława Szymborska"]];
+  const normalize = text => text.normalize('NFKD').toLowerCase().replace(/\p{M}|[^\p{L}\p{N}]/gu,'').replace(/[ךםןףץ]/g,c=>({ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]));
+  for(const aliases of officialNames){
+    const match=nobel.names.find(([names])=>names.split('|').some(name=>aliases.some(alias=>normalize(name)===normalize(alias))));
+    if(match)match[0] += `|${aliases.join('|')}`;
+    else nobel.names.push([aliases.join('|'),2]);
   }
-  const progressKey = 'nitzanim_v1_station04_throw_rounds_v1';
-  function save(){ try { sessionStorage.setItem(progressKey, JSON.stringify(state)); } catch { /* Continue without storage. */ } }
+  const specialFacts = {
+    'מארי קירי':'היא זכתה פעמיים בפרס נובל, בפיזיקה ובכימיה.',
+    'עדה יונת':'היא זכתה בפרס נובל בכימיה על מחקר מבנה הריבוזום.',
+    'מלאלה יוספזאי':'היא זכתה בפרס נובל לשלום על מאבק למען הזכות לחינוך.',
+    'דונה סטריקלנד':'היא זכתה בפרס נובל בפיזיקה על שיטה ליצירת פולסי לייזר חזקים וקצרים במיוחד.',
+    'ואנגרי מאטאיי':'היא זכתה בפרס נובל לשלום על תרומתה לקיימות, לדמוקרטיה ולשלום.',
+    'טו יו יו':'היא זכתה בפרס נובל בזכות גילוי שסייע בטיפול במלריה.',
+    'קטלין קריקו':'מחקרה תרם לפיתוח חיסוני mRNA נגד קורונה וזיכה אותה בפרס נובל.',
+    'טוני מוריסון':'היא זכתה בפרס נובל לספרות.',
+  };
+  function prepare(q){
+    const entries=new Map();
+    for(const [aliases,rank] of q.names){
+      const [label,...other]=aliases.split('|');
+      const primary=normalize(label);
+      let answer=entries.get(primary);
+      if(!answer)answer={label,rank};
+      for(const name of [label,...other]){
+        const key=normalize(name);
+        if(key&&!entries.has(key))entries.set(key,answer);
+      }
+    }
+    return {...q,entries};
+  }
+  const fresh=[nameRound,sport,nobel].map(prepare),legacy=[nameRound,legacySport,nobel].map(prepare);
+  const ranks=['נפוצה במשחק','פחות צפויה במשחק','מפתיעה במשחק'];
+  const points=[40,75,115], lengths=[8,15,23], marks=[39,63,89];
+  const roundDuration=45_000;
+  let state,clock,view,webglMode=false,lastThrow=null,landingTimer,selectedSuggestion;
+  let onComplete=()=>{};
+  const field=$('voice-field'), ball=$('throw-ball'), rivalBall=$('throw-rival-ball'), game=$('tasks');
+  const progressKey='nitzanim_v1_station04_throw_rounds_v2';
+  const oldKey='nitzanim_v1_station04_throw_rounds_v1';
+  const round=()=> (state?.legacy?legacy:fresh)[state?.round??0];
+  const pointsFor=rank=>points[rank]??0;
+  function identity(){
+    try{return JSON.stringify([localStorage.getItem('nitzanim_v1_team_name')??'',localStorage.getItem('nitzanim_v1_start_time')??'']);}
+    catch{return '["",""]';}
+  }
+  function save(){try{sessionStorage.setItem(progressKey,JSON.stringify(state));}catch{/* Continue without storage. */}}
   function score(){
-    $('voice-score').textContent = state.results.reduce((sum,x) => sum+(points[x] || 0),0);
-    $('voice-rival').textContent = state.results.reduce((sum,_,i) => sum+points[questions[i].rival],0);
+    $('voice-score').textContent=state.results.reduce((n,x)=>n+pointsFor(x.rank),0);
+    $('voice-rival').textContent=state.results.reduce((n,x)=>n+pointsFor(x.rivalRank),0);
+    const items=$('voice-steps').children;
+    for(let i=0;i<items.length;i++){
+      if(state.phase!=='result'&&i===state.round)items[i].setAttribute('aria-current','step');else items[i].removeAttribute('aria-current');
+      items[i].toggleAttribute('data-done',i<state.results.length);
+    }
+  }
+  function setPhase(phase){game.dataset.phase=phase;const assist=game.querySelector('.race-assist-button');if(assist)assist.hidden=phase!=='question';}
+  function spotlight(element,scroll=true){
+    element.focus({preventScroll:true});
+    if(!scroll)return;
+    const rect=element.getBoundingClientRect(), viewport=window.visualViewport?.height??window.innerHeight;
+    if(rect.top<8||rect.bottom>viewport-110)element.scrollIntoView({block:'center',behavior:'instant'});
   }
   function renderClock(){
-    const remaining = Math.max(0,Math.ceil((state.end-Date.now())/1000));
-    $('voice-clock').textContent = `0:${String(remaining).padStart(2,'0')}`;
-    if(remaining===0 && state.phase==='question') land(-1);
+    if(state?.phase!=='question')return;
+    const remaining=Math.max(0,Math.ceil((state.end-Date.now())/1000));
+    $('voice-clock').textContent=`0:${String(remaining).padStart(2,'0')}`;
+    $('voice-meter').value=remaining;
+    $('voice-timer').toggleAttribute('data-low',remaining<=10);
+    if(remaining===0)land(null);
   }
-  function openQuestion(index){
-    clearInterval(clock);
-    const q = questions[index];
-    $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;
-    $('voice-count').textContent=`סיבוב ${index+1} מתוך ${questions.length}`;
-    $('voice-question').textContent=q.title;$('voice-context').textContent=q.cue;
-    $('voice-answer-form').hidden=false;$('voice-answer').value='';$('voice-status').textContent='';$('voice-next').hidden=true;
-    $('voice-range').textContent='מסלול הזריקה מחכה לכן.';
-    lastRank=-1;view?.reset();ball.getAnimations().forEach(a=>a.cancel());ball.style.left='23%';ball.style.top='63%';
-    $('voice-question').focus({preventScroll:true});
-    renderClock();if(state.phase==='question') clock=setInterval(renderClock,250);
+  function clearSuggestion(){selectedSuggestion=null;$('voice-suggestion').hidden=true;$('voice-status').textContent='';}
+  function resetThrow(){
+    clearTimeout(landingTimer);lastThrow=null;field.classList.remove('is-throwing');view?.reset();
+    for(const element of [ball,rivalBall]){element.getAnimations().forEach(a=>a.cancel());element.style.left='23%';element.style.top='63%';}
+    ball.hidden=false;rivalBall.hidden=true;
+    $('voice-range').hidden=true;
   }
-  function toss(rank, animated){
-    lastRank=rank;
-    if(animated && !reduce.matches){
-      field.classList.remove('is-throwing');void field.offsetWidth;field.classList.add('is-throwing');
-    }
+  function openRound(reveal,{focus=true}={}){
+    clearInterval(clock);resetThrow();clearSuggestion();setPhase(reveal?'question':'ready');
+    $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;$('voice-landing').hidden=true;
+    $('voice-count').textContent=`סיבוב ${state.round+1} מתוך 3`;
+    $('voice-category').textContent=round().category;
+    $('voice-question').textContent=reveal?round().title:state.round===0?'הטלפון אצל הראשונה?':'תעבירו את הטלפון';
+    $('voice-handoff').hidden=reveal;$('voice-handoff').textContent=state.round===0?'אחת מקלידה, כולן חושבות יחד. השאלה והשעון ייפתחו כשתלחצו על מוכנות.':'ההקלדה עוברת לחברה אחרת. כשתהיו מוכנות, לחצו כדי לחשוף את השאלה ולהתחיל את 45 השניות.';
+    $('voice-ready').hidden=reveal;$('voice-timer').hidden=!reveal;$('voice-answer-form').hidden=!reveal;$('voice-answer').value='';
+    $('voice-hint').setAttribute('aria-expanded',String(Boolean(state.hinted)));
+    $('voice-hint').textContent=state.hinted?'הסתירו רמז':'רמז';
+    $('voice-context').textContent=reveal&&state.hinted?`רמז: ${round().cue}`:'';
+    if(focus)spotlight(reveal?$('voice-question'):$('voice-ready'));
+    if(reveal){renderClock();if(state.phase==='question')clock=setInterval(renderClock,200);}
+  }
+  function showHint(show){
+    if(state?.phase!=='question')return;
+    state.hinted=show;save();$('voice-hint').setAttribute('aria-expanded',String(show));
+    $('voice-hint').textContent=show?'הסתירו רמז':'רמז';$('voice-context').textContent=show?`רמז: ${round().cue}`:'';
+  }
+  function positionBall(element,rank,animated,offset){
+    element.hidden=rank<0;
+    element.getAnimations().forEach(a=>a.cancel());
     if(rank<0)return;
-    view?.toss(rank,animated && !reduce.matches && webglMode);
-    const end=['51%','67%','89%'][rank];
-    ball.getAnimations().forEach(a=>a.cancel());ball.style.left=end;ball.style.top='76%';
-    if(animated && !reduce.matches && !webglMode){
-      ball.animate([{left:'23%',top:'63%'},{left:`${(23 + parseInt(end,10))/2}%`,top:['37%','29%','17%'][rank],offset:.51},{left:end,top:'76%'}],{duration:800+rank*180,easing:'linear'});
-    }
+    const end=[51,67,89][rank];
+    element.style.left=`${end}%`;element.style.top=`${76+offset}%`;
+    if(animated&&!webglMode)element.animate([
+      {left:'23%',top:'63%'},{left:`${(23+end)/2}%`,top:`${[37,29,17][rank]+offset}%`,offset:.49},
+      {left:`${end}%`,top:`${76+offset}%`},
+    ],{duration:650+rank*140,easing:'linear'});
   }
-  function renderLanding(rank, animated){
-    $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;
-    $('voice-count').textContent=`סיבוב ${state.round+1} מתוך ${questions.length}`;
-    $('voice-question').textContent=questions[state.round].title;$('voice-context').textContent='';
-    $('voice-clock').textContent='';$('voice-answer-form').hidden=true;
-    $('voice-range').textContent = rank<0 ? 'הזמן נגמר לפני הזריקה.' : `הכדור נחת במרחק ${lengths[rank]} מ׳.`;
-    $('voice-status').textContent = `לכן: ${points[rank] || 0} נקודות. ליריבה הממוחשבת: ${points[questions[state.round].rival]} נקודות.`;
-    $('voice-next').hidden=false;$('voice-next').textContent=state.round===questions.length-1?'לתוצאות המשחק':'לסיבוב הבא';
-    toss(rank,animated);
-    $('voice-next').focus({preventScroll:true});
+  function toss(result,move){
+    lastThrow=result;
+    const animated=move&&!reduce.matches;
+    if(animated&&result.rank>=0){field.classList.remove('is-throwing');void field.offsetWidth;field.classList.add('is-throwing');}
+    positionBall(ball,result.rank,animated,3);
+    positionBall(rivalBall,result.rivalRank,animated,-4);
+    if(webglMode)view?.toss(result.rank,result.rivalRank,animated);
   }
-  function land(rank){
-    if(state.phase!=='question')return;
-    clearInterval(clock);state.results.push(rank);state.phase='landed';save();score();renderLanding(rank,true);
+  function rivalAnswer(){
+    const q=round();
+    return q.entries.get(normalize(q.rivals[(state.seed+state.round*2)%q.rivals.length]));
   }
-  function results(){
-    clearInterval(clock);$('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=false;
-    const team=Number($('voice-score').textContent), rival=Number($('voice-rival').textContent);
+  function labelValue(rank){return rank<0?'0 נקודות':`${lengths[rank]} מ׳ · +${points[rank]}`;}
+  function describeSide(prefix,answer,rank){
+    $(`voice-${prefix}-answer`).textContent=answer || (rank<0?'לא נזרק כדור':'התשובה לא נשמרה בגרסה הקודמת');
+    const value=$(`voice-${prefix}-value`);
+    if(rank<0)value.textContent=labelValue(rank);
+    else {const number=document.createElement('bdi');number.dir='ltr';number.textContent=`+${points[rank]}`;value.replaceChildren(`${lengths[rank]} מ׳ · `,number);}
+    $(`voice-${prefix}-tier`).textContent=ranks[rank]??'הזמן נגמר';
+    const marker=$(`voice-${prefix}-mark`);marker.hidden=rank<0;
+    if(rank>=0)marker.style.setProperty('--at',`${marks[rank]}%`);
+  }
+  function showLanding(result,animate,{focus=true}={}){
+    clearInterval(clock);clearTimeout(landingTimer);clearSuggestion();setPhase('landed');
+    $('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=true;$('voice-landing').hidden=true;
+    $('voice-range').textContent=animate&&!reduce.matches?'הכדורים באוויר…':'';
+    $('voice-range').hidden=!animate||reduce.matches;
+    toss(result,animate);
+    const show=()=>{
+      if(state?.phase!=='landed')return;
+      score();$('voice-landing').hidden=false;$('voice-range').hidden=true;
+      $('voice-range').textContent=result.rank<0?'הזמן נגמר לפני הזריקה.':`הכדור שלכן נחת במרחק ${lengths[result.rank]} מ׳.`;
+      const delta=pointsFor(result.rank)-pointsFor(result.rivalRank);
+      $('voice-landing-title').textContent=result.rank<0?'הזמן נגמר':delta>0?'זרקתן רחוק יותר!':delta<0?'היריבה זרקה רחוק יותר':'נחתתן באותו מרחק!';
+      describeSide('team',result.answer,result.rank);describeSide('rival',result.rival,result.rivalRank);
+      const q=round(), fact=state.round===2?(specialFacts[result.answer]||specialFacts[result.rival]):'';
+      const story=fact||(!result.answer&&result.rank<0?q.fallback:'');
+      $('voice-discovery').hidden=!story;
+      $('voice-discovery-label').textContent=fact?'שווה להכיר: ':'רעיון לפעם הבאה: ';
+      $('voice-discovery-text').textContent=story||'';
+      if(q.source)$('voice-discovery-link').href=q.source;
+      $('voice-discovery-link').hidden=!q.source;
+      $('voice-next').textContent=state.round===2?'לתוצאות המשחק':'לסיבוב הבא';
+      $('voice-replay').hidden=reduce.matches;
+      if(animate)window.StationV4?.play(delta>0);
+      if(focus)spotlight($('voice-landing-title'));
+    };
+    if(animate&&!reduce.matches){
+      const top=field.getBoundingClientRect();
+      if(top.top<0||top.bottom>(window.visualViewport?.height??innerHeight)-72)field.scrollIntoView({block:'center',behavior:'instant'});
+      landingTimer=setTimeout(show,700+Math.max(result.rank,result.rivalRank,0)*140);
+    }else show();
+  }
+  function land(answer){
+    if(state?.phase!=='question')return;
+    const rival=rivalAnswer();
+    const outcome={rank:answer?.rank??-1,answer:answer?.label??'',rivalRank:rival.rank,rival:rival.label};
+    clearInterval(clock);state.results.push(outcome);state.phase='landed';save();showLanding(outcome,true);
+  }
+  function results({focus=true}={}){
+    clearInterval(clock);clearTimeout(landingTimer);setPhase('result');
+    $('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=false;$('voice-landing').hidden=true;
+    score();const team=Number($('voice-score').textContent), rival=Number($('voice-rival').textContent);
     $('voice-result-title').textContent=team>rival?'עקפתן את היריבה!':team===rival?'המשחק נגמר בתיקו':'סיימתן את שלושת הסיבובים';
-    $('voice-turn-summary').textContent=`לכן ${team} נקודות, ליריבה הממוחשבת ${rival}. כל תוצאה מאפשרת לפתוח את קוד המעבר.`;
-    $('voice-tally').replaceChildren(...state.results.map((rank,i)=>{
-      const li=document.createElement('li');li.textContent=`סיבוב ${i+1}: ${points[rank] || 0} נקודות שלכן, ${points[questions[i].rival]} ליריבה.`;return li;
+    $('voice-turn-summary').textContent=`לכן ${team} נקודות, ליריבה ${rival}. אפשר לפתוח את קוד המעבר בכל תוצאה.`;
+    $('voice-tally').replaceChildren(...state.results.map((x,i)=>{
+      const li=document.createElement('li'), title=document.createElement('strong'), detail=document.createElement('span');
+      title.textContent=`סיבוב ${i+1} · ${(state.legacy?legacy:fresh)[i].category}`;
+      detail.textContent=`${x.answer||(x.rank<0?'לא נזרק כדור':'זריקה מהגרסה הקודמת')}: ${labelValue(x.rank)} | ${x.rival}: ${labelValue(x.rivalRank)}`;
+      li.append(title,detail);return li;
     }));
-    $('voice-result-title').focus({preventScroll:true});
+    if(focus)spotlight($('voice-result-title'));
   }
   function next(){
-    if(state.phase!=='landed')return;
-    if(state.round===questions.length-1){state.phase='result';save();results();return;}
-    state.round++;state.phase='question';state.end=Date.now()+roundDuration;save();openQuestion(state.round);
+    if(state?.phase!=='landed')return;
+    if(state.round===2){state.phase='result';save();results();return;}
+    state.round++;state.phase='ready';state.end=0;state.hinted=false;save();score();openRound(false);
   }
   function start(){
-    state={team:identity(),round:0,phase:'question',end:Date.now()+roundDuration,results:[]};save();score();openQuestion(0);
+    if(state)return;
+    state={team:identity(),round:0,phase:'ready',end:0,hinted:false,results:[],seed:Math.floor(Math.random()*3),legacy:false};
+    save();score();openRound(false);
+  }
+  function ready(){
+    if(state?.phase!=='ready')return;
+    state.phase='question';state.end=Date.now()+roundDuration;save();openRound(true);
+  }
+  const validRound=s=>s&&Number.isInteger(s.round)&&s.round>=0&&s.round<3&&Array.isArray(s.results)&&Number.isFinite(s.end);
+  function migrate(){
+    const s=JSON.parse(sessionStorage.getItem(oldKey)||'null');
+    if(!validRound(s)||s.team!==JSON.parse(identity()).join(':')||!['question','landed','result'].includes(s.phase)||s.results.length!==s.round+Number(s.phase!=='question')||s.results.some(rank=>![-1,0,1,2].includes(rank)))return null;
+    const answers=['מיכאלה','ענבר לניר','דונה סטריקלנד'];
+    return {...s,team:identity(),legacy:true,seed:0,hinted:false,results:s.results.map((rank,i)=>({rank,answer:'',rival:answers[i],rivalRank:originalQuestions[i].rival}))};
   }
   function restore(){
     try{
-      const s=JSON.parse(sessionStorage.getItem(progressKey) || 'null');
-      if(!s || s.team!==identity() || !Number.isInteger(s.round) || s.round<0 || s.round>=questions.length || !['question','landed','result'].includes(s.phase) || !Number.isFinite(s.end) || !Array.isArray(s.results) || s.results.length!==s.round+Number(s.phase!=='question') || s.results.some(x=>![-1,0,1,2].includes(x)) || (s.phase==='result'&&s.round!==questions.length-1))return;
-      state=s;score();
-      if(s.phase==='result')results();else if(s.phase==='landed')renderLanding(s.results[s.round],false);else openQuestion(s.round);
-    }catch{ /* An old or unavailable session must not stop the activity. */ }
+      const raw=JSON.parse(sessionStorage.getItem(progressKey)||'null');
+      const s=raw?.team===identity()?raw:migrate();
+      if(!validRound(s)||!['ready','question','landed','result'].includes(s.phase)||!Number.isInteger(s.seed)||s.seed<0||s.seed>2||s.results.length!==s.round+Number(['landed','result'].includes(s.phase))||s.results.some(x=>!x||![-1,0,1,2].includes(x.rank)||![0,1,2].includes(x.rivalRank)||typeof x.answer!=='string'||typeof x.rival!=='string')||(s.phase==='result'&&s.round!==2))return;
+      state=s;save();score();
+      if(s.phase==='result')results({focus:false});
+      else if(s.phase==='landed')showLanding(s.results[s.round],false,{focus:false});
+      else openRound(s.phase==='question',{focus:false});
+    }catch{/* An old or unavailable session must not stop the activity. */}
+  }
+  function oneEdit(a,b){
+    if(Math.abs(a.length-b.length)>1)return false;
+    if(a.length>b.length)[a,b]=[b,a];
+    let i=0;while(i<a.length&&a[i]===b[i])i++;
+    if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+    return a.slice(i+1)===b.slice(i+1)||(i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
   }
   $('voice-start').addEventListener('click',start);
+  $('voice-ready').addEventListener('click',ready);
   $('voice-next').addEventListener('click',next);
+  $('voice-hint').addEventListener('click',()=>showHint(!state.hinted));
+  $('voice-replay').addEventListener('click',()=>{if(lastThrow){toss(lastThrow,true);field.scrollIntoView({block:'nearest',behavior:'instant'});}});
   $('voice-finish').addEventListener('click',()=>{if(state?.phase==='result')onComplete();});
+  $('voice-answer').addEventListener('input',clearSuggestion);
+  $('voice-suggestion').addEventListener('click',()=>{
+    if(!selectedSuggestion||state?.phase!=='question')return;
+    $('voice-answer').value=selectedSuggestion;clearSuggestion();$('voice-answer').focus();
+  });
   $('voice-answer-form').addEventListener('submit',event=>{
     event.preventDefault();if(state?.phase!=='question')return;
-    if(Date.now()>=state.end){land(-1);return;}
-    const rank=lookup[state.round].get(normalize($('voice-answer').value));
-    if(rank===undefined){$('voice-status').textContent='לא מצאנו את התשובה במאגר של המשחק. נסו איות אחר או תשובה אחרת.';return;}
-    land(rank);
+    if(Date.now()>=state.end){land(null);return;}
+    const key=normalize($('voice-answer').value), entries=round().entries, exact=entries.get(key);
+    clearSuggestion();
+    if(exact){land(exact);return;}
+    const variants=key.length>=5?new Set([...entries].filter(([variant])=>oneEdit(key,variant)).map(([,value])=>value.label)):new Set();
+    if(variants.size===1){
+      selectedSuggestion=[...variants][0];$('voice-suggestion').textContent=`השתמשו בכתיב: ${selectedSuggestion}`;$('voice-suggestion').hidden=false;
+    }
+    $('voice-status').textContent=variants.size===1?'לא מצאנו התאמה מדויקת. בדקו את ההצעה ואז זרקו.':'לא מצאנו את התשובה במאגר המשחק. אפשר לנסות כתיב אחר, שם מלא או תשובה אחרת. השעון ממשיך.';
   });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.phase==='question')renderClock();});
-  window.addEventListener('pageshow',()=>{if(state?.phase==='question')renderClock();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderClock();});
+  window.addEventListener('pageshow',renderClock);
   function showMode(enabled){
     webglMode=enabled;field.dataset.ready=enabled?'3d':'2d';
     $('voice-mode').textContent=enabled?'מעבר לדו־ממד':'מעבר לתלת־ממד';
     $('voice-mode').setAttribute('aria-pressed',String(!enabled));
-    if(enabled){view?.resize();if(lastRank>=0)view?.toss(lastRank,false);}
-    else if(lastRank>=0)toss(lastRank,false);
+    if(enabled)view?.resize();
+    if(lastThrow)toss(lastThrow,false);
   }
   $('voice-mode').addEventListener('click',()=>showMode(!webglMode));
   async function setupScene(){
@@ -492,27 +762,37 @@
       }
       mesh(new SphereGeometry(.45,20,16),0xffd88a,4.6,2.6,-2.9);
       const puck=mesh(new SphereGeometry(.19,20,14),0xffd860,-3.3,.58,1.0);
-      const distances=[.1,2.05,4.65];let frame=0, stopped=false, left=-3.3;
-      function draw(){ if(!stopped)renderer.render(scene,camera); }
+      const other=mesh(new SphereGeometry(.17,20,14),0xc4a7ff,-3.3,.58,-.35);other.visible=false;
+      let frame=0,stopped=false,left=-3.3,half=6;
+      const positions=[.02,.34,.77];
+      function draw(){if(!stopped)renderer.render(scene,camera);}
+      function place(rank,rivalRank,t){
+        for(const [object,r,z] of [[puck,rank,1.0],[other,rivalRank,-.25]]){
+          object.visible=r>=0;
+          if(r<0)continue;
+          const fraction=Math.min(1,t/(650+r*140)),end=half*positions[r];
+          object.position.set(left+(end-left)*fraction,.62-.46*fraction+(1.45+r*.48)*4*fraction*(1-fraction),z);
+        }
+      }
       function resize(){
         if(!canvas.clientWidth||!canvas.clientHeight||stopped)return;
         const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);
-        const half=Math.max(6.0,2.35*w/h), vertical=half*h/w;
+        half=Math.max(6,2.35*w/h);const vertical=half*h/w;
         Object.assign(camera,{left:-half,right:half,bottom:-vertical,top:vertical});camera.updateProjectionMatrix();
-        const previously=left;left=-half*.55;if(lastRank<0 && Math.abs(puck.position.x-previously)<.1)puck.position.x=left;
+        left=-half*.55;
+        if(!lastThrow){puck.position.set(left,.62,1);puck.visible=true;other.visible=false;}
+        else if(!frame)place(lastThrow.rank,lastThrow.rivalRank,2000);
         draw();
       }
-      function reset(){cancelAnimationFrame(frame);puck.position.set(left,.62,1);draw();}
-      function showThrow(rank,moving){
-        cancelAnimationFrame(frame);
-        const end=distances[rank];
-        if(!moving){puck.position.set(end,.16,.88);draw();return;}
-        const begin=performance.now(),duration=780+rank*180;
+      function reset(){cancelAnimationFrame(frame);frame=0;puck.position.set(left,.62,1);puck.visible=true;other.visible=false;draw();}
+      function showThrow(rank,rivalRank,moving){
+        cancelAnimationFrame(frame);frame=0;
+        if(!moving){place(rank,rivalRank,2000);draw();return;}
+        const begin=performance.now(),duration=650+Math.max(rank,rivalRank,0)*140;
         function move(now){
           if(stopped)return;
-          const t=Math.min(1,(now-begin)/duration);
-          puck.position.set(left+(end-left)*t,.62-.46*t+(1.6+rank*.50)*4*t*(1-t),1-.12*t);
-          draw();if(t<1)frame=requestAnimationFrame(move);
+          const t=Math.max(0,now-begin);place(rank,rivalRank,t);draw();
+          frame=t<duration?requestAnimationFrame(move):0;
         }
         frame=requestAnimationFrame(move);
       }
@@ -522,7 +802,7 @@
         event.preventDefault();stopped=true;cancelAnimationFrame(frame);ro.disconnect();view=null;
         showMode(false);$('voice-mode').hidden=true;
       },{once:true});
-      $('voice-mode').hidden=false;showMode(true);
+      $('voice-mode').hidden=false;showMode(!reduce.matches);
     } catch { view=null;showMode(false); }
   }
   const gate=window.NitzanimGatekeeper, station=window.StationV4, v5=window.StationV5;
@@ -551,10 +831,10 @@
   onComplete=complete;
   window.RaceAssist?.mount($('tasks'),{
     current:()=>!done&&state?.phase==='question'?`throw:${state.round}`:null,
-    advance:()=>{if(state?.phase==='question'){$('voice-context').textContent=`רמז: ${questions[state.round].cue}`;$('voice-status').textContent='נפתח רמז. המדריכה לא עונה במקום הקבוצה.';}},
+    advance:()=>showHint(true),
     description:()=> 'הסיוע מציג רמז לשאלה. הוא לא זורק, לא נותן נקודות ולא מסיים את התחנה.'
   });
-  if(stationState.unlocked){done=true;revealFinish(false);}else{restore();void setupScene();}
+  if(stationState.unlocked){done=true;revealFinish(false);}else{setPhase('setup');restore();void setupScene();}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
   fetch('./data/config.json').then(r=>r.ok?r.json():{}).then(raw=>{
     const safeOrigin=(()=>{try{const u=new URL(raw.apiUrl);return u.protocol==='https:'&&u.hostname.endsWith('.supabase.co')?u.origin:'';}catch{return '';}})();

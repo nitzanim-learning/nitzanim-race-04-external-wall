@@ -10,29 +10,42 @@ test.beforeEach(async ({ context }) => {
   await context.route(supabase, route => route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}}));
 });
 
-test('three open rounds, game points and distinct throws keep the same race completion', async ({ page }) => {
-  const errors=[]; page.on('pageerror',error=>errors.push(error.message));
-  const reported=[];page.on('request',request=>{if(request.method()==='POST'&&request.url().endsWith('/race_progress'))reported.push(request.postDataJSON());});
-  await page.goto('/');
-  await page.locator('#voice-start').click();
-  const mode=page.locator('#voice-mode');
-  if(await mode.isVisible() && await mode.getAttribute('aria-pressed')==='false')await mode.click();
-  await expect(page.locator('#voice-count')).toHaveText('סיבוב 1 מתוך 3');
-  await page.locator('#voice-answer').fill('תשובה לא במאגר');
+const startRound = async page => {
+  await page.locator('#voice-ready').click();
+  await expect(page.locator('#voice-answer')).toBeVisible();
+};
+const submit = async (page, text) => {
+  await page.locator('#voice-answer').fill(text);
   await page.locator('#voice-throw').click();
+};
+
+test('three rounds show explainable scores, resume on reload and leave the race unchanged', async ({ page }) => {
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  const reported=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/race_progress'))reported.push(r.postDataJSON());});
+  await page.goto('/');await page.locator('#voice-start').click();
+  await expect(page.locator('#voice-clock')).toBeHidden();
+  await expect(page.locator('#voice-answer')).toBeHidden();
+  await startRound(page);
+  await submit(page,'תשובה לא במאגר');
   await expect(page.locator('#voice-status')).toContainText('לא מצאנו');
   await expect(page.locator('#voice-score')).toHaveText('0');
-  for(const [answer,score,distance] of [['מיכל',40,8],['אבישג סמברג',155,23],['Donna Strickland',270,23]]){
-    await page.locator('#voice-answer').fill(answer);
-    await page.locator('#voice-throw').click();
-    await expect(page.locator('#voice-score')).toHaveText(String(score));
-    await expect(page.locator('#voice-range')).toContainText(String(distance));
+  for(const [answer,label,total,distance] of [['מִיכָל','מיכל',40,8],['קשתות','קשתות',155,23],['Donna Strickland','דונה סטריקלנד',270,23]]){
+    await submit(page,answer);
+    await expect(page.locator('#voice-team-answer')).toHaveText(label);
+    await expect(page.locator('#voice-team-value')).toContainText(`${distance} מ׳`);
+    await expect(page.locator('#voice-score')).toHaveText(String(total));
+    await expect(page.locator('#voice-rival-answer')).not.toBeEmpty();
+    await expect(page.locator('#voice-team-mark')).toBeVisible();
+    await expect(page.locator('#voice-rival-mark')).toBeVisible();
     await expect(page.locator('#passed')).toBeHidden();
     await page.reload();
-    await expect(page.locator('#voice-score')).toHaveText(String(score));
+    await expect(page.locator('#voice-team-answer')).toHaveText(label);
+    await expect(page.locator('#voice-score')).toHaveText(String(total));
     await page.locator('#voice-next').click();
+    if(total<270)await startRound(page);
   }
   await expect(page.locator('#voice-result-title')).toHaveText('עקפתן את היריבה!');
+  await expect(page.locator('#voice-tally li')).toHaveCount(3);
   await page.locator('#voice-finish').click();
   await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
   await expect(page.locator('.found-letter')).toHaveText('נ');
@@ -44,19 +57,47 @@ test('three open rounds, game points and distinct throws keep the same race comp
   await page.reload();
   await expect(page.locator('#passed')).toBeVisible();
   expect(reported.length).toBeLessThanOrEqual(1);
-  expect(reported.every(payload=>!Object.hasOwn(payload,'score'))).toBe(true);
+  expect(reported.every(payload=>Object.keys(payload).sort().join(',')==='station,team_name')).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('the local timer closes the round without awarding points', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/');
-  await page.locator('#voice-start').click();
+test('the clock waits for handoff across reload, then times out without giving team points', async ({ page }) => {
+  await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();
+  await page.clock.fastForward(60_000);
+  await expect(page.locator('#voice-ready')).toBeVisible();await startRound(page);
   await page.clock.fastForward(46_000);
-  await expect(page.locator('#voice-range')).toContainText('הזמן נגמר');
+  await expect(page.locator('#voice-landing-title')).toHaveText('הזמן נגמר');
   await expect(page.locator('#voice-score')).toHaveText('0');
+  await expect(page.locator('#voice-team-mark')).toBeHidden();
   await page.locator('#voice-next').click();
+  await expect(page.locator('#voice-question')).toHaveText('תעבירו את הטלפון');
+  await page.reload();await page.clock.fastForward(60_000);
+  await expect(page.locator('#voice-question')).toHaveText('תעבירו את הטלפון');
+  await expect(page.locator('#voice-clock')).toBeHidden();
+  await startRound(page);
   await expect(page.locator('#voice-count')).toHaveText('סיבוב 2 מתוך 3');
+  await expect(page.locator('#voice-clock')).toHaveText(/^0:4[45]$/);
+  await page.clock.fastForward(15_000);await page.reload();
+  await expect(page.locator('#voice-clock')).toHaveText(/^0:[23]\d$/);
+});
+
+test('a spelling suggestion needs confirmation and a hint never scores', async({page})=>{
+  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.locator('#voice-hint').click();await expect(page.locator('#voice-context')).toContainText('רמז:');
+  await expect(page.locator('#voice-score')).toHaveText('0');
+  await submit(page,'miichal');await expect(page.locator('#voice-suggestion')).toContainText('מיכל');
+  await page.locator('#voice-suggestion').click();await expect(page.locator('#voice-answer')).toHaveValue('מיכל');
+  await expect(page.locator('#voice-score')).toHaveText('0');await page.locator('#voice-throw').click();
+  await expect(page.locator('#voice-team-tier')).toHaveText('נפוצה במשחק');
+});
+
+test('a game already in progress before the upgrade keeps its old question and points', async({page})=>{
+  await page.goto('/');
+  await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_throw_rounds_v1',JSON.stringify({team:':',round:1,phase:'question',end:Date.now()+45_000,results:[0]})));
+  await page.reload();await expect(page.locator('#voice-question')).toContainText('ספורטאית');
+  await expect(page.locator('#voice-score')).toHaveText('40');await submit(page,'אבישג סמברג');
+  await expect(page.locator('#voice-score')).toHaveText('155');
+  await expect(page.locator('#voice-team-answer')).toHaveText('אבישג סמברג');
 });
 
 test('the same local facilitator code opens both tools; no production credential is used by tests', async ({ page, context }) => {
@@ -73,12 +114,38 @@ test('the same local facilitator code opens both tools; no production credential
   await page.locator('#staff-pin').fill(testPin);
   await page.locator('#staff-form button[type="submit"]').click();
   await expect(page.locator('#staff-wall')).toBeVisible();
+  await page.locator('#staff-demo').click();
+  await expect(page.locator('#demo-copy')).toContainText('מוכנות');
+  await page.locator('[data-demo=wall]').click();
+  await expect(page.locator('#demo-copy')).toContainText('לא משפיע');
+  await page.locator('#demo-dialog button[type=submit]').click();
   await page.locator('#staff-close').click();
-  await page.locator('#voice-start').click();
+  await page.locator('#voice-start').click();await startRound(page);
   await page.locator('.race-assist-button').click();
   await page.locator('.race-assist-dialog input').fill(testPin);
   await page.locator('.race-assist-dialog button[type=submit]').click();
   await expect(page.locator('#voice-context')).toContainText('רמז:');
   await expect(page.locator('#voice-score')).toHaveText('0');
   await expect(page.locator('#passed')).toBeHidden();
+});
+
+test.describe('offline on a prepared device',()=>{
+  test.use({serviceWorkers:'allow'});
+  test('a cached copy can resume and finish without network',async({page,context})=>{
+    await page.goto('/');
+    await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    });
+    await page.locator('#voice-start').click();await startRound(page);await submit(page,'מיכל');
+    await expect(page.locator('#voice-team-answer')).toHaveText('מיכל');
+    await context.setOffline(true);
+    await page.reload();await expect(page.locator('#voice-team-answer')).toHaveText('מיכל');
+    await page.locator('#voice-next').click();await startRound(page);await submit(page,'כדורגל');
+    await expect(page.locator('#voice-team-answer')).toHaveText('כדורגל');
+    await page.locator('#voice-next').click();await startRound(page);await submit(page,'Ada E. Yonath');
+    await expect(page.locator('#voice-team-answer')).toHaveText('עדה יונת');
+    await page.locator('#voice-next').click();await page.locator('#voice-finish').click();
+    await expect(page.locator('#passed')).toBeVisible();
+  });
 });
