@@ -519,6 +519,24 @@ test('the optional award timeline supports undo and distinct wrong and right fee
   await expect(page.locator('#target-total')).toContainText('3 מתוך 3');expect(writes).toEqual([]);
 });
 
+test('timeline reload restores card positions and result for this tab and team only',async({page,context})=>{
+  await page.goto('./timeline.html');
+  const choose=name=>page.getByRole('button',{name:new RegExp(name)});
+  await choose('מארי קירי').click();await choose('דורותי הודג׳קין').click();await page.reload();
+  await expect(page.locator('#timeline-saved')).toBeVisible();
+  await expect(page.locator('#timeline-line li')).toHaveText(['מוקדם ביותר: מארי קירי','אחר כך: דורותי הודג׳קין','מאוחר ביותר: עדיין לא נבחר']);
+  await choose('קטלין קריקו').click();await page.locator('#timeline-check').click();await page.reload();
+  await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
+  const newTab=await context.newPage();await newTab.goto(page.url());
+  await expect(newTab.locator('#timeline-saved')).toBeHidden();await expect(newTab.locator('#timeline-check')).toBeDisabled();
+  await newTab.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','QA replacement'));
+  await expect(page.locator('#timeline-saved')).toBeHidden();await expect(page.locator('#timeline-check')).toBeDisabled();
+  await choose('מארי קירי').click();await page.reload();await page.locator('#timeline-start-over').click();
+  await expect(page.locator('#timeline-heading')).toBeFocused();await page.reload();await expect(page.locator('#timeline-saved')).toBeHidden();
+  await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_timeline_session_v1',JSON.stringify({owner:JSON.stringify(['QA replacement',null]),order:[0,0,2],complete:true})));
+  await page.reload();await expect(page.locator('#timeline-result')).toBeHidden();await expect(page.locator('#timeline-check')).toBeDisabled();
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -543,8 +561,11 @@ test.describe('offline on a prepared device',()=>{
     });
     const cached=await page.evaluate(()=>caches.match(new URL('./timeline.html',document.baseURI)).then(result=>Boolean(result)));
     expect(cached).toBe(true);await context.setOffline(true);await page.goto('./timeline.html');
-    for(const person of ['מארי קירי','דורותי הודג׳קין','קטלין קריקו'])await page.getByRole('button',{name:new RegExp(person)}).click();
-    await page.locator('#timeline-check').click();await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
+    for(const person of ['מארי קירי','דורותי הודג׳קין'])await page.getByRole('button',{name:new RegExp(person)}).click();
+    await page.reload();await expect(page.locator('#timeline-saved')).toBeVisible();
+    await expect(page.locator('#timeline-line li').nth(1)).toContainText('דורותי הודג׳קין');
+    await page.getByRole('button',{name:/קטלין קריקו/}).click();
+    await page.locator('#timeline-check').click();await page.reload();await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
     await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
     await expect(page.locator('main').first()).toBeVisible();
   });
