@@ -585,7 +585,7 @@ test('finish options remain clickable above the floating map on a short phone',a
   await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
   await expect(page.locator('#pass-summary')).toBeFocused();
   await page.locator('#pass-summary').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
-  const ids=['next-link','voice-target-bonus','voice-signal-bonus'];
+  const ids=['next-link','trivia-start','voice-target-bonus','voice-signal-bonus'];
   for(const id of ids){
     const item=page.locator(`#${id}`);await expect(item).toBeInViewport({ratio:1});
     expect(await item.evaluate(el=>{
@@ -594,7 +594,7 @@ test('finish options remain clickable above the floating map on a short phone',a
     })).toBe(true);
   }
   await page.keyboard.press('Tab');await expect(page.locator('#next-link')).toBeFocused();
-  await page.keyboard.press('Tab');await expect(page.locator('.race-finish-link')).toBeFocused();
+  await page.keyboard.press('Tab');await expect(page.locator('#trivia-start')).toBeFocused();
   await page.keyboard.press('Tab');await expect(page.locator('#voice-target-bonus')).toBeFocused();
   await page.keyboard.press('Tab');await expect(page.locator('#voice-signal-bonus')).toBeFocused();
   await page.keyboard.press('Enter');await expect(page).toHaveURL(/signal\.html$/);
@@ -735,4 +735,31 @@ test.describe('offline on a prepared device',()=>{
     await page.reload();await expect(page.locator('#target-result-title')).toHaveText('בול במטרה!');
     await expect(page.locator('#target-route')).toHaveText('מסלול מסירה');
   });
+});
+
+
+test('finish links directly to the map and offers explicitly optional trivia', async({page,context})=>{
+  const hub='https://nitzanim-learning.github.io/nitzanim-race-hub/';
+  await context.route(hub,route=>route.fulfill({body:'<main>Map test fixture</main>',contentType:'text/html'}));
+  await page.clock.install(); await page.goto('./'); await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','Donna Strickland']){
+    await startRound(page); await submit(page,answer); await page.locator('#voice-next').click();
+  }
+  await page.locator('#voice-finish').click();
+  const code=await page.locator('#next-code').textContent();
+  const map=page.getByRole('link',{name:'למפת המרוץ',exact:true});
+  const trivia=page.getByRole('button',{name:'טריוויה לפני המעבר (רשות)'});
+  const dialog=page.getByRole('dialog',{name:'טריוויה במעבר'});
+  await expect(map).toHaveAttribute('href',hub);
+  await trivia.focus(); await page.keyboard.press('Enter'); await expect(dialog).toBeVisible();
+  await expect(page.locator('#trivia-clock')).toHaveText(/^(10|9)$/);
+  await page.keyboard.press('Escape'); await expect(dialog).toBeHidden(); await expect(trivia).toBeFocused();
+  await page.clock.fastForward(11_000); await expect(page.locator('#next-code')).toHaveText(code);
+  await map.click(); await expect(page).toHaveURL(hub);
+  await page.goBack(); await expect(page.locator('#next-code')).toHaveText(code);
+  await trivia.click(); await page.locator('#trivia-next').click(); await expect(page).toHaveURL(hub);
+  await page.goBack(); await expect(page.locator('#next-code')).toHaveText(code);
+  await trivia.click(); await page.locator('#trivia-answers button').first().click();
+  await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
+  await page.clock.fastForward(10_200); await expect(page).toHaveURL(hub);
 });

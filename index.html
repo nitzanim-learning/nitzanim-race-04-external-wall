@@ -130,21 +130,22 @@
   <script src="./js/v5.js" defer></script>
 
 <style>
-  .race-finish-link {
+  .trivia-start {
     display: inline-flex;
     max-inline-size: 100%;
     min-block-size: 44px;
     align-items: center;
     margin-inline-start: .5rem;
     padding-inline: .35rem;
+    border: 0;
+    background: transparent;
     color: var(--green);
-    text-decoration: underline;
-    text-underline-offset: .22em;
+    cursor: pointer;
+    font: inherit;
     font-weight: 700;
     vertical-align: middle;
   }
-  .race-finish-link { display: none; }
-  body:has(#next-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
+  .trivia-start[hidden] { display: none; }
   .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
   .race-finish-burst span { position: absolute; width: 10px; height: 12px; clip-path: inset(0 round 2px); }
   @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
@@ -434,7 +435,7 @@
       <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: סיימתן את כל הסיבובים!</span></p>
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
-      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
+      <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <button id="trivia-start" type="button" class="trivia-start" aria-haspopup="dialog" hidden>טריוויה לפני המעבר (רשות)</button>
       <section class="voice-finish-options" aria-labelledby="voice-finish-options-title">
         <h3 id="voice-finish-options-title">בונוסים לבחירה</h3>
         <p id="voice-target-note">בלי ניקוד. עד סוף המרוץ, הזמן ממשיך להיספר.</p>
