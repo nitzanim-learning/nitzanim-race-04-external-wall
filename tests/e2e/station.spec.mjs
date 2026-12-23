@@ -76,6 +76,22 @@ test('resumes the exact evidence draft and accepted case, without carrying work 
   await page.reload();await expect(page.locator('#news-start')).toBeVisible();await expect(page.locator('#case')).toBeHidden();
 });
 
+test('shows the fictional archive and the misleading crop offline, without replacing current evidence',async({page,context})=>{
+  await page.goto('./');await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  await page.locator('#news-start').click();await play(page,0,0);
+  await context.setOffline(true);await page.reload();
+  const pictures=page.locator('.photo-sample img');
+  await expect(pictures.first()).toBeHidden();
+  await page.locator('#sources summary').first().press('Enter');
+  await pictures.last().scrollIntoViewIfNeeded();
+  await expect.poll(()=>pictures.evaluateAll(images=>images.map(img=>img.complete&&img.naturalWidth>0))).toEqual([true,true]);
+  for(const image of await pictures.all())await expect(image).toHaveAttribute('alt',/מדבקה צהובה אלכסונית/);
+  await title(page,'old');await choose(page,'photo');await choose(page,'caption');await review(page);
+  await expect(page.locator('#check-status')).toContainText('הכותרת מדויקת');
+  await choose(page,'caption');await choose(page,'desk');await review(page);
+  await expect(page.locator('#accepted-title')).toBeFocused();
+});
+
 test('registered race timer keeps ticking, switches at 6/6 and a legacy finish stays available',async({page,context})=>{
   await page.addInitScript(()=>{const p='nitzanim_v1_';if(localStorage.getItem(p+'start_time'))return;localStorage.setItem(p+'team_name','QA newsroom');localStorage.setItem(p+'hub_registered_team','QA newsroom');localStorage.setItem(p+'start_time',String(Date.now()-125000));for(const i of [1,2,3,5,6])localStorage.setItem(p+`station0${i}_complete`,'1');});
   await page.goto('./');const clock=page.locator('#race-elapsed');await expect(clock).not.toBeEmpty();const then=await clock.textContent();await expect(clock).not.toHaveText(then);
