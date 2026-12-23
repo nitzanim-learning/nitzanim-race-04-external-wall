@@ -300,6 +300,47 @@ test('the accuracy bonus unlocks after the code and does not count as progress',
   expect(posts.length).toBe(before);await page.goBack();await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
 });
 
+const playOpeningBonus = async page => {
+  for(const name of ['קשתות','מארי קירי','טו יו יו']){
+    await page.getByRole('radio',{name}).check();
+    await page.getByRole('button',{name:'זרקו למטרה'}).click();
+    await page.locator('#target-next').click();
+  }
+};
+
+test('a second route offers new untimed questions, team handoffs and an answer review',async({page})=>{
+  const posts=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+  await page.goto('./target.html');await playOpeningBonus(page);
+  await expect(page.locator('#target-total')).toContainText('3 מתוך 3');
+  await page.getByRole('button',{name:'למסלול מסירה'}).click();
+  await expect(page.locator('#target-route')).toHaveText('מסלול מסירה');
+  await expect(page.locator('#target-question')).toBeFocused();
+  await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');
+  await expect(page.locator('#target-coach')).toContainText('משחקת לבד');
+  const cases=[['טיפוס ספורטיבי','הכדור נחת קצר מהמטרה'],['סבטלנה אלכסייביץ׳','בול במטרה!'],['מלאלה יוספזאי','הכדור עבר את המטרה']];
+  for(const [i,[name,result]] of cases.entries()){
+    const form=page.locator('#target-form');await expect(form).toBeHidden();
+    if(i)await expect(page.locator('#target-coach')).toContainText('החליפו');
+    await page.locator('#target-reveal').focus();await page.keyboard.press('Enter');
+    await expect(form.getByRole('radio').first()).toBeFocused();
+    await form.getByRole('radio',{name}).check();await form.getByRole('button').click();
+    await expect(page.locator('#target-result-title')).toHaveText(result);
+    await expect(page.locator('#target-think')).toBeHidden();
+    await page.locator('#target-next').click();
+  }
+  const lines=page.locator('#target-review li');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(0)).toContainText('בחרתן טיפוס ספורטיבי. התשובה: ברייקינג.');
+  await expect(lines.nth(1)).toContainText('פגיעה: סבטלנה אלכסייביץ׳');
+  await expect(lines.nth(2)).toContainText('התשובה: ונגרי מאטאיי');
+  await expect(page.locator('#target-total')).toContainText('1 מתוך 3');
+  await page.getByRole('button',{name:'למסלול פתיחה'}).click();
+  await expect(page.locator('#target-form')).toBeVisible();
+  await expect(page.locator('#target-think')).toBeHidden();
+  await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');
+  expect(posts).toEqual([]);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a cached copy can resume and finish without network',async({page,context})=>{
@@ -322,5 +363,16 @@ test.describe('offline on a prepared device',()=>{
     await expect(page.locator('#target-count')).toHaveText('קליעה 1 מתוך 3');
     await page.getByRole('radio',{name:'קשתות'}).check();await page.getByRole('button',{name:'זרקו למטרה'}).click();
     await expect(page.locator('#target-result-title')).toHaveText('בול במטרה!');
+    await page.locator('#target-next').click();
+    for(const name of ['מארי קירי','טו יו יו']){
+      await page.getByRole('radio',{name}).check();
+      await page.getByRole('button',{name:'זרקו למטרה'}).click();
+      await page.locator('#target-next').click();
+    }
+    await page.getByRole('button',{name:'למסלול מסירה'}).click();
+    await page.locator('#target-reveal').click();
+    await page.getByRole('radio',{name:'ברייקינג'}).check();
+    await page.getByRole('button',{name:'זרקו למטרה'}).click();
+    await expect(page.locator('#target-hits')).toContainText('1 מתוך 3');
   });
 });

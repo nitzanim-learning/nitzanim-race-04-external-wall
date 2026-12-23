@@ -345,11 +345,12 @@
     <ol class="throw-steps" id="voice-steps"><li>1 · שמות</li><li>2 · ספורט</li><li>3 · נובל</li></ol>
     <div id="voice-setup" class="throw-panel">
       <p>3 סיבובים · 45 שניות לסיבוב · טלפון אחד לקבוצה</p>
-      <div class="throw-actions"><button class="btn" type="button" id="voice-start">התחילו משחק</button><button class="btn ghost" type="button" id="voice-practice-open">נסו זריקת אימון</button></div>
+      <div class="throw-actions"><button class="btn" type="button" id="voice-start">התחילו משחק</button><button class="btn ghost" type="button" id="voice-practice-open" aria-describedby="voice-practice-timing">נסו זריקת אימון</button></div>
+      <p id="voice-practice-timing" class="throw-category">האימון לא מפעיל את שעון הסיבוב. אם המרוץ כבר התחיל, הזמן שלו ממשיך להיספר.</p>
     </div>
     <div class="throw-play">
       <section id="voice-practice" class="throw-panel" aria-labelledby="voice-practice-title" hidden>
-        <p class="throw-category">אימון · בלי שעון ובלי ניקוד</p>
+        <p class="throw-category">אימון · בלי שעון סיבוב ובלי ניקוד</p>
         <h3 id="voice-practice-title" tabindex="-1">איזה פרי יטוס רחוק יותר?</h3>
         <p>לחצו על תשובה כדי לזרוק, ואז נסו את השנייה.</p>
         <div class="throw-actions" role="group" aria-label="תשובות לאימון">
@@ -427,8 +428,9 @@
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
       <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-      <p><a class="btn ghost" id="voice-target-bonus" href="./target.html">בונוס רשות: אתגר קליעה למטרה</a></p>
-      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p><p>בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
+      <p id="voice-target-note">הפעילויות הבאות הן רשות ולא מוסיפות ניקוד. אם עדיין לא סיימתן את המרוץ, השעון שלו ממשיך.</p>
+      <p><a class="btn ghost" id="voice-target-bonus" href="./target.html" aria-describedby="voice-target-note">בונוס רשות: אתגר קליעה למטרה</a></p>
+      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות; אם המרוץ עדיין נמשך, הזמן ממשיך להיספר.</p><p>בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
       <p id="discussion-question" hidden>איזה קול עוד חסר, ואיך תשמעו אותו לפני שתחליטו?</p><button id="discussion-open" class="btn ghost" type="button">שאלה לשיחה</button>
     </div>
   </section>
