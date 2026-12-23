@@ -496,6 +496,29 @@ test('bonus recap places return and optional retry before detailed answers and p
   await page.keyboard.press('Enter');await expect(page).toHaveURL(/#finish$/);
 });
 
+test('the optional award timeline supports undo and distinct wrong and right feedback with keyboard',async({page,context})=>{
+  const writes=[];context.on('request',req=>{if(req.method()==='POST')writes.push(req.url());});
+  await page.goto('./target.html');await playOpeningBonus(page);
+  const timeline=page.getByRole('link',{name:'לבונוס ציר הזמן'});
+  await expect(timeline).toHaveAttribute('href','./timeline.html');await timeline.click();
+  const choose=name=>page.getByRole('button',{name:new RegExp(name)}), check=page.locator('#timeline-check'), undo=page.locator('#timeline-undo');
+  await expect(check).toBeDisabled();await expect(undo).toBeDisabled();
+  await choose('קטלין קריקו').click();await choose('קטלין קריקו').dispatchEvent('click');
+  await expect(page.locator('#timeline-line').getByText(/קטלין קריקו/)).toHaveCount(1);
+  await choose('דורותי הודג׳קין').click();await undo.focus();await page.keyboard.press('Enter');
+  await expect(page.locator('#timeline-line').getByText(/דורותי/)).toHaveCount(0);
+  await choose('מארי קירי').click();await choose('דורותי הודג׳קין').click();await check.click();
+  await expect(page.locator('#timeline-result-title')).toBeFocused();
+  await expect(page.locator('#timeline-result-copy')).toContainText('קטלין קריקו, מארי קירי, דורותי הודג׳קין');
+  await expect(page.locator('#timeline-answers strong')).toHaveText(['1903 · מארי קירי','1964 · דורותי הודג׳קין','2023 · קטלין קריקו']);
+  await expect(page.locator('#timeline-answers a')).toHaveCount(3);
+  await page.locator('#timeline-reset').click();await expect(page.locator('#timeline-heading')).toBeFocused();
+  for(const person of ['מארי קירי','דורותי הודג׳קין','קטלין קריקו']){await choose(person).focus();await page.keyboard.press('Enter');}
+  await check.focus();await page.keyboard.press('Enter');await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
+  await page.getByRole('link',{name:'חזרה לאתגר הקליעה'}).click();
+  await expect(page.locator('#target-total')).toContainText('3 מתוך 3');expect(writes).toEqual([]);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -512,6 +535,18 @@ test.describe('offline on a prepared device',()=>{
     await expect(page.locator('#race-clock')).toBeHidden();await expect(page.locator('#race-elapsed')).toBeEmpty();
     await expect(page.getByRole('status').filter({hasText:'6 מתוך 6 שמורות במכשיר'})).toContainText('בחיבור לרשת');
     await expect(page.locator('[data-race-entry-summary]')).toContainText('6 מתוך 6 במכשיר');
+  });
+  test('a prepared device can open and finish the optional timeline offline',async({page,context})=>{
+    await page.goto('./');await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    });
+    const cached=await page.evaluate(()=>caches.match(new URL('./timeline.html',document.baseURI)).then(result=>Boolean(result)));
+    expect(cached).toBe(true);await context.setOffline(true);await page.goto('./timeline.html');
+    for(const person of ['מארי קירי','דורותי הודג׳קין','קטלין קריקו'])await page.getByRole('button',{name:new RegExp(person)}).click();
+    await page.locator('#timeline-check').click();await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
+    await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
+    await expect(page.locator('main').first()).toBeVisible();
   });
   test('a cached copy can resume and finish without network',async({page,context})=>{
     await page.goto('./');
