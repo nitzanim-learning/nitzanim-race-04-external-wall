@@ -537,6 +537,43 @@ test('timeline reload restores card positions and result for this tab and team o
   await page.reload();await expect(page.locator('#timeline-result')).toBeHidden();await expect(page.locator('#timeline-check')).toBeDisabled();
 });
 
+test('optional recording deduction preserves the finish and active race clock',async({page,context})=>{
+  const posts=[];context.on('request',req=>{if(req.method()==='POST')posts.push(req.url());});
+  await page.clock.install();await page.goto('./');
+  await expect(page.locator('#voice-signal-bonus')).toBeHidden();
+  await page.evaluate(()=>{
+    const prefix='nitzanim_v1_', team='QA recording clock';
+    localStorage.setItem(prefix+'team_name',team);localStorage.setItem(prefix+'hub_registered_team',team);
+    localStorage.setItem(prefix+'start_time',String(Date.now()-28000));
+    for(const i of [1,2,3,5])localStorage.setItem(prefix+`station0${i}_complete`,'1');
+  });
+  await page.reload();await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','Donna Strickland']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await page.locator('#voice-finish').click();
+  const code=await page.locator('#next-code').textContent();
+  const elapsed=await page.locator('#race-elapsed').textContent();
+  const started=await page.evaluate(()=>localStorage.getItem('nitzanim_v1_start_time'));
+  await expect(page.locator('#next-link')).toBeVisible();await expect(page.locator('#voice-signal-bonus')).toHaveAttribute('href','./signal.html');
+  expect(await page.locator('#voice-signal-bonus').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('#next-link').getBoundingClientRect().top)).toBe(true);
+  await page.locator('#voice-signal-bonus').click();
+  const board=page.locator('#signal-form'), check=board.getByRole('button',{name:'בדקו מה נשאר'});
+  await page.locator('.signal-clues summary').first().press('Enter');
+  await expect(page.locator('.signal-clues details').first()).toHaveAttribute('open','');
+  await check.click();await expect(page.locator('#signal-result')).toContainText('עוד לא נשארה');
+  for(const id of ['b','c','d'])await board.locator(`input[value=${id}]`).check();
+  await check.press('Enter');await expect(page.locator('#signal-result')).toContainText('רק דוברת אחת');
+  await board.locator('input[value=d]').uncheck();await board.locator('input[value=a]').check();
+  await check.press('Enter');await expect(page.locator('#signal-result')).toContainText('מצאתן');
+  await page.clock.fastForward(12000);
+  await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();
+  await expect(page.locator('#next-code')).toHaveText(code);await expect(page.locator('.found-letter')).toHaveText('נ');
+  await expect(page.locator('#race-elapsed')).not.toHaveText(elapsed);
+  expect(await page.evaluate(()=>localStorage.getItem('nitzanim_v1_start_time'))).toBe(started);
+  expect(posts).toHaveLength(1);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -568,6 +605,17 @@ test.describe('offline on a prepared device',()=>{
     await page.locator('#timeline-check').click();await page.reload();await expect(page.locator('#timeline-result-title')).toContainText('בדיוק');
     await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
     await expect(page.locator('main').first()).toBeVisible();
+  });
+  test('an optional recording deduction opens and plays from a prepared offline cache',async({page,context})=>{
+    await page.goto('./');await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    });
+    const found=await page.evaluate(async()=>await Promise.all(['./signal.html','./css/signal.css','./js/signal.js'].map(path=>caches.match(new URL(path,document.baseURI)).then(Boolean))));
+    expect(found).toEqual([true,true,true]);await context.setOffline(true);await page.goto('./signal.html');
+    for(const id of ['a','b','c'])await page.locator(`input[value=${id}]`).check();
+    await page.getByRole('button',{name:'בדקו מה נשאר'}).click();await expect(page.locator('#signal-result')).toContainText('מצאתן');
+    await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
   });
   test('a cached copy can resume and finish without network',async({page,context})=>{
     await page.goto('./');

@@ -1,0 +1,18 @@
+.signal-clues { display: grid; gap: .45rem; }
+.signal-clues details, .signal-hint { border: 1px solid #6743a3; border-radius: .65rem; background: #f3eaff; }
+.signal-clues summary, .signal-hint summary { min-height: 44px; padding: .45rem .65rem; font-weight: 800; cursor: pointer; }
+.signal-clues p, .signal-hint p { margin: 0; padding: 0 .65rem .65rem; }
+#signal-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .4rem; }
+#signal-form legend { padding: 0; margin-block-end: .55rem; font-size: 1.25rem; font-weight: 900; }
+#signal-form label { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .45rem .55rem; border: 1px solid currentcolor; border-radius: .55rem; cursor: pointer; }
+#signal-form label:has(input:checked) { background: #e9ddff; }
+#signal-form label:has(input:checked) strong { text-decoration: line-through; }
+.signal-count { color: var(--target-plum); font-weight: 800; margin-block-end: .35rem; }
+#signal-form input { accent-color: #6743a3; margin: 0; }
+.signal-result:not(:empty) { border-inline-start: .25rem solid #6743a3; padding-inline: .6rem; font-weight: 800; }
+.signal-hint { margin-block: .75rem; }
+.signal-exit { display: inline-flex; align-items: center; min-height: 44px; }
+.signal-recordings { margin-block-start: .85rem; }
+.signal-recap { margin-block-end: .55rem; }
+.signal-recap summary { color: var(--target-plum); cursor: pointer; min-height: 44px; padding-block: .45rem; font-weight: 800; }
+.signal-recap p { margin-block: 0 .5rem; }

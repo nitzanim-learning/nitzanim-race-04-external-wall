@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רמזים מהאולפן | קיר הקולות</title>
+<link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/target.css"><link rel="stylesheet" href="./css/signal.css">
+<script defer src="./js/signal.js"></script>
+</head>
+<body>
+<a class="skip-target" href="#signal-main">דילוג לחידה</a>
+<header class="target-wrap target-top"><a class="target-brand" href="./#finish"><img src="./css/nitzi.svg" alt="" width="44" height="44">קיר הקולות</a><a class="target-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading">למפת המרוץ ←</a></header>
+<main class="target-wrap" id="signal-main">
+<section class="target-intro">
+<div class="target-kicker">תחנה 04 · בונוס קבוצתי</div>
+<h1>איזו הקלטה נכנסת לקיר?</h1>
+<p>ארבע הקלטות דמיוניות הגיעו לאולפן. רק אחת מתאימה לכל שלושת הרמזים.</p>
+<p>אין לבונוס ניקוד במרוץ. כל עוד המרוץ לא הסתיים, הזמן ממשיך להיספר.</p>
+</section>
+<section class="target-game" aria-labelledby="clues">
+<h2 id="clues">פתחו את שלושת הרמזים</h2>
+<p>בקבוצה, כל אחת פותחת רמז ופוסלת הקלטה אחת. לבד? פתחי את כולם.</p>
+<div class="signal-clues">
+<details><summary>1 · מי מדברת?</summary><p>בהקלטה שומעים שתי דוברות.</p></details>
+<details><summary>2 · מתי התחיל?</summary><p>הקולות מתחילים אחרי הצלצול.</p></details>
+<details><summary>3 · מה נשמר?</summary><p>ההקלטה נשמרה עד הסוף.</p></details>
+</div>
+</section>
+<section class="target-game signal-recordings" aria-labelledby="recordings">
+<details class="signal-recap"><summary>שלושת הרמזים לקריאה חוזרת</summary><p>שתי דוברות · אחרי הצלצול · נשמרה עד הסוף.</p></details>
+<form id="signal-form" hidden>
+<fieldset><legend id="recordings">פסלו הקלטה אחת לכל רמז</legend>
+<label><input type="checkbox" name="exclude-a" value="a"><span><strong>במה</strong> · דוברת אחת, אחרי הצלצול, עד הסוף.</span></label>
+<label><input type="checkbox" name="exclude-b" value="b"><span><strong>חלון</strong> · שתי דוברות, לפני הצלצול, עד הסוף.</span></label>
+<label><input type="checkbox" name="exclude-c" value="c"><span><strong>מסדרון</strong> · שתי דוברות, אחרי הצלצול, חסר הסוף.</span></label>
+<label><input type="checkbox" name="exclude-d" value="d"><span><strong>רחבה</strong> · שתי דוברות, אחרי הצלצול, עד הסוף.</span></label>
+</fieldset>
+<p id="signal-count" class="signal-count" role="status">נותרו 4 הקלטות.</p>
+<p class="signal-result" id="signal-result" role="status"></p>
+<div class="target-summary-actions"><button class="target-button" type="submit">בדקו מה נשאר</button><button class="target-button target-button-secondary" type="reset">נקו סימונים</button></div>
+</form>
+<noscript><p>כדי לסמן הקלטות, הפעילו JavaScript. אפשר לקרוא את הרמזים גם בלי לסמן.</p></noscript>
+<details class="signal-hint"><summary>צריכות רמז לדרך?</summary><p>התחילו מדוברת אחת או שתיים. אחר כך בדקו את הצלצול ואת הסוף. כל רמז פוסל הקלטה אחרת. כדי להחזיר הקלטה, בטלו את הסימון שלה.</p></details>
+<a class="target-link signal-exit" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
+</section>
+</main>
+<footer class="target-wrap target-footer">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>
