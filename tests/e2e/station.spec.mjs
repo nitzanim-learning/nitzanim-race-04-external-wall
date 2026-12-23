@@ -90,6 +90,24 @@ test('practice teaches the throw without writing progress or starting the clock'
   await expect(page.locator('#voice-clock')).toHaveText(/^0:4[45]$/);
 });
 
+test('examples are optional after the round only and show three distinct alternatives',async({page})=>{
+  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await expect(page.locator('#voice-examples')).toBeHidden();
+  await submit(page,'מיכל');
+  const details=page.locator('#voice-examples'), examples=page.locator('#voice-example-list li');
+  const summary=details.locator('summary');
+  await expect(summary).toBeVisible();await expect(examples.first()).toBeHidden();
+  await summary.press('Enter');await expect(examples).toHaveCount(3);await expect(examples.first()).toBeVisible();
+  const names=await examples.locator('bdi').allTextContents();
+  expect(new Set(names).size).toBe(3);
+  expect(names).not.toContain('מיכל');expect(names).not.toContain(await page.locator('#voice-rival-answer').textContent());
+  await expect(page.locator('#voice-score')).toHaveText('40');
+  await expect(page.locator('#voice-example-source')).toBeHidden();
+  await page.locator('#voice-next').click();await startRound(page);await expect(summary).toBeHidden();
+  await submit(page,'קשתות');await expect(summary).toBeVisible();await expect(examples.first()).toBeHidden();
+  await summary.click();await expect(page.locator('#voice-example-source')).toHaveAttribute('href',/^https:\/\/www\.olympics\.com\//);
+});
+
 test('the clock waits for handoff across reload, then times out without giving team points', async ({ page }) => {
   await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();
   await page.clock.fastForward(60_000);
