@@ -146,6 +146,14 @@
     vertical-align: middle;
   }
   .trivia-start[hidden] { display: none; }
+  #listen-workshop fieldset { min-inline-size: 0; margin: .6rem 0; padding: .4rem; border: 1px solid currentColor; border-radius: .65rem; }
+  #listen-workshop legend { font-weight: 700; }
+  #listen-workshop label { display: flex; min-block-size: 44px; align-items: center; gap: .5rem; padding: .35rem; cursor: pointer; }
+  #listen-workshop label input { margin: 0; inline-size: 1.1rem; block-size: 1.1rem; flex: 0 0 auto; }
+  #listen-workshop :is(button, label) { scroll-margin-block-end: 4.5rem; }
+  #listen-workshop button { margin-block: .25rem; }
+  #listen-workshop [role="status"]:empty { display: block; margin: 0; }
+  #listen-workshop [role="status"]:not(:empty) { padding: .6rem; background: #faf2ff; color: #281b43; border: 1px solid #815fc2; border-radius: .55rem; }
   .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
   .race-finish-burst span { position: absolute; width: 10px; height: 12px; clip-path: inset(0 round 2px); }
   @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
@@ -444,7 +452,41 @@
           <a class="btn ghost" id="voice-signal-bonus" href="./signal.html" aria-describedby="voice-target-note">רמזים מהאולפן</a>
         </div>
       </section>
-      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות; אם המרוץ עדיין נמשך, הזמן ממשיך להיספר.</p><p>בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
+      <details class="race-practice" data-station-practice="4">
+        <summary>תרגול בזוג (רשות): קול שעדיין חסר</summary>
+        <div class="race-practice-body">
+          <p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות; אם המרוץ עדיין נמשך, הזמן ממשיך להיספר.</p>
+          <p id="listen-fallback">בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p>
+          <div id="listen-workshop" hidden>
+            <p><strong>מועדון קוד חדש:</strong> המפגשים אחר הצהריים, בין המפגשים מתרגלות במחשב בבית, ולמי שיש ניסיון קל יותר להתחיל.</p>
+            <p>העבירו את הטלפון בין התורות. משחקת לבד? נסי את שני התפקידים.</p>
+            <fieldset id="listen-people">
+              <legend>1. המציגה בוחרת את מי כדאי לשמוע</legend>
+              <label><input type="radio" name="listen-person" value="time"> מישהי שלא פנויה אחר הצהריים</label>
+              <label><input type="radio" name="listen-person" value="device"> מישהי שאין לה מחשב בבית</label>
+              <label><input type="radio" name="listen-person" value="start"> מישהי שלא כתבה קוד מעולם</label>
+            </fieldset>
+            <p>אמרי למה היא עלולה להישאר בחוץ. אחר כך העבירי את הטלפון.</p>
+            <p id="listen-start-status" role="status"></p>
+            <button id="listen-handoff" class="btn ghost" type="button" aria-controls="listen-next">עברו לתור המקשיבה</button>
+            <div id="listen-next" hidden>
+              <h4 id="listen-heading" tabindex="-1">2. המקשיבה בוחרת שאלה</h4>
+              <p>הבחירה של המציגה: <strong id="listen-person"></strong></p>
+              <p>הסבירי מה שמעת. איזו שאלה תעזור לבדוק מה חסר?</p>
+              <fieldset id="listen-questions">
+                <legend>בחרי שאלה אחת</legend>
+                <label><input type="radio" name="listen-question" value="device"> איפה תוכלי לתרגל כשאין מחשב בבית?</label>
+                <label><input type="radio" name="listen-question" value="start"> איזו עזרה בדקות הראשונות תאפשר לך להתחיל?</label>
+                <label><input type="radio" name="listen-question" value="time"> לאיזה מועד חלופי תוכלי להגיע?</label>
+              </fieldset>
+              <p id="listen-feedback" role="status"></p>
+              <button id="listen-check" class="btn ghost" type="button">בדקו את השאלה</button>
+              <button id="listen-reset" class="btn ghost" type="button">התחלפו ובחרו שוב</button>
+            </div>
+          </div>
+          <button type="button" data-practice-skip>סגרו את התרגול</button>
+        </div>
+      </details>
       <p id="discussion-question" hidden>איזה קול עוד חסר, ואיך תשמעו אותו לפני שתחליטו?</p><button id="discussion-open" class="btn ghost" type="button">שאלה לשיחה</button>
     </div>
   </section>

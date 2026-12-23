@@ -158,10 +158,47 @@ window.StationV5 = (() => {
       },200);
     });
   }
+  function listenWorkshop() {
+    const panel = $('listen-workshop');
+    if (!panel) return;
+    $('listen-fallback').hidden = true;
+    panel.hidden = false;
+    const people = $('listen-people'), questions = $('listen-questions'), status = $('listen-feedback');
+    const next = $('listen-next'), handoff = $('listen-handoff'), startStatus = $('listen-start-status');
+    const replies = {
+      time: 'כך תבדקו אם מועד אחר יאפשר לה להשתתף.',
+      device: 'כך תבדקו אם יש לה מקום וציוד לתרגל גם בלי מחשב בבית.',
+      start: 'כך תבדקו איזו הדרכה תעזור לה להתחיל בלי ניסיון קודם.'
+    };
+    const chosen = set => set.querySelector('input:checked');
+    const reset = () => {
+      for (const input of panel.querySelectorAll('input')) input.checked = false;
+      people.disabled = false; handoff.hidden = false; next.hidden = true; status.textContent = ''; startStatus.textContent = '';
+    };
+    const closeWorkshop = panel.closest('details').querySelector('[data-practice-skip]');
+    closeWorkshop.addEventListener('click', reset);
+    people.addEventListener('change', () => { startStatus.textContent = ''; });
+    questions.addEventListener('change', () => { status.textContent = ''; });
+    handoff.addEventListener('click', () => {
+      const person = chosen(people);
+      if (!person) { startStatus.textContent = 'בחרי קודם את מי תרצי לשמוע.'; return; }
+      $('listen-person').textContent = person.labels[0].textContent.trim();
+      startStatus.textContent = ''; status.textContent = ''; people.disabled = true; handoff.hidden = true; next.hidden = false;
+      $('listen-heading').focus();
+    });
+    $('listen-check').addEventListener('click', () => {
+      const question = chosen(questions);
+      if (!question) { status.textContent = 'בחרי קודם שאלה.'; return; }
+      const person = chosen(people);
+      status.textContent = person.value === question.value ? replies[person.value]
+        : 'זו שאלה שיכולה לעזור למישהי אחרת. נסי שאלה שמתייחסת לקושי שהמציגה תיארה.';
+    });
+    $('listen-reset').addEventListener('click', () => { reset(); people.querySelector('input').focus(); });
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const nickname = store('nitzanim_v1_team_name')?.trim();
     if (nickname) $('nitzi-greeting').textContent = `ניצי: היי, ${nickname}! ברוכות הבאות לקיר הקולות.`;
-    startClock(); openDemo(); trivia();
+    startClock(); openDemo(); trivia(); listenWorkshop();
     try {
       if (sessionStorage.getItem('nitzanim_station04_splash_seen')) return;
       sessionStorage.setItem('nitzanim_station04_splash_seen','true');
