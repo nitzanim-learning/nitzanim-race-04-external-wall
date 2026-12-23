@@ -711,10 +711,11 @@
       $('voice-landing-title').textContent=result.rank<0?'הזמן נגמר':delta>0?'זרקתן רחוק יותר!':delta<0?'היריבה זרקה רחוק יותר':'נחתתן באותו מרחק!';
       describeSide('team',result.answer,result.rank);describeSide('rival',result.rival,result.rivalRank);
       const q=round();renderExamples(q,result);
-      const fact=state.round===2?(specialFacts[result.answer]||specialFacts[result.rival]):'';
+      const factName=state.round===2?[result.answer,result.rival].find(name=>Object.hasOwn(specialFacts,name)):'';
+      const fact=factName?specialFacts[factName]:'';
       const story=fact||(!result.answer&&result.rank<0?q.fallback:'');
       $('voice-discovery').hidden=!story;
-      $('voice-discovery-label').textContent=fact?'שווה להכיר: ':'רעיון לפעם הבאה: ';
+      $('voice-discovery-label').textContent=fact?`שווה להכיר · ${factName}: `:'רעיון לפעם הבאה: ';
       $('voice-discovery-text').textContent=story||'';
       if(q.source)$('voice-discovery-link').href=q.source;
       $('voice-discovery-link').hidden=!q.source;
