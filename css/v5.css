@@ -16,6 +16,9 @@ body::before {
 .race-utility { align-items: center; justify-content: space-between; gap: .6rem; }
 .race-utility button { margin-inline-start: auto; }
 .race-clock { border: 1px solid var(--green); border-radius: 999px; padding: .35rem .7rem; background: var(--surface); color: var(--deep); font-weight: 700; font-size: .85rem; }
+.race-clock-finish { max-inline-size: 29rem; border-radius: .65rem; }
+.race-clock-finish a { color: inherit; font-weight: 800; text-underline-offset: .12em; }
+.race-utility:has(.race-clock-finish:not([hidden])) { flex-wrap: wrap; }
 .nitzi-greeting, .nitzi-finish { display: flex; align-items: center; gap: .55rem; overflow-wrap: anywhere; }
 .hero .nitzi-greeting { margin: 0 0 .7rem; font-weight: 700; }
 .nitzi-greeting img, .nitzi-finish img { flex: none; animation: nitzi-hop .55s ease-out 1; }

@@ -71,19 +71,27 @@ window.StationV5 = (() => {
     } catch { note.remove(); }
   }
   function startClock() {
-    const chip = $('race-clock');
+    const chip = $('race-clock'), finish = $('race-local-finish'), status = $('race-local-finish-status');
+    const message = '6 מתוך 6 שמורות במכשיר. את הזמן לדירוג בדקו בחיבור לרשת:';
     const update = () => {
       const team = store('nitzanim_v1_team_name');
       const raw = team && team === store('nitzanim_v1_hub_registered_team') && store('nitzanim_v1_start_time');
       const then = raw && (/^\d+$/u.test(raw) ? Number(raw) : Date.parse(raw));
-      chip.hidden = !(then > 0) || then > Date.now();
-      if (chip.hidden) return;
+      const started = then > 0 && then <= Date.now();
+      const allSaved = started && window.RaceFreeEntry?.localCompletionCount?.() === 6;
+      chip.hidden = !started || allSaved;
+      if (finish && status && finish.hidden === allSaved) {
+        finish.hidden = !allSaved;
+        status.textContent = allSaved ? message : '';
+      }
+      const elapsed = $('race-elapsed');
+      if (chip.hidden) { elapsed.textContent = ''; return; }
       const seconds = Math.floor((Date.now() - then) / 1000);
       const pad = n => String(n).padStart(2,'0');
-      $('race-elapsed').textContent = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+      elapsed.textContent = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
     };
     update(); setInterval(update,1000);
-    window.addEventListener('race:registration', update);
+    for (const event of ['race:registration','race:station-complete','pageshow','storage']) window.addEventListener(event, update);
   }
   function openDemo() {
     const staff = $('staff-wall'), dialog = $('demo-dialog');
