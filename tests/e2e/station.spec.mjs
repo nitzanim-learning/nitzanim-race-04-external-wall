@@ -622,6 +622,25 @@ test('recording reload restores marks, clue panels and feedback for the same loc
   await page.reload();await expect(page.locator('input:checked')).toHaveCount(0);await expect(page.locator('#signal-result')).toBeEmpty();
 });
 
+test('the optional second studio case restores the first and validates a complete matching',async({page,context})=>{
+  const writes=[];context.on('request',req=>{if(!['GET','HEAD','OPTIONS'].includes(req.method()))writes.push(req.url());});
+  await page.goto('./signal.html');await page.locator('.signal-clues summary').first().click();await page.locator('input[value=a]').check();
+  await page.getByRole('link',{name:'לתיק נוסף: מאיפה הגיע כל צליל?'}).click();
+  const check=page.getByRole('button',{name:'בדקו את ההתאמות'}),out=page.locator('#pairing-result');
+  await check.press('Enter');await expect(out).toContainText('בחרו צליל');
+  for(const id of ['stage','window','square'])await page.locator(`#${id}`).selectOption('clap');
+  await check.click();await expect(out).toContainText('מופיע פעמיים');
+  await page.locator('#stage').selectOption('hum');await page.locator('#window').selectOption('double');
+  await check.click();await expect(out).toContainText('מצאתן את מחיאת הכף');
+  await page.locator('#stage').selectOption('double');await page.locator('#window').selectOption('hum');
+  await check.press('Enter');await expect(out).toContainText('בדיוק');
+  await page.reload();await expect(out).toContainText('בדיוק');await expect(page.locator('#pairing-saved')).toBeVisible();
+  await page.getByRole('button',{name:'נקו התאמות'}).click();await expect(out).toBeEmpty();await expect(page.locator('#stage')).toHaveValue('');
+  await page.getByRole('link',{name:'חזרה לתיק ההקלטות הראשון'}).click();
+  await expect(page.locator('input[value=a]')).toBeChecked();await expect(page.locator('.signal-clues details[open]')).toHaveCount(1);
+  expect(writes).toEqual([]);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -667,6 +686,19 @@ test.describe('offline on a prepared device',()=>{
     await expect(page.locator('.signal-clues details[open]')).toHaveCount(1);await page.locator('input[value=c]').check();
     await page.getByRole('button',{name:'בדקו מה נשאר'}).click();await page.reload();
     await expect(page.locator('#signal-result')).toContainText('מצאתן');
+    await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
+  });
+  test('the second studio case can open, recover and return offline after preparation',async({page,context})=>{
+    await page.goto('./');await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    });
+    const allCached=await page.evaluate(async()=>await Promise.all(['./studio-pairing.html','./css/pairing.css','./js/pairing.js'].map(path=>caches.match(new URL(path,document.baseURI)).then(Boolean))));
+    expect(allCached).toEqual([true,true,true]);await context.setOffline(true);await page.goto('./signal.html');
+    await page.getByRole('link',{name:'לתיק נוסף: מאיפה הגיע כל צליל?'}).click();
+    await page.locator('#square').selectOption('clap');await page.reload();await expect(page.locator('#square')).toHaveValue('clap');
+    await page.locator('#stage').selectOption('double');await page.locator('#window').selectOption('hum');
+    await page.getByRole('button',{name:'בדקו את ההתאמות'}).click();await expect(page.locator('#pairing-result')).toContainText('בדיוק');
     await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
   });
   test('a cached copy can resume and finish without network',async({page,context})=>{
