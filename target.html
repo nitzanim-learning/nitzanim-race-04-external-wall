@@ -16,13 +16,17 @@
     <section class="target-intro" aria-labelledby="target-title">
       <div class="target-kicker">תחנה 04 · בונוס קבוצתי</div>
       <h1 id="target-title">אתגר קליעה למטרה</h1>
-      <p>הפעם לא זורקות הכי רחוק. קוראות את הרמז, בוחרות תשובה ומנסות לנחות בדיוק על המטרה. שלוש זריקות, בלי שעון ובלי השפעה על המרוץ.</p>
+      <p>שלוש זריקות בכל מסלול. קוראות רמז, בוחרות תשובה ומכוונות למטרה. בלי שעון ובלי השפעה על המרוץ.</p>
     </section>
     <noscript><p>כדי לשחק בבונוס יש להפעיל JavaScript. אפשר לחזור לתחנה או למפת המרוץ.</p></noscript>
     <section id="target-game" class="target-game" aria-labelledby="target-question" hidden>
+      <p id="target-route" class="target-kicker"></p>
       <div class="target-meta"><p id="target-count"></p><p id="target-hits"></p></div>
       <h2 id="target-question" tabindex="-1">קליעה למטרה</h2>
       <p id="target-cue"></p>
+      <div id="target-think" class="target-think" hidden>
+        <p id="target-coach"></p><button type="button" id="target-reveal" class="target-button">חשפו את התשובות</button>
+      </div>
       <figure class="target-track" aria-label="מסלול הקליעה">
         <ul id="target-zones" class="target-zones"></ul>
         <figcaption id="target-track-caption"></figcaption>
@@ -41,8 +45,11 @@
     <section id="target-summary" class="target-game" aria-labelledby="target-summary-title" hidden>
       <h2 id="target-summary-title" tabindex="-1">סיימתן את אתגר הדיוק</h2>
       <p id="target-total"></p><ol id="target-review"></ol>
-      <button type="button" id="target-replay" class="target-button">שחקו שוב</button>
-      <a class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
+      <div class="target-summary-actions">
+        <button type="button" id="target-alternate" class="target-button"></button>
+        <button type="button" id="target-replay" class="target-button target-button-secondary">שחקו שוב באותו מסלול</button>
+        <a class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
+      </div>
     </section>
   </main>
   <footer class="target-wrap target-footer">ניצנים · מרוץ יום הנערה</footer>
