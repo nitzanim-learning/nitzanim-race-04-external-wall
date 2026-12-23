@@ -260,6 +260,46 @@ test('the same local facilitator code opens both tools; no production credential
   await expect(page.locator('#passed')).toBeHidden();
 });
 
+test('a Nobel fact names the actual person even when it describes the rival',async({page})=>{
+  await page.addInitScript(()=>{Math.random=()=>0;});
+  await page.goto('./');await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await startRound(page);await submit(page,'מריה גופרט מאייר');
+  const rival=await page.locator('#voice-rival-answer').innerText();
+  await expect(page.locator('#voice-discovery-label')).toContainText(rival);
+  await expect(page.locator('#voice-discovery-label')).not.toContainText('מריה גופרט');
+});
+
+test('the accuracy bonus unlocks after the code and does not count as progress',async({page})=>{
+  const posts=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+  await page.goto('./');const bonus=page.locator('#voice-target-bonus');await expect(bonus).toBeHidden();
+  await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','עדה יונת']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await expect(bonus).toBeHidden();await page.locator('#voice-finish').click();
+  await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
+  await expect(bonus).toBeVisible();const before=posts.length;await bonus.click();
+  const title=page.locator('#target-result-title'), form=page.locator('#target-form');
+  await expect(page.locator('#target-count')).toHaveText('קליעה 1 מתוך 3');
+  await expect(page.locator('#target-zones [data-target] bdi')).toHaveText('15 מ׳');
+  await form.getByRole('button').click();await expect(page.locator('#target-warning')).toHaveText('בחרו תשובה לפני הזריקה.');
+  await form.getByRole('radio',{name:'קשתות'}).check();await form.getByRole('button').click();
+  await expect(title).toHaveText('בול במטרה!');await expect(title).toBeFocused();
+  await expect(page.locator('#target-zones [data-target][data-landed]')).toHaveCount(1);
+  await page.locator('#target-next').click();await expect(page.locator('#target-question')).toBeFocused();
+  await form.getByRole('radio',{name:'דונה סטריקלנד'}).check();await form.getByRole('button').click();
+  await expect(title).toHaveText('הכדור עבר את המטרה');await expect(page.locator('#target-result-copy')).toContainText('מארי קירי');
+  await page.locator('#target-next').click();await form.getByRole('radio',{name:'גרטרוד בל עליון'}).check();await form.getByRole('button').click();
+  await expect(title).toHaveText('הכדור נחת קצר מהמטרה');await page.locator('#target-next').click();
+  await expect(page.locator('#target-total')).toContainText('1 מתוך 3');await expect(page.locator('#target-review li')).toHaveCount(3);
+  await expect(page.getByRole('link',{name:'למפת המרוץ'})).toHaveAttribute('href',/nitzanim-race-hub/);
+  await page.locator('#target-replay').click();await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');
+  expect(posts.length).toBe(before);await page.goBack();await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a cached copy can resume and finish without network',async({page,context})=>{
@@ -278,5 +318,9 @@ test.describe('offline on a prepared device',()=>{
     await expect(page.locator('#voice-team-answer')).toHaveText('עדה יונת');
     await page.locator('#voice-next').click();await page.locator('#voice-finish').click();
     await expect(page.locator('#passed')).toBeVisible();
+    await page.locator('#voice-target-bonus').click();
+    await expect(page.locator('#target-count')).toHaveText('קליעה 1 מתוך 3');
+    await page.getByRole('radio',{name:'קשתות'}).check();await page.getByRole('button',{name:'זרקו למטרה'}).click();
+    await expect(page.locator('#target-result-title')).toHaveText('בול במטרה!');
   });
 });

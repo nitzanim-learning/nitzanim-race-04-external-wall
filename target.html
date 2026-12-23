@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2dfcc">
+  <title>אתגר קליעה למטרה | קיר הקולות, ניצנים</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/target.css">
+  <script src="./js/target.js" defer></script>
+</head>
+<body>
+  <a class="skip-target" href="#target-main">דילוג לאתגר</a>
+  <header class="target-wrap target-top"><a href="./#finish" class="target-brand"><img src="./css/nitzi.svg" alt="" width="44" height="44">קיר הקולות</a><a class="target-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading">למפת המרוץ ←</a></header>
+  <main class="target-wrap" id="target-main">
+    <section class="target-intro" aria-labelledby="target-title">
+      <div class="target-kicker">תחנה 04 · בונוס קבוצתי</div>
+      <h1 id="target-title">אתגר קליעה למטרה</h1>
+      <p>הפעם לא זורקות הכי רחוק. קוראות את הרמז, בוחרות תשובה ומנסות לנחות בדיוק על המטרה. שלוש זריקות, בלי שעון ובלי השפעה על המרוץ.</p>
+    </section>
+    <noscript><p>כדי לשחק בבונוס יש להפעיל JavaScript. אפשר לחזור לתחנה או למפת המרוץ.</p></noscript>
+    <section id="target-game" class="target-game" aria-labelledby="target-question" hidden>
+      <div class="target-meta"><p id="target-count"></p><p id="target-hits"></p></div>
+      <h2 id="target-question" tabindex="-1">קליעה למטרה</h2>
+      <p id="target-cue"></p>
+      <figure class="target-track" aria-label="מסלול הקליעה">
+        <ul id="target-zones" class="target-zones"></ul>
+        <figcaption id="target-track-caption"></figcaption>
+      </figure>
+      <form id="target-form">
+        <fieldset><legend>בחרו תשובה אחת</legend><div id="target-options" class="target-options"></div></fieldset>
+        <p id="target-warning" class="target-warning" role="status"></p>
+        <button type="submit" class="target-button">זרקו למטרה</button>
+      </form>
+      <section class="target-result" id="target-result" aria-labelledby="target-result-title" hidden>
+        <h3 id="target-result-title" tabindex="-1">תוצאת הקליעה</h3><p id="target-result-copy"></p>
+        <a id="target-source" class="target-link">למקור העובדתי</a>
+        <button type="button" id="target-next" class="target-button"></button>
+      </section>
+    </section>
+    <section id="target-summary" class="target-game" aria-labelledby="target-summary-title" hidden>
+      <h2 id="target-summary-title" tabindex="-1">סיימתן את אתגר הדיוק</h2>
+      <p id="target-total"></p><ol id="target-review"></ol>
+      <button type="button" id="target-replay" class="target-button">שחקו שוב</button>
+      <a class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
+    </section>
+  </main>
+  <footer class="target-wrap target-footer">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
   "version": "4.0.0",
   "private": true,
   "scripts": {
-    "lint": "html-validate index.html && stylelint 'css/*.css' && eslint js sw.js scripts tests playwright.config.mjs",
+    "lint": "html-validate index.html target.html && stylelint 'css/*.css' && eslint js sw.js scripts tests playwright.config.mjs",
     "build": "node scripts/build.mjs",
     "test": "playwright test"
   },
