@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2dfcc">
+  <title>ציר הזמן של קיר הקולות | ניצנים</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/target.css">
+  <link rel="stylesheet" href="./css/timeline.css">
+  <script src="./js/timeline.js" defer></script>
+</head>
+<body>
+  <a class="skip-target" href="#timeline-main">דילוג לציר הזמן</a>
+  <header class="target-wrap target-top"><a href="./#finish" class="target-brand"><img src="./css/nitzi.svg" alt="" width="44" height="44">קיר הקולות</a><a class="target-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading">למפת המרוץ ←</a></header>
+  <main class="target-wrap" id="timeline-main">
+    <section class="target-intro" aria-labelledby="timeline-title">
+      <div class="target-kicker">תחנה 04 · בונוס קבוצתי</div>
+      <h1 id="timeline-title">איזה פרס הוענק קודם?</h1>
+      <p>בחרו את שלושת פרסי נובל מהראשון לאחרון, לפי שנת הפרס ולא שנת התגלית.</p>
+      <p>אין לבונוס ניקוד במרוץ. כל עוד המרוץ לא הסתיים, הזמן ממשיך להיספר.</p>
+    </section>
+    <section id="timeline-puzzle" class="target-game" aria-labelledby="timeline-heading" hidden>
+      <h2 id="timeline-heading" tabindex="-1">שלושה כרטיסים לסידור</h2>
+      <div class="timeline-cards" id="timeline-cards"></div>
+      <p id="timeline-status" class="timeline-status" role="status"></p>
+      <ol id="timeline-line" class="timeline-line"></ol>
+      <div class="target-summary-actions">
+        <button type="button" class="target-button" id="timeline-check" disabled>בדקו את הסדר</button>
+        <button type="button" class="target-button target-button-secondary" id="timeline-undo" disabled>בטלו בחירה אחרונה</button>
+        <a class="target-link" href="./target.html">חזרה לאתגר הקליעה</a>
+      </div>
+    </section>
+    <section id="timeline-result" class="target-game" aria-labelledby="timeline-result-title" hidden>
+      <h2 id="timeline-result-title" tabindex="-1">הסדר הנכון</h2>
+      <p id="timeline-result-copy"></p>
+      <div class="target-summary-actions target-summary-primary">
+        <a class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
+        <button type="button" class="target-button target-button-secondary" id="timeline-reset">סדרו שוב</button>
+        <a class="target-link" href="./target.html">חזרה לאתגר הקליעה</a>
+      </div>
+      <ol id="timeline-answers" class="timeline-line"></ol>
+    </section>
+    <noscript><p>כדי לשחק בציר הזמן יש להפעיל JavaScript. אפשר <a href="./target.html">לחזור לאתגר הקליעה</a>.</p></noscript>
+  </main>
+  <footer class="target-wrap target-footer">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>
