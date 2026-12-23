@@ -324,6 +324,12 @@
 #voice-practice-feedback:empty::before { content:"\00a0"; }
 #voice-practice .throw-practice-answer { color:#e8edff; background:#293659; border-color:#889bd9; }
 #voice-practice .throw-practice-answer[aria-pressed="true"] { color:#182039; background:#ffe282; border-color:#ffe282; }
+#audience-lab { margin-block: .75rem; padding: .5rem; border: 1px solid #7e8aac; border-radius: .65rem; }
+#audience-lab summary { min-block-size: 44px; padding-block: .55rem; cursor: pointer; font-weight: 700; }
+#audience-lab ul { margin: .45rem 0; padding-inline-start: 1.25rem; }
+#audience-lab li { margin-block: .2rem; }
+#audience-lab [role="status"]:empty { margin: 0; }
+#audience-lab [role="status"]:not(:empty) { padding: .55rem; background: #293659; color: #faf4ff; border: 1px solid #b4bfea; border-radius: .55rem; }
 @media (max-width:759px) { .throw-game[data-phase="practice"] .throw-play { display:flex; flex-direction:column; } .throw-game[data-phase="practice"] #voice-stage { order:-1; margin:.45rem 0; } }
 @media (min-width:760px) { .throw-game[data-phase="practice"] .throw-play:has(#voice-practice:not([hidden])) { display:grid; } }
 
@@ -388,6 +394,21 @@
           <button class="btn ghost throw-practice-answer" id="voice-practice-kumquat" type="button" aria-pressed="false">קומקווט</button>
         </div>
         <p id="voice-practice-feedback" role="status"></p>
+        <details id="audience-lab" hidden>
+          <summary>אותה תשובה, קהל אחר (רשות)</summary>
+          <p>בדוגמה, שתי קבוצות דמיוניות עונות על אותה שאלה: ״איזה כלי נגינה תבחרו?״ בכל קבוצה יש 8 תשובות.</p>
+          <ul>
+            <li><strong>קבוצה א׳:</strong> 6 מתוך 8 בחרו בתופים.</li>
+            <li><strong>קבוצה ב׳:</strong> 2 מתוך 8 בחרו בתופים.</li>
+          </ul>
+          <p id="audience-question">לפי כלל האימון, מול איזו קבוצה התשובה ״תופים״ תעוף רחוק יותר?</p>
+          <div class="throw-actions" role="group" aria-labelledby="audience-question">
+            <button class="btn ghost throw-practice-answer" type="button" data-audience-choice="a" aria-pressed="false">קבוצה א׳</button>
+            <button class="btn ghost throw-practice-answer" type="button" data-audience-choice="b" aria-pressed="false">קבוצה ב׳</button>
+          </div>
+          <p id="audience-result" role="status" aria-atomic="true"></p>
+          <p class="throw-category">המספרים מומצאים, והבחירה כאן לא מוסיפה ניקוד.</p>
+        </details>
         <div class="throw-actions"><button class="btn" type="button" id="voice-practice-start">לאתגר האמיתי</button><button class="btn ghost" type="button" id="voice-practice-close">חזרה לפתיחה</button></div>
       </section>
       <section id="voice-turn" class="throw-panel" aria-labelledby="voice-question" hidden>
