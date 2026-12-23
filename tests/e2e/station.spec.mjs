@@ -600,6 +600,28 @@ test('finish options remain clickable above the floating map on a short phone',a
   await page.keyboard.press('Enter');await expect(page).toHaveURL(/signal\.html$/);
 });
 
+test('recording reload restores marks, clue panels and feedback for the same local team',async({page,context})=>{
+  const url = './signal.html', key='nitzanim_v1_station04_signal_session_v1';
+  await page.goto(url);await page.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','QA recording team'));await page.reload();
+  await page.locator('.signal-clues summary').first().click();await page.locator('.signal-recap summary').click();
+  for(const id of ['a','b'])await page.locator(`input[value=${id}]`).check();
+  await page.reload();await expect(page.locator('#signal-saved')).toBeVisible();
+  await expect(page.locator('input:checked')).toHaveCount(2);await expect(page.locator('.signal-clues details[open]')).toHaveCount(1);
+  await expect(page.locator('.signal-recap')).toHaveAttribute('open','');
+  await page.locator('input[value=c]').check();await page.getByRole('button',{name:'בדקו מה נשאר'}).click();
+  await page.reload();await expect(page.locator('#signal-result')).toContainText('מצאתן');
+  const other=await context.newPage();await other.goto(page.url());await expect(other.locator('#signal-saved')).toBeHidden();
+  await expect(other.locator('input:checked')).toHaveCount(0);
+  await other.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','QA different team'));
+  await expect(page.locator('#signal-saved')).toBeHidden();await expect(page.locator('input:checked')).toHaveCount(0);
+  const mismatch=await page.evaluate(k=>sessionStorage.getItem(k),key);expect(mismatch).toBeNull();
+  await page.locator('.signal-clues summary').nth(1).click();await page.locator('input[value=d]').check();await page.reload();
+  await page.locator('#signal-start-over').click();await expect(page.locator('#clues')).toBeFocused();await page.reload();
+  await expect(page.locator('#signal-saved')).toBeHidden();await expect(page.locator('.signal-clues details[open]')).toHaveCount(0);
+  await page.evaluate(k=>sessionStorage.setItem(k,JSON.stringify({owner:JSON.stringify(['QA different team',null]),marked:['a','a'],open:[0],checked:true})),key);
+  await page.reload();await expect(page.locator('input:checked')).toHaveCount(0);await expect(page.locator('#signal-result')).toBeEmpty();
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -639,8 +661,12 @@ test.describe('offline on a prepared device',()=>{
     });
     const found=await page.evaluate(async()=>await Promise.all(['./signal.html','./css/signal.css','./js/signal.js'].map(path=>caches.match(new URL(path,document.baseURI)).then(Boolean))));
     expect(found).toEqual([true,true,true]);await context.setOffline(true);await page.goto('./signal.html');
-    for(const id of ['a','b','c'])await page.locator(`input[value=${id}]`).check();
-    await page.getByRole('button',{name:'בדקו מה נשאר'}).click();await expect(page.locator('#signal-result')).toContainText('מצאתן');
+    await page.locator('.signal-clues summary').first().click();
+    for(const id of ['a','b'])await page.locator(`input[value=${id}]`).check();
+    await page.reload();await expect(page.locator('#signal-saved')).toBeVisible();await expect(page.locator('input:checked')).toHaveCount(2);
+    await expect(page.locator('.signal-clues details[open]')).toHaveCount(1);await page.locator('input[value=c]').check();
+    await page.getByRole('button',{name:'בדקו מה נשאר'}).click();await page.reload();
+    await expect(page.locator('#signal-result')).toContainText('מצאתן');
     await page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'}).click();await expect(page).toHaveURL(/#finish$/);
   });
   test('a cached copy can resume and finish without network',async({page,context})=>{
