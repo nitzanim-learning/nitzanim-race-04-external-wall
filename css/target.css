@@ -1,0 +1,41 @@
+:root { color-scheme: light; --target-ink: #201939; --target-plum: #33235f; --target-paper: #fffaf1; --target-sky: #cfc1ff; --target-gold: #ffda6d; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(150deg,#f8e8d5,#f3ddc9 65%,#dfd4f5); color: var(--target-ink); font: 500 1rem/1.5 system-ui,sans-serif; min-height: 100vh; }
+.target-wrap { width: min(45rem,100% - 2rem); margin-inline: auto; }
+.target-top { padding-block: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.25rem; align-items: center; }
+.target-brand { display: inline-flex; align-items: center; gap: .45rem; color: var(--target-plum); font-weight: 800; text-decoration: none; }
+.target-link { color: #45257d; display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .16em; font-weight: 750; }
+.skip-target { position: absolute; inset-inline-start: .7rem; transform: translateY(-120%); background: white; color: black; padding: .5rem; z-index: 2; }
+.skip-target:focus { transform: translateY(0); }
+.target-intro,.target-game { background: var(--target-paper); border: 2px solid var(--target-plum); border-radius: 1.2rem; padding: clamp(1rem, 4vw, 1.6rem); box-shadow: .22rem .3rem 0 var(--target-plum); }
+.target-intro { position: relative; overflow: hidden; margin-block-end: 1.25rem; }
+.target-intro > * { position: relative; margin-block: .3rem; }
+.target-kicker,.target-meta { color: #523479; font-weight: 850; }
+h1,h2,h3,p { margin-block: .35rem; }
+h1 { font-size: clamp(1.65rem,5vw,2.55rem); line-height: 1.14; }
+h2 { font-size: clamp(1.25rem,3.6vw,1.65rem); }
+.target-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .8rem; }
+.target-track { margin: 1rem 0; }
+.target-zones { list-style: none; margin: 0; padding: .55rem; background: #29204e; border-radius: .9rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; direction: ltr; }
+.target-zone { display: grid; text-align: center; justify-content: center; align-content: end; min-height: 6rem; padding: .25rem .1rem; background: #493d74; color: white; border: 2px solid #b8a6e8; border-radius: .65rem; gap: .15rem; line-height: 1.15; }
+.target-zone[data-target] { border: 3px dashed var(--target-gold); }
+.target-zone[data-landed] .zone-marker { animation: bounce-target 280ms ease-out both; }
+.zone-range { font-weight: 850; }
+.zone-marker { font-size: 1.15rem; min-height: 1.35rem; color: white; }
+.zone-label { min-height: 2.05rem; font-size: .78rem; direction: rtl; }
+figcaption { font-size: .9rem; color: #412d67; padding-block-start: .3rem; }
+@keyframes bounce-target { from { transform: translateY(-.8em); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .target-zone[data-landed] .zone-marker { animation: none; } }
+fieldset { margin: .7rem 0; padding: 0; min-width: 0; border: 0; }
+legend { color: var(--target-plum); font-weight: 850; margin-block-end: .35rem; }
+.target-options { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+.target-option { display: flex; align-items: center; gap: .4rem; min-height: 48px; background: #f2ebff; border: 2px solid #bba3e7; border-radius: .75rem; color: #34215f; padding: .3rem .5rem; font-weight: 750; cursor: pointer; }
+.target-option:has(:checked) { background: var(--target-sky); border-color: #542c98; }
+.target-option input { accent-color: #502487; width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+.target-button { display: inline-flex; min-height: 48px; padding: .52rem .9rem; justify-content: center; align-items: center; background: var(--target-plum); color: white; border: 2px solid var(--target-plum); border-radius: .7rem; font: inherit; font-weight: 850; cursor: pointer; }
+.target-warning { color: #8c2345; }
+:focus-visible { outline: 3px solid #7748ba; outline-offset: 3px; }
+.target-result { border-top: 2px solid #bda7e2; margin-block-start: .8rem; padding-block-start: .7rem; }
+.target-result .target-button,.target-result .target-link,#target-summary .target-button,#target-summary .target-link { margin-inline-end: .6rem; }
+.target-footer { margin-block: 1.2rem; color: #4b326b; font-size: .86rem; }
