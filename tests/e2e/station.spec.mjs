@@ -574,6 +574,32 @@ test('optional recording deduction preserves the finish and active race clock',a
   expect(posts).toHaveLength(1);
 });
 
+test('finish options remain clickable above the floating map on a short phone',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-375','Focused 320x568 viewport check');
+  await page.setViewportSize({width:320,height:568});await page.goto('./');
+  await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','Donna Strickland']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await page.locator('#voice-finish').click();
+  await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
+  await expect(page.locator('#pass-summary')).toBeFocused();
+  await page.locator('#pass-summary').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  const ids=['next-link','voice-target-bonus','voice-signal-bonus'];
+  for(const id of ids){
+    const item=page.locator(`#${id}`);await expect(item).toBeInViewport({ratio:1});
+    expect(await item.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return [[r.left+4,r.top+4],[r.right-4,r.top+4],[r.left+4,r.bottom-4],[r.right-4,r.bottom-4],[(r.left+r.right)/2,(r.top+r.bottom)/2]].every(([x,y])=>el.contains(document.elementFromPoint(x,y)));
+    })).toBe(true);
+  }
+  await page.keyboard.press('Tab');await expect(page.locator('#next-link')).toBeFocused();
+  await page.keyboard.press('Tab');await expect(page.locator('.race-finish-link')).toBeFocused();
+  await page.keyboard.press('Tab');await expect(page.locator('#voice-target-bonus')).toBeFocused();
+  await page.keyboard.press('Tab');await expect(page.locator('#voice-signal-bonus')).toBeFocused();
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(/signal\.html$/);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
