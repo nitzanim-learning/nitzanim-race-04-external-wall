@@ -102,4 +102,7 @@ dialog .race-return-map{margin-block-start:.65rem}
 .race-return-nav a{box-shadow:0 2px 8px #14223a55;padding-inline:.62rem;gap:.3rem}
 @media(max-width:48rem){.case-layout{grid-template-columns:1fr}.wrap{width:calc(100% - 1.25rem)}}
 @media(max-width:31rem){.front-art{display:none}.news-front{grid-template-columns:1fr}.case-stamp{display:none}.desk-count{white-space:normal}.case-track li{padding-inline:.28rem}.case-layout .panel{padding-inline:.75rem}}
+.race-receipt{border-inline-start:3px solid var(--accent);padding-inline-start:.75rem;margin-block:.75rem 1rem;max-inline-size:46ch}
+.race-receipt p{margin-block:.25rem}
+.race-receipt a{text-underline-offset:.15em}
 @media print{body{background:white;color:black;padding:0;font:10pt/1.35 Arial,sans-serif}.wrap{width:100%}body>header,body>footer,body>nav,main>:not(.print-news),dialog{display:none!important}.print-news[hidden]{display:block!important}.print-news h1{font-size:21pt}.print-news h2{font-size:14pt}.print-news li{margin-block:.08rem}.print-news p,.print-news ul{margin-block:.22rem}.paper-case{break-inside:avoid;border-block-start:1px solid black;padding-block:.3rem;margin-block:.22rem}.paper-case ul{padding-inline-start:1.1rem}}

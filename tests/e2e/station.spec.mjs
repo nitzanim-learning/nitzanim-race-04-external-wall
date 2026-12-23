@@ -8,6 +8,7 @@ const rounds=[
   {claim:'change',proof:['organizer','sign'],wrong:'cancel',decoy:'voice'},
 ];
 const requests=new WeakMap();
+const rejectProgress=new WeakSet();
 test.beforeEach(async ({ context })=>{
   const writes=[];requests.set(context,writes);
   await context.route(basePath,async route=>{
@@ -15,6 +16,7 @@ test.beforeEach(async ({ context })=>{
     if (r.method()==='POST') {
       writes.push({path:u.pathname,payload:r.postDataJSON()});
       if (u.pathname.endsWith('/race_teams'))return route.fulfill({json:[{team_name:r.postDataJSON().team_name,started_at:new Date(Date.now()-1000).toISOString()}],headers:{'access-control-allow-origin':'*'}});
+      if (rejectProgress.has(context))return route.fulfill({status:403,json:{},headers:{'access-control-allow-origin':'*'}});
     }
     return route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
   });
@@ -89,6 +91,29 @@ test('prepared service worker plays and finishes entirely offline with no writes
   const r=await page.reload();expect(r.fromServiceWorker()).toBe(true);
   await expect(page.locator('#case-title')).toContainText('תמונה');await play(page,1);await page.locator('#open-pass').click();await expect(page.locator('#passed')).toBeVisible();expect(requests.get(context)).toHaveLength(0);
 });
+
+for (const outcome of ['acknowledged','unconfirmed','offline']) {
+  test(`shows ${outcome} separately from a registered team's local pass`,async({page,context})=>{
+    if (outcome==='unconfirmed') rejectProgress.add(context);
+    await page.goto('./');await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+    await page.locator('[data-race-entry] summary').click();
+    await page.locator('[data-race-entry] input').fill('קבוצת בדיקה');
+    await page.locator('[data-race-entry] button[type="submit"]').click();
+    await expect(page.locator('#race-clock')).toBeVisible();
+    await page.locator('#news-start').click();await play(page);
+    if (outcome==='offline') await context.setOffline(true);
+    await page.locator('#open-pass').click();
+    const receipt=page.locator('#race-receipt');
+    await expect(receipt).toHaveAttribute('data-state',outcome);
+    if (outcome==='acknowledged') await expect(receipt).toContainText('אינו דירוג סופי');
+    await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
+    await expect(page.locator('.found-letter')).toHaveText('נ');
+    await page.reload();await expect(receipt).toHaveAttribute('data-state',outcome);
+    await expect(page.locator('#next-code')).toHaveText('NIZ-4W7');
+    const writes=requests.get(context).filter(x=>x.path.endsWith('/race_progress'));
+    expect(writes).toEqual(outcome==='offline'?[]:[{path:'/rest/v1/race_progress',payload:{team_name:'קבוצת בדיקה',station:4}}]);
+  });
+}
 
 test('keyboard can open evidence and the closed staff tool always gives the anchored map',async({page,context})=>{
   await page.goto('./');await page.locator('#news-start').press('Enter');
