@@ -171,7 +171,7 @@
   }
   .race-return-map:hover { background: #f4efff; color: #281b54; }
   .race-return-map:focus-visible { outline: 3px solid #6844b8; outline-offset: 2px; }
-  body > .race-return-map {
+  .race-return-nav > .race-return-map {
     position: fixed;
     inset-block-end: max(.5rem, env(safe-area-inset-bottom));
     inset-inline-end: max(.5rem, env(safe-area-inset-left));
@@ -179,6 +179,30 @@
   }
   dialog > .race-return-map { margin-block-start: .6rem; }
   @media print { .race-return-map { display: none; } }
+</style>
+<style>
+.throw-scores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin-top:1rem; }
+.throw-scores p { margin:0; display:flex; align-items:center; justify-content:space-between; gap:.4rem; padding:.5rem .65rem; border:1px solid #686caa; border-radius:.8rem; background:#252746; color:#f1efff; line-height:1.2; }
+.throw-scores strong { color:#fcdd77; font-variant-numeric:tabular-nums; font-size:1.45em; }
+.throw-field { isolation:isolate; height:clamp(164px,42vw,350px); background:linear-gradient(#4b53a1 1%,#a991e1 54%,#3c715c 55%,#236375 100%); }
+.throw-sky { position:absolute; inset:0; background:radial-gradient(circle at 76% 25%,#fff2a0 0 4%,#ffd9b1 4.5% 8%,transparent 8.5%); }
+.throw-field-lines { position:absolute; inset:68% 3% 4%; display:flex; justify-content:space-around; align-items:stretch; transform:perspective(150px) rotateX(28deg) skewX(-14deg); border-block:1px solid #bdf8de8a; }
+.throw-field-lines i { width:1px; background:#bdf8de8a; }
+.throw-player { position:absolute; z-index:2; left:0; bottom:2%; height:84%; width:auto; overflow:visible; filter:drop-shadow(0 3px 4px #21173465); }
+#throw-arm { transform-origin:76px 88px; }
+.throw-field.is-throwing #throw-arm { animation:voice-swing .38s ease-out; }
+@keyframes voice-swing { 25% { transform:rotate(15deg); } 66% { transform:rotate(-52deg); } }
+.throw-ball { position:absolute; z-index:3; left:23%; top:63%; width:clamp(.65rem,2vw,1.3rem); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 24%,#fff5b3,#ffe17d 43%,#ec9f3b 92%); transform:translate(-50%,-50%); box-shadow:0 0 .6rem #ffe17d90; }
+.throw-field[data-ready="3d"] :is(.throw-sky,.throw-field-lines,.throw-ball) { display:none; }
+#voice-answer-form label { display:block; margin-block:.55rem .28rem; }
+.throw-form-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem; }
+#voice-answer { min-height:44px; min-width:0; border:1px solid #a8b6ee; border-radius:.6rem; background:#252746; padding:.35rem .55rem; color:#fff; font:inherit; }
+#voice-answer:focus-visible { outline:3px solid #f9d361; outline-offset:2px; }
+#voice-turn .voice-counter { display:flex; align-items:center; justify-content:space-between; }
+#voice-clock { font-variant-numeric:tabular-nums; }
+#voice-result ul { padding-inline-start:1.4em; }
+#voice-next { margin-block-start:.45rem; }
+@media (prefers-reduced-motion:reduce) { .throw-field.is-throwing #throw-arm { animation:none; } }
 </style>
 </head>
 <body data-station="04">
@@ -208,7 +232,7 @@
 </section>
 
   <section class="hero" aria-labelledby="hero-title">
-    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">מנהיגות מוסרית ושיקול דעת</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>איך בוחרות פתרון כשכל אחת רואה חלק אחר מהבעיה? השמיעו את העמדות שלכן ואז בדקו מי עדיין לא קיבלה מקום. לא צריך להגיע לאותה תשובה כדי להקשיב.</p></details></div>
+    <div><p class="nitzi-greeting"><img src="./css/nitzi.svg" alt="" width="44" height="44"><span id="nitzi-greeting">ניצי: ברוכות הבאות לקיר הקולות!</span></p><span class="kicker">נשים והעצמה נשית</span><h1 id="hero-title">קיר הקולות<span>של ניצנים</span></h1><details class="hero-more"><summary>עוד על התחנה</summary><p>חושבות יחד על תשובות מקוריות ומגלות נשים שלא כולן מכירות. ככל שהתשובה פחות צפויה במשחק, הכדור עף רחוק יותר.</p></details></div>
     <div class="art" aria-hidden="true">
       <div class="card one"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linejoin="round" stroke-width="4" d="M27 40 7 22C-5 10 11-3 23 8l4 5 5-5c11-10 27 3 17 14z"/></svg></div>
       <div class="card two"><svg fill="none" viewBox="0 0 56 45"><path stroke="#753346" stroke-linecap="round" stroke-width="4" d="M10 13h35m-35 9h35m-35 9h24"/></svg></div>
@@ -217,40 +241,59 @@
   </section>
   <noscript><p class="noscript">כדי להפעיל את התחנה, הפעילו JavaScript בדפדפן.</p></noscript>
   <section class="section voice-game" id="tasks" aria-labelledby="voice-title">
-    <header class="voice-heading"><div><p class="kicker">משחק קבוצתי · תחנה 04</p><h2 id="voice-title">בונות קיר שמקשיב</h2></div><button class="btn ghost" type="button" id="voice-mode" aria-pressed="false">תצוגה דו־ממדית</button></header>
-    <p>אותה דילמה, קולות שונים. כל אחת עונה בתורה ומשגרת את הקול שלה. ככל שקול נשמע פחות בסבב, הוא עף רחוק יותר.</p>
-    <div id="voice-setup">
-      <label for="voice-team">כמה משחקות?</label><select id="voice-team"></select>
-      <label for="voice-case">באיזו דילמה משחקות?</label><select id="voice-case"></select>
-      <button class="btn" type="button" id="voice-start" disabled>התחילו סבב</button>
+    <header class="voice-heading"><div><p class="kicker">קיר הקולות · תחנה 04</p><h2 id="voice-title">תשובה באוויר</h2></div><button class="btn ghost" type="button" id="voice-mode" aria-pressed="false" hidden>מעבר לדו־ממד</button></header>
+    <p>חושבות על תשובה שאחרות פחות יחשבו עליה, מקלידות וזורקות. תשובה פחות צפויה מעיפה את הכדור רחוק יותר ושווה יותר נקודות.</p>
+    <div class="throw-scores" role="group" aria-label="ניקוד במשחק">
+      <p>הקבוצה שלכן <strong id="voice-score">0</strong></p><p>יריבה ממוחשבת <strong id="voice-rival">0</strong></p>
     </div>
     <div class="voice-stage">
-      <div id="voice-field" class="voice-field" aria-hidden="true"><canvas id="voice-canvas"></canvas><div class="voice-static" dir="ltr"><i></i><b>1</b><b>2</b><b>3</b></div></div>
-      <p id="voice-range" class="voice-range" aria-live="polite">מסלול הזריקה: קרוב · אמצע · רחוק</p>
+      <div id="voice-field" class="voice-field throw-field" aria-hidden="true">
+        <canvas id="voice-canvas"></canvas>
+        <div class="throw-sky"></div>
+        <div class="throw-field-lines"><i></i><i></i><i></i><i></i><i></i></div>
+        <svg class="throw-player" viewBox="0 0 130 185" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="58" cy="176" rx="47" ry="7" fill="#141338" opacity=".45"/>
+          <path d="M40 121h18l-2 41-12 8-11-4 6-17zm22 0h17l9 28 9 14-14 8-11-14z" fill="#272240" stroke="#211c35" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M32 165c5-1 9 2 13 2l10-4 3 10c-2 4-12 5-26 3-7 0-8-6 0-11zm52 3 12-7 9 6c8 6 4 10-3 10H84z" fill="#f8f1e3" stroke="#211c35" stroke-width="3"/>
+          <path d="M36 89c-12 1-16 15-22 30-2 5 1 8 7 9l8-7 13-21" fill="#bd744c" stroke="#2b2036" stroke-width="3" stroke-linecap="round"/>
+          <g id="throw-arm"><path d="M76 88c12 6 19 13 27 11l12-12c5-4 11 1 7 7l-12 14c-10 8-20 3-32-6" fill="#c77e57" stroke="#2b2036" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <path d="M40 77h36l14 18-11 10 3 27c-17 6-35 6-51 0l2-29-10-6z" fill="#155964" stroke="#251d36" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M50 66h18v14c-3 9-15 9-18 0z" fill="#c77e57" stroke="#2b2036" stroke-width="3"/>
+          <path d="M39 36c-6-9-2-22 8-25-1 10 8 7 11 9 10-6 21-4 28 6 10 12 7 37-5 51-6-7-20-10-35-4-7-9-13-24-7-37z" fill="#2b2036"/>
+          <path d="M44 48c-3-5-9-2-8 4 1 5 5 9 9 8 4 13 15 18 25 13 11-5 16-18 13-32-5-2-11-6-15-13-6 9-13 14-24 20z" fill="#ce8660" stroke="#2b2036" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M54 50c1-2 3-2 4 0m14-2c1-2 3-2 4 0m-14 13c3 3 6 3 9 0" stroke="#352139" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <rect x="36" y="95" width="42" height="21" rx="4" fill="#063044"/>
+          <image href="./css/nitzanim-official.png" x="37" y="99" width="40" height="12" preserveAspectRatio="xMidYMid meet"/>
+        </svg>
+        <span id="throw-ball" class="throw-ball"></span>
+      </div>
+      <p id="voice-range" class="voice-range">מסלול הזריקה מחכה לכן.</p>
+    </div>
+    <div id="voice-setup">
+      <p>שלושה סיבובים, 45 שניות לכל סיבוב. התייעצו, ואז העבירו את ההקלדה לחברה אחרת בסיבוב הבא.</p>
+      <button class="btn" type="button" id="voice-start">התחילו משחק</button>
     </div>
     <div id="voice-turn" hidden>
-      <p class="voice-counter" id="voice-count"></p><h3 id="voice-question" tabindex="-1">הדילמה שלכן</h3><p id="voice-context"></p>
-      <div id="voice-prompt" hidden><p><strong>קלף הקול שלכן:</strong> <span id="voice-clue"></span></p><div id="voice-options" role="group" aria-label="בחרו תשובה אחת"></div></div>
-      <button type="button" class="btn" id="voice-reveal">פתחי את קלף הקול שלך</button>
+      <p class="voice-counter"><span id="voice-count"></span><span id="voice-clock" role="timer" aria-label="זמן לסיבוב" dir="ltr"></span></p>
+      <h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3><p id="voice-context"></p>
+      <form id="voice-answer-form"><label for="voice-answer">התשובה שלכן</label><div class="throw-form-row"><input id="voice-answer" type="text" maxlength="64" dir="auto" autocomplete="off" enterkeyhint="send" required><button type="submit" class="btn" id="voice-throw">זרקו!</button></div></form>
+      <p id="voice-status" role="status"></p>
+      <button type="button" class="btn" id="voice-next" hidden>לסיבוב הבא</button>
     </div>
     <div id="voice-result" hidden>
-      <h3 id="voice-result-title" tabindex="-1">כל הקולות על הקיר</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
-      <p id="voice-missing"></p>
-      <label for="voice-guard">איזה שינוי ימנע פגיעה בקול שעדיין קל לפספס?</label><select id="voice-guard"></select>
-      <p role="status" id="voice-guard-feedback"></p>
-      <button type="button" class="btn" id="voice-finish" disabled>סיימו את התחנה ושמרו התקדמות</button>
+      <h3 id="voice-result-title" tabindex="-1">תוצאות המשחק</h3><p id="voice-turn-summary"></p><ul id="voice-tally"></ul>
+      <button type="button" class="btn" id="voice-finish">פתחו את קוד המעבר</button>
     </div>
-    <p class="voice-note">בלי חשבון, בלי שמות ובלי העלאת תשובות. הצלחתן כשכל חברות הצוות השתתפו ובחרתן ביחד דרך להקשיב לקול נוסף.</p>
-    <p id="voice-status" role="status"></p>
+    <p class="voice-note">המשחק משתמש במאגר תשובות מקומי ובדרגות שכיחות של המשחק, לא בנתוני שחקניות אחרות. הנקודות נשארות בתחנה ואינן משפיעות על תוצאות המרוץ.</p>
   </section>
   <section class="section gate flow-panel" id="finish" aria-labelledby="pass-summary" hidden>
     <div id="passed" class="pass" hidden>
       <canvas id="celebration" aria-hidden="true" hidden></canvas><h2 id="pass-summary" tabindex="-1">סיימתן</h2>
-      <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: שמעתן את כל הקולות!</span></p>
+      <p class="nitzi-finish"><img src="./css/nitzi.svg" alt="" width="52" height="52"><span>ניצי מוחאת כפיים: סיימתן את כל הסיבובים!</span></p>
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
       <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p><p>בחרו בדילמה שלא שיחקתן, או חזרו לדילמה ששיחקתן. אחת מציעה עמדה; השנייה מצביעה על מי שעדיין לא נהנתה מהפתרון; השלישית מציעה בדיקה אחת שמראה אם ההחלטה באמת תעזור לה. בזוג, אחת לוקחת שני תורות.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
+      <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p><p>בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
       <p id="discussion-question" hidden>איזה קול עוד חסר, ואיך תשמעו אותו לפני שתחליטו?</p><button id="discussion-open" class="btn ghost" type="button">שאלה לשיחה</button>
     </div>
   </section>
@@ -297,7 +340,228 @@
   <p id="trivia-feedback" role="status"></p><button type="button" class="btn ghost" id="trivia-next">דלגו ועברו</button>
 </dialog>
 <div class="v5-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
-<script src="./js/voice-game.mjs" type="module"></script>
+<script type="module">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // The weights are game design, not measured popularity. Names are verified against
+  // the Israel Olympic Committee and the Nobel Prize's official list of women laureates.
+  const questions = [
+    {
+      title:'שם פרטי לנערה שמתחיל באות מ׳', cue:'שם אחד, בעברית. חפשו שם שבטח לא קפץ לכולן לראש.', rival:1,
+      names:[['מיה|מאיה|maya',0],['מיכל|michal',0],['מיקה|mika',0],['מיכאלה|michaela',1],['מילי|mili',1],['מור|mor',1],['מורן|moran',1],['מיטל|meital',1],['מעיין|מעין|maayan',1],['מאי|may',1],['מרים|miriam',1],['מילה|mila',1],['מירי|miri',1],['מריה|maria',1],['מישל|michelle',2],['מוריה|moria',2],['מרב|מירב|merav|meirav',2],['מלאני|melanie',2],['מילנה|milena',2],['מרגלית|margalit',2],['מזל|mazal',2],['מחול|machol',2],['מנאל|manal',2],['מונה|mona',2],['מונא|muna',2],['מוניקה|monica',2],['מאי לי|מיילי|miley',2],['מרטינה|martina',2],['מרינה|marina',2],['מינא|mina',2],['מנוחה',2],['מיקאלה',2],['מאלק|malak',2],['מארי|מרי|mary',2],['מרתה|מרטה|martha',2],['מיכלינה',2],['מוריאל|muriel',2],['מורין|maureen',2],['מרילין|marilyn',2],['מייס|mays',2],['מייסא|maysa',2],['מגדלנה|magdalena',2]],
+    },
+    {
+      title:'ספורטאית שזכתה במדליה אולימפית אישית לישראל עד פריז 2024', cue:'חשבו על ג׳ודו, גלישת רוח, טאקוונדו או התעמלות אמנותית.', rival:1,
+      names:[['לינוי אשרם|linoy ashram|lenoy ashram',0],['יעל ארד|yael arad',0],['ענבר לניר|inbar lanir',1],['ירדן ג׳רבי|ירדן גרבי|yarden gerbi',1],['רז הרשקו|raz hershko',1],['אבישג סמברג|avishag samberg|avishag semberg',2],['שרון קנטור|sharon kantor',2]],
+    },
+    {
+      title:'אישה שזכתה בפרס נובל', cue:'אפשר לבחור מכל תחום. כתבו שם מלא; אפשר גם באנגלית.', rival:2,
+      names:[['מארי קירי|מרי קירי|marie curie',0],['עדה יונת|ada yonath',0],['מלאלה יוספזאי|מלאלה יוספזיי|מלאלה|malala yousafzai',0],['אמא תרזה|האם תרזה|mother teresa',1],['קטלין קריקו|קטלין קאריקו|katalin kariko',1],['טו יו יו|טו יויו|tu youyou',2],['ואנגרי מאטאיי|ונגרי מאטאי|wangari maathai',2],['דוריס לסינג|דורות לסינג|doris lessing',2],['טוני מוריסון|toni morrison',1],['דונה סטריקלנד|donna strickland',2],['אנדראה גז|אנדריאה גז|andrea ghez',2],['ג׳ניפר דאודנה|ג׳ניפר דאודנא|jennifer doudna',2],['עמנואל שרפנטייה|עמנואל שרפנטיה|emmanuelle charpentier',2],['קרולין ברטוצי|קרולין ברטוזי|carolyn bertozzi',2],['פרנסס ארנולד|frances arnold',2],['דורותי הודג׳קין|דורותי קרופוט הודג׳קין|dorothy hodgkin|dorothy crowfoot hodgkin',2],['אירנה ז׳וליו קירי|אירן ז׳וליו קירי|irene joliot curie',2],['ברברה מקלינטוק|barbara mcclintock',2],['ריטה לוי מונטלצ׳יני|rita levi montalcini',2],['מריה רסה|מריה ראסה|maria ressa',2],['שירין עבאדי|שירין איבאדי|shirin ebadi',2],['אן ל׳הולייה|אן לולייה|anne lhuillier',2],['האן קאנג|האן קנג|han kang',2],['אנני ארנו|annie ernaux',2],['אליס מונרו|alice munro',2],['סווטלנה אלכסייביץ׳|סבטלנה אלכסייביץ|svetlana alexievich',2],['נדין גורדימר|nadine gordimer',2],['פרל בק|pearl buck',2]],
+    },
+  ];
+  const normalize = text => text.normalize('NFKD').toLowerCase().replace(/\p{M}|[^\p{L}]/gu,'');
+  const lookup = questions.map(q => new Map(q.names.flatMap(([names, rank]) => names.split('|').map(name => [normalize(name), rank]))));
+  const points = [40,75,115];
+  const lengths = [8,15,23];
+  let state, clock, view, webglMode = false, lastRank = -1;
+  let onComplete = () => {};
+  const field = $('voice-field');
+  const ball = $('throw-ball');
+  const roundDuration = 45000;
+  function identity(){
+    try { return `${localStorage.getItem('nitzanim_v1_team_name') ?? ''}:${localStorage.getItem('nitzanim_v1_start_time') ?? ''}`; }
+    catch { return ''; }
+  }
+  const progressKey = 'nitzanim_v1_station04_throw_rounds_v1';
+  function save(){ try { sessionStorage.setItem(progressKey, JSON.stringify(state)); } catch { /* Continue without storage. */ } }
+  function score(){
+    $('voice-score').textContent = state.results.reduce((sum,x) => sum+(points[x] || 0),0);
+    $('voice-rival').textContent = state.results.reduce((sum,_,i) => sum+points[questions[i].rival],0);
+  }
+  function renderClock(){
+    const remaining = Math.max(0,Math.ceil((state.end-Date.now())/1000));
+    $('voice-clock').textContent = `0:${String(remaining).padStart(2,'0')}`;
+    if(remaining===0 && state.phase==='question') land(-1);
+  }
+  function openQuestion(index){
+    clearInterval(clock);
+    const q = questions[index];
+    $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;
+    $('voice-count').textContent=`סיבוב ${index+1} מתוך ${questions.length}`;
+    $('voice-question').textContent=q.title;$('voice-context').textContent=q.cue;
+    $('voice-answer-form').hidden=false;$('voice-answer').value='';$('voice-status').textContent='';$('voice-next').hidden=true;
+    $('voice-range').textContent='מסלול הזריקה מחכה לכן.';
+    lastRank=-1;view?.reset();ball.getAnimations().forEach(a=>a.cancel());ball.style.left='23%';ball.style.top='63%';
+    $('voice-question').focus({preventScroll:true});
+    renderClock();if(state.phase==='question') clock=setInterval(renderClock,250);
+  }
+  function toss(rank, animated){
+    lastRank=rank;
+    if(animated && !reduce.matches){
+      field.classList.remove('is-throwing');void field.offsetWidth;field.classList.add('is-throwing');
+    }
+    if(rank<0)return;
+    view?.toss(rank,animated && !reduce.matches && webglMode);
+    const end=['51%','67%','89%'][rank];
+    ball.getAnimations().forEach(a=>a.cancel());ball.style.left=end;ball.style.top='76%';
+    if(animated && !reduce.matches && !webglMode){
+      ball.animate([{left:'23%',top:'63%'},{left:`${(23 + parseInt(end,10))/2}%`,top:['37%','29%','17%'][rank],offset:.51},{left:end,top:'76%'}],{duration:800+rank*180,easing:'linear'});
+    }
+  }
+  function renderLanding(rank, animated){
+    $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;
+    $('voice-count').textContent=`סיבוב ${state.round+1} מתוך ${questions.length}`;
+    $('voice-question').textContent=questions[state.round].title;$('voice-context').textContent='';
+    $('voice-clock').textContent='';$('voice-answer-form').hidden=true;
+    $('voice-range').textContent = rank<0 ? 'הזמן נגמר לפני הזריקה.' : `הכדור נחת במרחק ${lengths[rank]} מ׳.`;
+    $('voice-status').textContent = `לכן: ${points[rank] || 0} נקודות. ליריבה הממוחשבת: ${points[questions[state.round].rival]} נקודות.`;
+    $('voice-next').hidden=false;$('voice-next').textContent=state.round===questions.length-1?'לתוצאות המשחק':'לסיבוב הבא';
+    toss(rank,animated);
+    $('voice-next').focus({preventScroll:true});
+  }
+  function land(rank){
+    if(state.phase!=='question')return;
+    clearInterval(clock);state.results.push(rank);state.phase='landed';save();score();renderLanding(rank,true);
+  }
+  function results(){
+    clearInterval(clock);$('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=false;
+    const team=Number($('voice-score').textContent), rival=Number($('voice-rival').textContent);
+    $('voice-result-title').textContent=team>rival?'עקפתן את היריבה!':team===rival?'המשחק נגמר בתיקו':'סיימתן את שלושת הסיבובים';
+    $('voice-turn-summary').textContent=`לכן ${team} נקודות, ליריבה הממוחשבת ${rival}. כל תוצאה מאפשרת לפתוח את קוד המעבר.`;
+    $('voice-tally').replaceChildren(...state.results.map((rank,i)=>{
+      const li=document.createElement('li');li.textContent=`סיבוב ${i+1}: ${points[rank] || 0} נקודות שלכן, ${points[questions[i].rival]} ליריבה.`;return li;
+    }));
+    $('voice-result-title').focus({preventScroll:true});
+  }
+  function next(){
+    if(state.phase!=='landed')return;
+    if(state.round===questions.length-1){state.phase='result';save();results();return;}
+    state.round++;state.phase='question';state.end=Date.now()+roundDuration;save();openQuestion(state.round);
+  }
+  function start(){
+    state={team:identity(),round:0,phase:'question',end:Date.now()+roundDuration,results:[]};save();score();openQuestion(0);
+  }
+  function restore(){
+    try{
+      const s=JSON.parse(sessionStorage.getItem(progressKey) || 'null');
+      if(!s || s.team!==identity() || !Number.isInteger(s.round) || s.round<0 || s.round>=questions.length || !['question','landed','result'].includes(s.phase) || !Number.isFinite(s.end) || !Array.isArray(s.results) || s.results.length!==s.round+Number(s.phase!=='question') || s.results.some(x=>![-1,0,1,2].includes(x)) || (s.phase==='result'&&s.round!==questions.length-1))return;
+      state=s;score();
+      if(s.phase==='result')results();else if(s.phase==='landed')renderLanding(s.results[s.round],false);else openQuestion(s.round);
+    }catch{ /* An old or unavailable session must not stop the activity. */ }
+  }
+  $('voice-start').addEventListener('click',start);
+  $('voice-next').addEventListener('click',next);
+  $('voice-finish').addEventListener('click',()=>{if(state?.phase==='result')onComplete();});
+  $('voice-answer-form').addEventListener('submit',event=>{
+    event.preventDefault();if(state?.phase!=='question')return;
+    if(Date.now()>=state.end){land(-1);return;}
+    const rank=lookup[state.round].get(normalize($('voice-answer').value));
+    if(rank===undefined){$('voice-status').textContent='לא מצאנו את התשובה במאגר של המשחק. נסו איות אחר או תשובה אחרת.';return;}
+    land(rank);
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state?.phase==='question')renderClock();});
+  window.addEventListener('pageshow',()=>{if(state?.phase==='question')renderClock();});
+  function showMode(enabled){
+    webglMode=enabled;field.dataset.ready=enabled?'3d':'2d';
+    $('voice-mode').textContent=enabled?'מעבר לדו־ממד':'מעבר לתלת־ממד';
+    $('voice-mode').setAttribute('aria-pressed',String(!enabled));
+    if(enabled){view?.resize();if(lastRank>=0)view?.toss(lastRank,false);}
+    else if(lastRank>=0)toss(lastRank,false);
+  }
+  $('voice-mode').addEventListener('click',()=>showMode(!webglMode));
+  async function setupScene(){
+    try {
+      const canvas=$('voice-canvas');
+      const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
+      if(!context)return;
+      const {WebGLRenderer,Scene,OrthographicCamera,AmbientLight,DirectionalLight,Mesh,MeshStandardMaterial,Color,BoxGeometry,SphereGeometry} = await import('./vendor/three.module.js');
+      const renderer=new WebGLRenderer({canvas,context,antialias:true});renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));
+      const scene=new Scene();scene.background=new Color('#797abd');
+      const camera=new OrthographicCamera(-6,6,3,-3,.1,120);camera.position.set(0,5.5,19);camera.lookAt(0,1.35,0);
+      scene.add(new AmbientLight(0xe1e9ff,1.8));
+      const light=new DirectionalLight(0xffedb4,2.3);light.position.set(-3,8,5);scene.add(light);
+      function mesh(geometry,color,x,y,z){const obj=new Mesh(geometry,new MeshStandardMaterial({color}));obj.position.set(x,y,z);scene.add(obj);return obj;}
+      mesh(new BoxGeometry(15,.24,4.2),0x2a7868,0,-.19,0);
+      mesh(new BoxGeometry(15,.04,.045),0xe6edba,0,-.035,1.58);
+      mesh(new BoxGeometry(15,.04,.045),0xe6edba,0,-.035,-.86);
+      for(let i=0;i<12;i++){
+        mesh(new BoxGeometry(.032,.045,2.46),i%3===0?0xe1e9ba:0x79b49d,i*1.1-5.5,-.03,.36);
+        mesh(new BoxGeometry(.3,.25+i%4*.15,.4),0x7456b0,i*1.37-7,-.05,-1.9);
+      }
+      mesh(new SphereGeometry(.45,20,16),0xffd88a,4.6,2.6,-2.9);
+      const puck=mesh(new SphereGeometry(.19,20,14),0xffd860,-3.3,.58,1.0);
+      const distances=[.1,2.05,4.65];let frame=0, stopped=false, left=-3.3;
+      function draw(){ if(!stopped)renderer.render(scene,camera); }
+      function resize(){
+        if(!canvas.clientWidth||!canvas.clientHeight||stopped)return;
+        const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);
+        const half=Math.max(6.0,2.35*w/h), vertical=half*h/w;
+        Object.assign(camera,{left:-half,right:half,bottom:-vertical,top:vertical});camera.updateProjectionMatrix();
+        const previously=left;left=-half*.55;if(lastRank<0 && Math.abs(puck.position.x-previously)<.1)puck.position.x=left;
+        draw();
+      }
+      function reset(){cancelAnimationFrame(frame);puck.position.set(left,.62,1);draw();}
+      function showThrow(rank,moving){
+        cancelAnimationFrame(frame);
+        const end=distances[rank];
+        if(!moving){puck.position.set(end,.16,.88);draw();return;}
+        const begin=performance.now(),duration=780+rank*180;
+        function move(now){
+          if(stopped)return;
+          const t=Math.min(1,(now-begin)/duration);
+          puck.position.set(left+(end-left)*t,.62-.46*t+(1.6+rank*.50)*4*t*(1-t),1-.12*t);
+          draw();if(t<1)frame=requestAnimationFrame(move);
+        }
+        frame=requestAnimationFrame(move);
+      }
+      view={reset,resize,toss:showThrow};
+      const ro=new ResizeObserver(resize);ro.observe(field);
+      canvas.addEventListener('webglcontextlost',event=>{
+        event.preventDefault();stopped=true;cancelAnimationFrame(frame);ro.disconnect();view=null;
+        showMode(false);$('voice-mode').hidden=true;
+      },{once:true});
+      $('voice-mode').hidden=false;showMode(true);
+    } catch { view=null;showMode(false); }
+  }
+  const gate=window.NitzanimGatekeeper, station=window.StationV4, v5=window.StationV5;
+  const stationState=gate.read();let config=gate.fallback, done=false, loaded=false, pendingProgress=false;
+  gate.init(()=>$('staff-wall').showModal());
+  $('staff-close').addEventListener('click',()=>$('staff-wall').close());
+  $('staff-unlock').addEventListener('click',()=>{$('staff-wall').close();complete(true);});
+  async function reportCompletion(){
+    if(done&&pendingProgress&&loaded&&navigator.onLine&&config.apiUrl&&config.publishableKey){
+      pendingProgress=false;
+      try{await fetch(new URL('/rest/v1/race_progress',config.apiUrl),{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_name:window.RaceFreeEntry?.progressTeam()||'קבוצה',station:4})});}catch{ /* Local completion does not depend on the report. */ }
+    }
+  }
+  function revealFinish(focus){
+    $('tasks').hidden=true;$('finish').hidden=false;$('passed').hidden=false;$('next-code').textContent=config.nextCode;
+    if(focus)$('pass-summary').focus();
+  }
+  function complete(staff=false){
+    if(done)return;
+    done=true;clearInterval(clock);stationState.checks=[true,true,true];stationState.unlocked=true;stationState.staff=staff;gate.save(stationState);
+    const recorded=station.complete();pendingProgress=true;
+    station.stage($('passed'),()=>revealFinish(true));station.play('victory');station.celebrate();v5.vibrate();
+    dispatchEvent(new Event('race:station-complete'));void reportCompletion();
+    if(!recorded)station.toast('המעבר נפתח, אבל המכשיר לא שמר את סימון ההשלמה.');
+  }
+  onComplete=complete;
+  window.RaceAssist?.mount($('tasks'),{
+    current:()=>!done&&state?.phase==='question'?`throw:${state.round}`:null,
+    advance:()=>{if(state?.phase==='question'){$('voice-context').textContent=`רמז: ${questions[state.round].cue}`;$('voice-status').textContent='נפתח רמז. המדריכה לא עונה במקום הקבוצה.';}},
+    description:()=> 'הסיוע מציג רמז לשאלה. הוא לא זורק, לא נותן נקודות ולא מסיים את התחנה.'
+  });
+  if(stationState.unlocked){done=true;revealFinish(false);}else{restore();void setupScene();}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  fetch('./data/config.json').then(r=>r.ok?r.json():{}).then(raw=>{
+    const safeOrigin=(()=>{try{const u=new URL(raw.apiUrl);return u.protocol==='https:'&&u.hostname.endsWith('.supabase.co')?u.origin:'';}catch{return '';}})();
+    config={...config,nextCode:/^NIZ-4[A-Z0-9]{2}$/.test(raw.nextCode)?raw.nextCode:config.nextCode,apiUrl:safeOrigin,publishableKey:typeof raw.publishableKey==='string'?raw.publishableKey:''};
+  }).catch(()=>{}).finally(()=>{loaded=true;if(done)$('next-code').textContent=config.nextCode;void reportCompletion();});
+})();
+</script>
 <!--
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
@@ -541,10 +805,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
 })();
 </script>
-<a class="race-return-map" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading"><span aria-hidden="true">→</span> לבחירת משימה</a>
+<nav class="race-return-nav" aria-label="ניווט במרוץ"><a class="race-return-map" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading"><span aria-hidden="true">→</span> לבחירת משימה</a></nav>
 <script>
   (() => {
-    const returnLink = document.querySelector('body > .race-return-map');
+    const returnLink = document.querySelector('.race-return-nav > .race-return-map');
     function addModalLink(dialog) {
       if (dialog.matches('dialog[open]') && !dialog.querySelector(':scope > .race-return-map')) {
         dialog.append(returnLink.cloneNode(true));
