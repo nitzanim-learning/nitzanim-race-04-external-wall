@@ -545,7 +545,7 @@
   const points=[40,75,115], lengths=[8,15,23], marks=[39,63,89];
   const roundDuration=45_000;
   let state,clock,view,webglMode=false,lastThrow=null,landingTimer,selectedSuggestion;
-  let onComplete=()=>{};
+  let onComplete=()=>{}, composing=false;
   const field=$('voice-field'), ball=$('throw-ball'), rivalBall=$('throw-rival-ball'), game=$('tasks');
   const progressKey='nitzanim_v1_station04_throw_rounds_v2';
   const oldKey='nitzanim_v1_station04_throw_rounds_v1';
@@ -587,14 +587,16 @@
     ball.hidden=false;rivalBall.hidden=true;
     $('voice-range').hidden=true;
   }
-  function openRound(reveal,{focus=true}={}){
+  function openRound(reveal,{focus=true,resumed=false}={}){
     clearInterval(clock);resetThrow();clearSuggestion();setPhase(reveal?'question':'ready');
     $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;$('voice-landing').hidden=true;
     $('voice-count').textContent=`סיבוב ${state.round+1} מתוך 3`;
     $('voice-category').textContent=round().category;
     $('voice-question').textContent=reveal?round().title:state.round===0?'הטלפון אצל הראשונה?':'תעבירו את הטלפון';
     $('voice-handoff').hidden=reveal;$('voice-handoff').textContent=state.round===0?'אחת מקלידה, כולן חושבות יחד. השאלה והשעון ייפתחו כשתלחצו על מוכנות.':'ההקלדה עוברת לחברה אחרת. כשתהיו מוכנות, לחצו כדי לחשוף את השאלה ולהתחיל את 45 השניות.';
-    $('voice-ready').hidden=reveal;$('voice-timer').hidden=!reveal;$('voice-answer-form').hidden=!reveal;$('voice-answer').value='';
+    $('voice-ready').hidden=reveal;$('voice-timer').hidden=!reveal;$('voice-answer-form').hidden=!reveal;
+    composing=false;$('voice-answer').value=reveal?state.draft??'':'';
+    if(reveal&&resumed&&state.draft&&state.end>Date.now())$('voice-status').textContent='הטיוטה חזרה. אם אתן מוכנות, אפשר להמשיך לערוך או לזרוק.';
     $('voice-hint').setAttribute('aria-expanded',String(Boolean(state.hinted)));
     $('voice-hint').textContent=state.hinted?'הסתירו רמז':'רמז';
     $('voice-context').textContent=reveal&&state.hinted?`רמז: ${round().cue}`:'';
@@ -674,7 +676,7 @@
     if(state?.phase!=='question')return;
     const rival=rivalAnswer();
     const outcome={rank:answer?.rank??-1,answer:answer?.label??'',rivalRank:rival.rank,rival:rival.label};
-    clearInterval(clock);state.results.push(outcome);state.phase='landed';save();showLanding(outcome,true);
+    clearInterval(clock);delete state.draft;state.results.push(outcome);state.phase='landed';save();showLanding(outcome,true);
   }
   function results({focus=true}={}){
     clearInterval(clock);clearTimeout(landingTimer);setPhase('result');
@@ -725,7 +727,7 @@
   }
   function ready(){
     if(state?.phase!=='ready')return;
-    state.phase='question';state.end=Date.now()+roundDuration;save();openRound(true);
+    delete state.draft;state.phase='question';state.end=Date.now()+roundDuration;save();openRound(true);
   }
   const validRound=s=>s&&Number.isInteger(s.round)&&s.round>=0&&s.round<3&&Array.isArray(s.results)&&Number.isFinite(s.end);
   function migrate(){
@@ -739,10 +741,12 @@
       const raw=JSON.parse(sessionStorage.getItem(progressKey)||'null');
       const s=raw?.team===identity()?raw:migrate();
       if(!validRound(s)||!['ready','question','landed','result'].includes(s.phase)||!Number.isInteger(s.seed)||s.seed<0||s.seed>2||s.results.length!==s.round+Number(['landed','result'].includes(s.phase))||s.results.some(x=>!x||![-1,0,1,2].includes(x.rank)||![0,1,2].includes(x.rivalRank)||typeof x.answer!=='string'||typeof x.rival!=='string')||(s.phase==='result'&&s.round!==2))return;
+      if(s.phase!=='question'||s.end<=Date.now()||typeof s.draft!=='string')delete s.draft;
+      else s.draft=s.draft.slice(0,$('voice-answer').maxLength);
       state=s;save();score();
       if(s.phase==='result')results({focus:false});
       else if(s.phase==='landed')showLanding(s.results[s.round],false,{focus:false});
-      else openRound(s.phase==='question',{focus:false});
+      else openRound(s.phase==='question',{focus:false,resumed:true});
     }catch{/* An old or unavailable session must not stop the activity. */}
   }
   function oneEdit(a,b){
@@ -763,13 +767,22 @@
   $('voice-hint').addEventListener('click',()=>showHint(!state.hinted));
   $('voice-replay').addEventListener('click',()=>{if(lastThrow){toss(lastThrow,true);field.scrollIntoView({block:'nearest',behavior:'instant'});}});
   $('voice-finish').addEventListener('click',()=>{if(state?.phase==='result')onComplete();});
-  $('voice-answer').addEventListener('input',clearSuggestion);
+  function saveDraft(){
+    if(state?.phase!=='question'||Date.now()>=state.end)return;
+    const input=$('voice-answer'), value=input.value.slice(0,input.maxLength);
+    if(state.draft===value)return;
+    if(value)state.draft=value;else delete state.draft;
+    save();
+  }
+  $('voice-answer').addEventListener('compositionstart',()=>{composing=true;});
+  $('voice-answer').addEventListener('compositionend',()=>{composing=false;saveDraft();});
+  $('voice-answer').addEventListener('input',()=>{clearSuggestion();saveDraft();});
   $('voice-suggestion').addEventListener('click',()=>{
     if(!selectedSuggestion||state?.phase!=='question')return;
-    $('voice-answer').value=selectedSuggestion;clearSuggestion();$('voice-answer').focus();
+    $('voice-answer').value=selectedSuggestion;saveDraft();clearSuggestion();$('voice-answer').focus();
   });
   $('voice-answer-form').addEventListener('submit',event=>{
-    event.preventDefault();if(state?.phase!=='question')return;
+    event.preventDefault();if(state?.phase!=='question'||composing)return;
     if(Date.now()>=state.end){land(null);return;}
     const key=normalize($('voice-answer').value), entries=round().entries, exact=entries.get(key);
     clearSuggestion();
