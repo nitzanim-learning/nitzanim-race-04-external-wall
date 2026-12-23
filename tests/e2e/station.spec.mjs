@@ -61,6 +61,35 @@ test('three rounds show explainable scores, resume on reload and leave the race 
   expect(errors).toEqual([]);
 });
 
+test('practice teaches the throw without writing progress or starting the clock', async({page})=>{
+  const posts=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/race_progress'))posts.push(r.url());});
+  await page.clock.install();await page.goto('/');
+  await page.locator('#voice-practice-open').click();
+  await expect(page.locator('#voice-practice-title')).toBeFocused();
+  await page.clock.fastForward(90_000);
+  await expect(page.locator('#voice-clock')).toBeHidden();
+  await page.locator('#voice-practice-banana').press('Enter');
+  await expect(page.locator('#voice-practice-feedback')).toContainText('8 מ׳');
+  await expect(page.locator('#voice-practice-banana')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#voice-practice-kumquat').click();
+  await expect(page.locator('#voice-practice-feedback')).toContainText('23 מ׳');
+  await expect(page.locator('#voice-practice-banana')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#voice-score')).toHaveText('0');
+  await expect(page.locator('#passed')).toBeHidden();
+  const progress=await page.evaluate(()=>[sessionStorage.getItem('nitzanim_v1_station04_throw_rounds_v2'),localStorage.getItem('nitzanim_v1_station04_complete')]);
+  expect(progress).toEqual([null,null]);expect(posts).toEqual([]);
+  await page.locator('#voice-practice-close').click();
+  await expect(page.locator('#voice-practice-open')).toBeFocused();
+  await page.locator('#voice-practice-open').click();
+  await expect(page.locator('#voice-practice-feedback')).toBeEmpty();
+  await page.locator('#voice-practice-start').click();
+  await expect(page.locator('#voice-practice')).toBeHidden();
+  await expect(page.locator('#voice-ready')).toBeFocused();
+  await expect(page.locator('#voice-clock')).toBeHidden();
+  await startRound(page);
+  await expect(page.locator('#voice-clock')).toHaveText(/^0:4[45]$/);
+});
+
 test('the clock waits for handoff across reload, then times out without giving team points', async ({ page }) => {
   await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();
   await page.clock.fastForward(60_000);
