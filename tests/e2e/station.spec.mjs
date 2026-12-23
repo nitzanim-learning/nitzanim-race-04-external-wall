@@ -134,6 +134,24 @@ test('a fresh group does not restore a draft from a previous group',async({page}
   await expect(page.locator('#voice-answer')).toBeEmpty();
 });
 
+test('a mobile keyboard-sized viewport keeps the answer and throw button together without moving on typing',async({page},testInfo)=>{
+  test.skip(!testInfo.project.name.endsWith('375'),'Touch viewport behavior');
+  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  const row=page.locator('#voice-entry-row'), input=page.locator('#voice-answer');
+  await input.focus();
+  await page.evaluate(()=>{
+    window.scrollTo(0,0);
+    Object.defineProperty(window.visualViewport,'height',{configurable:true,value:300});
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(()=>row.evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(238);
+  await expect(page.locator('#voice-throw')).toBeVisible();
+  const first=await page.evaluate(()=>window.scrollY);
+  await input.pressSequentially('mi');
+  expect(await page.evaluate(()=>window.scrollY)).toBe(first);
+  await submit(page,'מיכל');await expect(page.locator('#voice-team-answer')).toHaveText('מיכל');
+});
+
 test('a spelling suggestion needs confirmation and a hint never scores', async({page})=>{
   await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-hint').click();await expect(page.locator('#voice-context')).toContainText('רמז:');

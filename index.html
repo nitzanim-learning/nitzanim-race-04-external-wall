@@ -348,7 +348,7 @@
         <p id="voice-category" class="throw-category"></p><h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3>
         <p id="voice-handoff" hidden></p>
         <button type="button" id="voice-ready" class="btn" hidden>מוכנות! התחילו שעון</button>
-        <form id="voice-answer-form" hidden><label for="voice-answer">התשובה שלכן</label><div class="throw-form-row"><input id="voice-answer" type="text" maxlength="64" dir="auto" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-describedby="voice-context" required><button type="submit" class="btn" id="voice-throw">זרקו!</button></div><div class="throw-help"><button type="button" class="btn ghost" id="voice-hint" aria-expanded="false" aria-controls="voice-context">רמז</button></div></form>
+        <form id="voice-answer-form" hidden><label for="voice-answer">התשובה שלכן</label><div class="throw-form-row" id="voice-entry-row"><input id="voice-answer" type="text" maxlength="64" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="voice-context" required><button type="submit" class="btn" id="voice-throw">זרקו!</button></div><div class="throw-help"><button type="button" class="btn ghost" id="voice-hint" aria-expanded="false" aria-controls="voice-context">רמז</button></div></form>
         <p id="voice-context" role="status"></p>
         <p id="voice-status" role="status"></p>
         <button id="voice-suggestion" type="button" class="btn ghost" hidden></button>
@@ -565,7 +565,7 @@
       items[i].toggleAttribute('data-done',i<state.results.length);
     }
   }
-  function setPhase(phase){game.dataset.phase=phase;const assist=game.querySelector('.race-assist-button');if(assist)assist.hidden=phase!=='question';}
+  function setPhase(phase){game.dataset.phase=phase;if(phase!=='question')$('voice-keyboard-room').hidden=true;const assist=game.querySelector('.race-assist-button');if(assist)assist.hidden=phase!=='question';}
   function spotlight(element,scroll=true){
     element.focus({preventScroll:true});
     if(!scroll)return;
@@ -773,6 +773,33 @@
     if(state.draft===value)return;
     if(value)state.draft=value;else delete state.draft;
     save();
+  }
+  // Scroll only when focusing or the keyboard changes the visible area, never on typing.
+  const viewport=window.visualViewport, touch=matchMedia('(any-pointer: coarse)');
+  const keyboardRoom=$('voice-keyboard-room');
+  let idleViewport=viewport?{width:viewport.width,height:viewport.height}:null, viewportFrame=0;
+  function positionAnswer(){
+    if(!viewport||!touch.matches)return;
+    cancelAnimationFrame(viewportFrame);
+    viewportFrame=requestAnimationFrame(()=>{
+      if(viewport.scale>1.02){keyboardRoom.hidden=true;return;}
+      if(state?.phase!=='question'||document.activeElement!==$('voice-answer')){
+        keyboardRoom.hidden=true;
+        idleViewport={width:viewport.width,height:Math.max(viewport.height,window.innerHeight)};return;
+      }
+      if(!idleViewport||Math.abs(viewport.width-idleViewport.width)>32||idleViewport.height-viewport.height<100){keyboardRoom.hidden=true;return;}
+      keyboardRoom.style.height=`${idleViewport.height-viewport.height}px`;
+      keyboardRoom.hidden=false;
+      const row=$('voice-entry-row').getBoundingClientRect(), top=viewport.offsetTop+12, bottom=viewport.offsetTop+viewport.height-64;
+      if(bottom-top<row.height)return;
+      const distance=row.bottom>bottom?row.bottom-bottom:row.top<top?row.top-top:0;
+      if(Math.abs(distance)>2)window.scrollBy({top:distance,behavior:'instant'});
+    });
+  }
+  if(viewport){
+    viewport.addEventListener('resize',positionAnswer,{passive:true});
+    $('voice-answer').addEventListener('focus',positionAnswer);
+    $('voice-answer').addEventListener('blur',positionAnswer);
   }
   $('voice-answer').addEventListener('compositionstart',()=>{composing=true;});
   $('voice-answer').addEventListener('compositionend',()=>{composing=false;saveDraft();});
@@ -1147,6 +1174,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
 })();
 </script>
+<div id="voice-keyboard-room" aria-hidden="true" hidden></div>
 <nav class="race-return-nav" aria-label="ניווט במרוץ"><a class="race-return-map" href="https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading"><span aria-hidden="true">→</span> לבחירת משימה</a></nav>
 <script>
   (() => {
