@@ -177,6 +177,11 @@
     inset-inline-end: max(.5rem, env(safe-area-inset-left));
     z-index: 40;
   }
+  .voice-finish-options { margin-block: .8rem .65rem; padding: .65rem .6rem; border: 1px solid #527e6f; border-radius: .85rem; }
+  .voice-finish-options h3 { margin: 0; font-size: 1.02rem; line-height: 1.4; }
+  .voice-finish-options p { margin-block: .15rem .45rem; font-size: .94rem; line-height: 1.35; }
+  .voice-finish-links { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .voice-finish-links > a { min-height: 44px; padding: .25rem .6rem; text-align: start; }
   dialog > .race-return-map { margin-block-start: .6rem; }
   @media print { .race-return-map { display: none; } }
 </style>
@@ -430,9 +435,14 @@
       <p><strong>הראו למדריכה</strong> את כרטיס הסיום. זה קוד המעבר שלכן:</p><code id="next-code" dir="ltr"></code>
       <p class="letter-hunt">שמרו את האות לסוף: <span class="found-letter">נ</span></p>
       <a id="next-link" class="btn" rel="noopener" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-      <p id="voice-target-note">הפעילויות הבאות הן רשות ולא מוסיפות ניקוד. אם עדיין לא סיימתן את המרוץ, השעון שלו ממשיך.</p>
-      <p><a class="btn ghost" id="voice-target-bonus" href="./target.html" aria-describedby="voice-target-note">בונוס רשות: אתגר קליעה למטרה</a></p>
-      <p><a class="btn ghost" id="voice-signal-bonus" href="./signal.html" aria-describedby="voice-target-note">בונוס רשות: רמזים מהאולפן</a></p>
+      <section class="voice-finish-options" aria-labelledby="voice-finish-options-title">
+        <h3 id="voice-finish-options-title">בונוסים לבחירה</h3>
+        <p id="voice-target-note">בלי ניקוד. עד סוף המרוץ, הזמן ממשיך להיספר.</p>
+        <div class="voice-finish-links">
+          <a class="btn ghost" id="voice-target-bonus" href="./target.html" aria-describedby="voice-target-note">אתגר קליעה למטרה</a>
+          <a class="btn ghost" id="voice-signal-bonus" href="./signal.html" aria-describedby="voice-target-note">רמזים מהאולפן</a>
+        </div>
+      </section>
       <details class="race-practice" data-station-practice="4"><summary>בונוס לתרגול בלבד (רשות): קול שעדיין חסר</summary><div class="race-practice-body"><p class="race-practice-note">אפשר לדלג. התרגול לא נרשם בלוח התוצאות; אם המרוץ עדיין נמשך, הזמן ממשיך להיספר.</p><p>בחרו אישה שלא הופיעה בתשובות שלכן. ספרו לחברות מה היא עשתה ואת מי היא יכולה לעודד ללכת בעקבותיה.</p><button type="button" data-practice-skip>סגרו את התרגול</button></div></details>
       <p id="discussion-question" hidden>איזה קול עוד חסר, ואיך תשמעו אותו לפני שתחליטו?</p><button id="discussion-open" class="btn ghost" type="button">שאלה לשיחה</button>
     </div>
