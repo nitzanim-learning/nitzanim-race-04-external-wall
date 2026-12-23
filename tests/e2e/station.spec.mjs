@@ -423,6 +423,59 @@ test('bonus drafts do not carry across local groups or invalid snapshots',async(
   await page.reload();await expect(page.locator('#target-route')).toHaveText('מסלול פתיחה');await expect(page.locator('#target-saved')).toBeHidden();
 });
 
+test('missed-only replay is optional, uses just those shots, and preserves the original recap after reload',async({page,context})=>{
+  const posts=[];context.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+  await page.goto('./target.html');
+  for(const name of ['שחייה','מארי קירי','קטלין קריקו']){
+    await page.getByRole('radio',{name}).check();await page.getByRole('button',{name:'זרקו למטרה'}).click();await page.locator('#target-next').click();
+  }
+  await expect(page.locator('#target-total')).toContainText('1 מתוך 3');
+  await expect(page.getByRole('link',{name:'חזרה לכרטיס הסיום של התחנה'})).toBeVisible();
+  await page.getByRole('button',{name:'נסו שוב רק את 2 הקליעות שהחטאתן'}).click();
+  await expect(page.locator('#target-count')).toHaveText('קליעה 1 מתוך 2');
+  await expect(page.locator('#target-question')).toContainText('אולימפיאדת פריז');
+  await page.locator('#target-leave-retry').click();
+  await expect(page.locator('#target-total')).toContainText('1 מתוך 3');
+  await page.locator('#target-retry-missed').click();
+  await page.reload();await expect(page.locator('#target-route')).toContainText('ניסיון נוסף');
+  for(const name of ['קשתות','טו יו יו']){
+    await page.getByRole('radio',{name}).check();await page.getByRole('button',{name:'זרקו למטרה'}).click();await page.locator('#target-next').click();
+  }
+  await page.reload();
+  await expect(page.locator('#target-total')).toContainText('2 מתוך 2');
+  await expect(page.locator('#target-total')).toContainText('התוצאה המקורית לא השתנתה');
+  await expect(page.locator('#target-review li')).toHaveCount(2);
+  await expect(page.locator('#target-retry-missed')).toBeHidden();
+  await page.getByRole('button',{name:'חזרו לסיכום המקורי'}).click();
+  await expect(page.locator('#target-total')).toContainText('1 מתוך 3');
+  await expect(page.locator('#target-review li')).toHaveCount(3);
+  await page.locator('#target-replay').click();await playOpeningBonus(page);
+  await expect(page.locator('#target-total')).toContainText('3 מתוך 3');
+  await expect(page.locator('#target-retry-missed')).toBeHidden();
+  expect(posts).toEqual([]);
+});
+
+test('missed-only replay accepts a pre-upgrade recap, includes all relay misses and preserves the reveal step',async({page})=>{
+  await page.goto('./target.html');
+  await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_target_session_v1',JSON.stringify({owner:JSON.stringify([null,null]),track:1,phase:'summary',revealed:false,selected:null,shots:[0,1,0]})));
+  await page.reload();
+  await expect(page.locator('#target-total')).toContainText('0 מתוך 3');
+  await expect(page.locator('#target-review li')).toHaveCount(3);
+  await page.getByRole('button',{name:'נסו שוב רק את 3 הקליעות שהחטאתן'}).click();
+  await expect(page.locator('#target-form')).toBeHidden();
+  await expect(page.locator('#target-count')).toHaveText('קליעה 1 מתוך 3');
+  await page.locator('#target-reveal').click();
+  await page.getByRole('radio',{name:'ברייקינג'}).check();
+  await page.reload();
+  await expect(page.getByRole('radio',{name:'ברייקינג'})).toBeChecked();
+  await page.locator('#target-leave-retry').click();
+  await expect(page.locator('#target-total')).toContainText('0 מתוך 3');
+  await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_target_session_v1',JSON.stringify({owner:JSON.stringify([null,null]),track:1,phase:'aim',shots:[],original:[1,0,2]})));
+  await page.reload();
+  await expect(page.locator('#target-route')).toHaveText('מסלול פתיחה');
+  await expect(page.locator('#target-saved')).toBeHidden();
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{

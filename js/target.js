@@ -64,8 +64,14 @@
     catch { return null; }
   };
   let track = 0, shots = [], phase = 'aim', revealed = false, selected = null;
+  let original = null;
   let sessionOwner = identity();
-  const rounds = () => tracks[track].rounds;
+  const missed = (course,inputs) => course.reduce((indices,r,i)=>{
+    if(inputs[i]?.metres!==r.target)indices.push(i);
+    return indices;
+  },[]);
+  const retryIndices = () => missed(tracks[track].rounds,original);
+  const rounds = () => original ? retryIndices().map(i=>tracks[track].rounds[i]) : tracks[track].rounds;
   const section = by('target-game'), summary = by('target-summary'), form = by('target-form');
   const feedback = by('target-result'), zones = by('target-zones'), options = by('target-options');
   const score = () => shots.filter((shot,i)=>shot.metres===rounds()[i].target).length;
@@ -73,7 +79,8 @@
   const choiceIndex = (r,value) => Number.isInteger(value)&&value>=0&&value<r.choices.length;
   const save = () => {
     if(sessionOwner===null||sessionOwner!==identity())return;
-    const snapshot={owner:sessionOwner,track,phase,revealed,selected,shots:shots.map((shot,i)=>rounds()[i].choices.indexOf(shot))};
+    const snapshot={owner:sessionOwner,track,phase,revealed,selected,shots:shots.map((shot,i)=>rounds()[i].choices.indexOf(shot)),
+      original:original?.map((shot,i)=>tracks[track].rounds[i].choices.indexOf(shot))??null};
     try { sessionStorage.setItem(sessionKey,JSON.stringify(snapshot)); } catch { /* Play still works without storage. */ }
   };
   const restore = () => {
@@ -81,15 +88,22 @@
     let cached;
     try { cached=JSON.parse(sessionStorage.getItem(sessionKey)??'null'); } catch { return false; }
     if(!cached||cached.owner!==sessionOwner||!Number.isInteger(cached.track)||!tracks[cached.track]||!['aim','feedback','summary'].includes(cached.phase))return false;
-    const courseList=tracks[cached.track].rounds, inputs=cached.shots;
+    const full=tracks[cached.track].rounds, inputs=cached.shots;
+    let prior=null, courseList=full;
+    if(cached.original!=null){
+      if(!Array.isArray(cached.original)||cached.original.length!==full.length||!cached.original.every((value,i)=>choiceIndex(full[i],value)))return false;
+      prior=cached.original.map((value,i)=>full[i].choices[value]);
+      courseList=missed(full,prior).map(i=>full[i]);
+      if(courseList.length===0)return false;
+    }
     if(!Array.isArray(inputs)||inputs.length>courseList.length||!inputs.every((value,i)=>choiceIndex(courseList[i],value)))return false;
     if(cached.phase==='aim'&&inputs.length===courseList.length)return false;
     if(cached.phase==='feedback'&&inputs.length===0)return false;
     if(cached.phase==='summary'&&inputs.length!==courseList.length)return false;
-    track=cached.track;shots=inputs.map((value,i)=>courseList[i].choices[value]);phase=cached.phase;
+    track=cached.track;original=prior;shots=inputs.map((value,i)=>courseList[i].choices[value]);phase=cached.phase;
     revealed=phase==='aim'&&track===1&&cached.revealed===true;
     selected=phase==='aim'&&(track===0||revealed)&&choiceIndex(courseList[inputs.length],cached.selected)?cached.selected:null;
-    return track!==0||inputs.length>0||revealed||selected!==null;
+    return original!==null||track!==0||inputs.length>0||revealed||selected!==null;
   };
   const el = (tag,css,value) => {
     const node=document.createElement(tag);
@@ -110,13 +124,14 @@
   };
   function drawQuestion(i){
     const course=rounds()[i];
-    by('target-route').textContent=tracks[track].name;
+    by('target-route').textContent=original?'ניסיון נוסף: רק קליעות שהחטאתן':tracks[track].name;
     by('target-count').textContent=`קליעה ${i+1} מתוך ${rounds().length}`;
     by('target-hits').textContent=`פגיעות: ${score()} מתוך ${rounds().length}`;
     by('target-question').textContent=course.title;
     by('target-cue').textContent=course.cue;
     by('target-coach').textContent=i===0?'בזוג: אחת מקריאה את הרמז, השנייה מציעה תשובה לפני שחושפות. משחקת לבד? נסי לענות בקול לפני החשיפה.':'אם אתן משחקות בתור, החליפו מי קוראת את הרמז ומי מציעה תשובה.';
     by('target-warning').textContent='';
+    by('target-leave-retry').hidden=!original;
   }
   function aim(focus=true){
     const i=shots.length, course=rounds()[i], needsReveal=track===1&&!revealed;
@@ -132,8 +147,15 @@
   }
   function finish(focus=true){
     phase='summary';section.hidden=true;summary.hidden=false;
-    by('target-summary-title').textContent=`סיימתן: ${tracks[track].name}`;
-    by('target-total').textContent=`פגעתן ב־${score()} מתוך ${rounds().length} מטרות. זה ניקוד לבונוס בלבד.`;
+    by('target-summary-title').textContent=original?'סיימתן את הניסיון הנוסף':`סיימתן: ${tracks[track].name}`;
+    by('target-total').textContent=original?`פגעתן ב־${score()} מתוך ${rounds().length} בניסיון הנוסף. התוצאה המקורית לא השתנתה.`:`פגעתן ב־${score()} מתוך ${rounds().length} מטרות. זה ניקוד לבונוס בלבד.`;
+    const missedCount=original?0:missed(rounds(),shots).length;
+    const retry=by('target-retry-missed');
+    retry.hidden=missedCount===0;
+    retry.textContent=missedCount===1?'נסו שוב את הקליעה שהחטאתן':`נסו שוב רק את ${missedCount} הקליעות שהחטאתן`;
+    by('target-original').hidden=!original;
+    by('target-alternate').hidden=Boolean(original);
+    by('target-replay').hidden=Boolean(original);
     by('target-alternate').textContent=`ל${tracks[1-track].name}`;
     by('target-review').replaceChildren(...shots.map((shot,i)=>{
       const course=rounds()[i], right=rightAnswer(course), row=el('li');
@@ -182,14 +204,24 @@
   function keepOwnerCurrent(){
     const owner=identity();
     if(sessionOwner===owner)return;
-    sessionOwner=owner;track=0;shots=[];selected=null;revealed=false;
+    sessionOwner=owner;track=0;original=null;shots=[];selected=null;revealed=false;
     if(savedPanel)savedPanel.hidden=true;
     aim(false);save();
   }
   for(const event of ['storage','pageshow'])window.addEventListener(event,keepOwnerCurrent);
-  by('target-restart')?.addEventListener('click',()=>{savedPanel.hidden=true;track=0;shots=[];resetAim();});
-  by('target-replay').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;shots=[];resetAim();});
-  by('target-alternate').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;track=1-track;shots=[];resetAim();});
+  by('target-restart')?.addEventListener('click',()=>{savedPanel.hidden=true;track=0;original=null;shots=[];resetAim();});
+  by('target-retry-missed').addEventListener('click',()=>{
+    if(phase!=='summary'||original||missed(rounds(),shots).length===0)return;
+    if(savedPanel)savedPanel.hidden=true;
+    original=shots;shots=[];resetAim();
+  });
+  function returnToOriginal(){
+    if(!original)return;
+    shots=original;original=null;finish();save();
+  }
+  for(const id of ['target-original','target-leave-retry'])by(id).addEventListener('click',returnToOriginal);
+  by('target-replay').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;original=null;shots=[];resetAim();});
+  by('target-alternate').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;track=1-track;original=null;shots=[];resetAim();});
   if(restore()){
     if(savedPanel)savedPanel.hidden=false;
     if(phase==='feedback')showFeedback(false);else if(phase==='summary')finish(false);else aim(false);
