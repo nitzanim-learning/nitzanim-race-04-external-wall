@@ -221,6 +221,11 @@
 .throw-game[data-phase="question"] .throw-field { height:clamp(115px,32vw,250px); }
 .throw-field:not([data-ready="3d"]) .throw-player { height:92%; max-width:31%; }
 .throw-field .throw-ball.rival-ball { background:radial-gradient(circle at 32% 25%,#f5ecff,#cbb7ff 50%,#8f68d1); box-shadow:0 0 .6rem #d6bcff; }
+.throw-field .throw-ball.rival-ball::after { content:""; position:absolute; inset:14%; border:clamp(1px,.28vw,3px) solid #19182c; border-radius:50%; transform:scaleX(.8) rotate(-25deg); }
+.throw-key { list-style:none; margin:.35rem 0; padding:0; display:flex; gap:.35rem .72rem; flex-wrap:wrap; color:#edf1ff; font-size:.8rem; }
+.throw-key li { display:flex; gap:.34rem; align-items:center; }
+.throw-key i { display:inline-block; width:.72rem; aspect-ratio:1; border-radius:50%; flex:none; background:var(--team); }
+.throw-key li+li i { background:var(--rival); outline:2px solid #211c3e; outline-offset:-4px; }
 .throw-panel { min-width:0; padding:clamp(.7rem,2vw,1.1rem); border:1px solid #6673a7; border-radius:.9rem; background:#212642; }
 .throw-panel h3 { margin:.05rem 0 .32rem; font-size:clamp(1.23rem,5vw,1.65rem); line-height:1.28; }
 .throw-panel p { margin:.25rem 0 .55rem; }
@@ -384,6 +389,7 @@
         </svg>
         <span id="throw-ball" class="throw-ball"></span><span id="throw-rival-ball" class="throw-ball rival-ball" hidden></span>
       </div>
+      <ul class="throw-key" id="voice-ball-key" hidden><li><i aria-hidden="true"></i>חלק: שלכן</li><li><i aria-hidden="true"></i>עם טבעת: של היריבה</li></ul>
       <p id="voice-range" class="voice-range" hidden></p>
     </div>
       <section id="voice-landing" class="throw-landing" aria-labelledby="voice-landing-title" hidden>
@@ -580,7 +586,7 @@
       items[i].toggleAttribute('data-done',i<state.results.length);
     }
   }
-  function setPhase(phase){game.dataset.phase=phase;if(phase!=='question')$('voice-keyboard-room').hidden=true;const assist=game.querySelector('.race-assist-button');if(assist)assist.hidden=phase!=='question';}
+  function setPhase(phase){game.dataset.phase=phase;$('voice-ball-key').hidden=phase!=='landed';if(phase!=='question')$('voice-keyboard-room').hidden=true;const assist=game.querySelector('.race-assist-button');if(assist)assist.hidden=phase!=='question';}
   function spotlight(element,scroll=true){
     element.focus({preventScroll:true});
     if(!scroll)return;
@@ -866,7 +872,7 @@
       const canvas=$('voice-canvas');
       const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
       if(!context)return;
-      const {WebGLRenderer,Scene,OrthographicCamera,AmbientLight,DirectionalLight,Mesh,MeshStandardMaterial,Color,BoxGeometry,SphereGeometry} = await import('./vendor/three.module.js');
+      const {WebGLRenderer,Scene,OrthographicCamera,AmbientLight,DirectionalLight,Mesh,MeshStandardMaterial,MeshBasicMaterial,Color,BoxGeometry,SphereGeometry,TorusGeometry} = await import('./vendor/three.module.js');
       const renderer=new WebGLRenderer({canvas,context,antialias:true});renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));
       const scene=new Scene();scene.background=new Color('#797abd');
       const camera=new OrthographicCamera(-6,6,3,-3,.1,120);camera.position.set(0,5.5,19);camera.lookAt(0,1.35,0);
@@ -882,7 +888,9 @@
       }
       mesh(new SphereGeometry(.45,20,16),0xffd88a,4.6,2.6,-2.9);
       const puck=mesh(new SphereGeometry(.19,20,14),0xffd860,-3.3,.58,1.0);
-      const other=mesh(new SphereGeometry(.17,20,14),0xc4a7ff,-3.3,.58,-.35);other.visible=false;
+      const other=mesh(new SphereGeometry(.185,20,14),0xd4c1ff,-3.3,.58,-.35);other.visible=false;
+      const ring=new Mesh(new TorusGeometry(.155,.032,10,30),new MeshBasicMaterial({color:0x20162d}));
+      ring.position.z=.088;ring.rotation.set(.10,-.24,.30);other.add(ring);
       let frame=0,stopped=false,left=-3.3,half=6;
       const positions=[.02,.34,.77];
       function draw(){if(!stopped)renderer.render(scene,camera);}
