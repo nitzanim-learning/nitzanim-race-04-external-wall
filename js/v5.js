@@ -158,6 +158,23 @@ window.StationV5 = (() => {
       },200);
     });
   }
+  function audienceLab() {
+    const activity = $('audience-lab');
+    if (!activity) return;
+    activity.hidden = false;
+    const result = $('audience-result'), answers = [...activity.querySelectorAll('[data-audience-choice]')];
+    const reset = () => {
+      for (const answer of answers) answer.setAttribute('aria-pressed', 'false');
+      result.textContent = '';
+    };
+    activity.addEventListener('toggle', () => { if (!activity.open) reset(); });
+    for (const answer of answers) answer.addEventListener('click', () => {
+      for (const other of answers) other.setAttribute('aria-pressed', String(other === answer));
+      result.textContent = answer.dataset.audienceChoice === 'b'
+        ? 'נכון. בקבוצה ב׳ רק 2 מתוך 8 בחרו בתופים. התשובה לא השתנתה, אבל בקהל הזה היא פחות צפויה. הסבירו זו לזו מה השתנה.'
+        : 'בקבוצה א׳ תופים הם דווקא בחירה נפוצה: 6 מתוך 8 בחרו בהם. באיזו קבוצה פחות משתתפות נתנו את התשובה הזאת? נסו שוב.';
+    });
+  }
   function listenWorkshop() {
     const panel = $('listen-workshop');
     if (!panel) return;
@@ -198,7 +215,7 @@ window.StationV5 = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     const nickname = store('nitzanim_v1_team_name')?.trim();
     if (nickname) $('nitzi-greeting').textContent = `ניצי: היי, ${nickname}! ברוכות הבאות לקיר הקולות.`;
-    startClock(); openDemo(); trivia(); listenWorkshop();
+    startClock(); openDemo(); trivia(); listenWorkshop(); audienceLab();
     const paperPrint = $('paper-print');
     if (paperPrint) { paperPrint.hidden = false; paperPrint.addEventListener('click', () => window.print()); }
     try {
