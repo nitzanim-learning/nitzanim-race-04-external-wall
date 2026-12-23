@@ -37,5 +37,13 @@ legend { color: var(--target-plum); font-weight: 850; margin-block-end: .35rem; 
 .target-warning { color: #8c2345; }
 :focus-visible { outline: 3px solid #7748ba; outline-offset: 3px; }
 .target-result { border-top: 2px solid #bda7e2; margin-block-start: .8rem; padding-block-start: .7rem; }
-.target-result .target-button,.target-result .target-link,#target-summary .target-button,#target-summary .target-link { margin-inline-end: .6rem; }
+.target-result .target-button,.target-result .target-link { margin-inline-end: .6rem; }
+.target-think { background: #f2ebff; border-inline-start: 3px solid #7748ba; padding: .65rem .75rem; border-radius: .55rem; }
+.target-think p { margin-block: 0 .55rem; }
+.target-summary-actions { display: flex; flex-wrap: wrap; gap: .55rem .75rem; align-items: center; }
+.target-button-secondary { color: var(--target-plum); background: transparent; }
+#target-review { padding-inline-start: 1.55rem; }
+#target-review li { padding-block: .5rem; }
+#target-review li + li { border-top: 1px solid #bda7e2; }
+#target-review li p { margin: .18rem 0; }
 .target-footer { margin-block: 1.2rem; color: #4b326b; font-size: .86rem; }
