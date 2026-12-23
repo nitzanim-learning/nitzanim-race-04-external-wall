@@ -118,6 +118,49 @@ test('examples are optional after the round only and show three distinct alterna
   await summary.click();await expect(page.locator('#voice-example-source')).toHaveAttribute('href',/^https:\/\/www\.olympics\.com\//);
 });
 
+test('the registered clock stops being shown after all six are saved, including on revisit and reset', async({page,context})=>{
+  const stamp=new Date('2026-12-23T12:00:00.000Z');const writes=[];context.on('request',r=>{if(r.method()==='POST')writes.push(r.url());});
+  await page.clock.install({time:stamp});await page.clock.pauseAt(new Date(stamp.getTime()+30_000));await page.goto('./');
+  const tab=await context.newPage();await tab.goto('./target.html');
+  const chip=page.locator('#race-clock'),status=page.locator('#race-local-finish'),name=page.locator('[data-race-entry-summary]');
+  await expect(chip).toBeHidden();await expect(status).toBeHidden();
+  await tab.evaluate(now=>{
+    const prefix='nitzanim_v1_', value='QA elapsed';
+    localStorage.setItem(prefix+'team_name',value);localStorage.setItem(prefix+'hub_registered_team',value);
+    localStorage.setItem(prefix+'start_time',String(now-120_000));
+    for(let i=1;i<=5;i++)localStorage.setItem(prefix+`station0${i}_complete`,i===2?'1':'true');
+  },stamp.getTime());
+  await expect(chip).toBeVisible();await expect(status).toBeHidden();await expect(chip).toContainText('02:30');
+  await page.clock.fastForward(5_000);await expect(chip).toContainText('02:35');
+  await tab.evaluate(()=>localStorage.setItem('nitzanim_v1_station06_complete','true'));
+  await expect(chip).toBeHidden();await expect(status).toContainText('6 מתוך 6 שמורות במכשיר');
+  await expect(status.getByRole('link',{name:'לוח התוצאות'})).toHaveAttribute('href',/nitzanim-race-hub\/scoreboard\.html$/);
+  await expect(name).toContainText('6 מתוך 6 במכשיר');
+  await page.clock.fastForward(10_000);await page.reload();await expect(chip).toBeHidden();await expect(status).toBeVisible();
+  await tab.evaluate(()=>localStorage.removeItem('nitzanim_v1_station06_complete'));
+  await expect(chip).toBeVisible();await expect(status).toBeHidden();
+  await tab.evaluate(()=>localStorage.clear());await expect(chip).toBeHidden();await expect(status).toBeHidden();
+  expect(writes).toEqual([]);
+});
+
+test('finishing Station 04 last switches the local status without writing extra progress',async({page})=>{
+  await page.addInitScript(()=>{
+    const prefix='nitzanim_v1_', value='QA station last';
+    localStorage.setItem(prefix+'team_name',value);localStorage.setItem(prefix+'hub_registered_team',value);
+    localStorage.setItem(prefix+'start_time',String(Date.now()-120_000));
+    for(const i of [1,2,3,5,6])localStorage.setItem(prefix+`station0${i}_complete`,'true');
+  });
+  const posts=[];page.on('request',r=>{if(r.method()==='POST')posts.push(r.postDataJSON());});
+  await page.goto('./');await expect(page.locator('#race-clock')).toBeVisible();await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','עדה יונת']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await expect(page.locator('#race-clock')).toBeVisible();
+  await page.locator('#voice-finish').click();await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);
+  await expect(page.locator('#race-clock')).toBeHidden();await expect(page.locator('#race-local-finish')).toBeVisible();
+  await expect.poll(()=>posts).toEqual([{team_name:'QA station last',station:4}]);
+});
+
 test('the clock waits for handoff across reload, then times out without giving team points', async ({ page }) => {
   await page.clock.install();await page.goto('./');await page.locator('#voice-start').click();
   await page.clock.fastForward(60_000);
@@ -343,6 +386,21 @@ test('a second route offers new untimed questions, team handoffs and an answer r
 
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
+  test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
+    await page.goto('./');
+    await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+      const prefix='nitzanim_v1_', team='QA offline finish';
+      localStorage.setItem(prefix+'team_name',team);localStorage.setItem(prefix+'hub_registered_team',team);
+      localStorage.setItem(prefix+'start_time',String(Date.now()-2_000));
+      for(let i=1;i<=6;i++)localStorage.setItem(prefix+`station0${i}_complete`,'1');
+    });
+    await context.setOffline(true);await page.reload();
+    await expect(page.locator('#race-clock')).toBeHidden();await expect(page.locator('#race-elapsed')).toBeEmpty();
+    await expect(page.getByRole('status').filter({hasText:'6 מתוך 6 שמורות במכשיר'})).toContainText('בחיבור לרשת');
+    await expect(page.locator('[data-race-entry-summary]')).toContainText('6 מתוך 6 במכשיר');
+  });
   test('a cached copy can resume and finish without network',async({page,context})=>{
     await page.goto('./');
     await page.evaluate(async()=>{
