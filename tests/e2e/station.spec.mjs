@@ -22,7 +22,7 @@ const submit = async (page, text) => {
 test('three rounds show explainable scores, resume on reload and leave the race unchanged', async ({ page }) => {
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   const reported=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/race_progress'))reported.push(r.postDataJSON());});
-  await page.goto('/');await page.locator('#voice-start').click();
+  await page.goto('./');await page.locator('#voice-start').click();
   await expect(page.locator('#voice-clock')).toBeHidden();
   await expect(page.locator('#voice-answer')).toBeHidden();
   await startRound(page);
@@ -63,7 +63,7 @@ test('three rounds show explainable scores, resume on reload and leave the race 
 
 test('practice teaches the throw without writing progress or starting the clock', async({page})=>{
   const posts=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/race_progress'))posts.push(r.url());});
-  await page.clock.install();await page.goto('/');
+  await page.clock.install();await page.goto('./');
   await page.locator('#voice-practice-open').click();
   await expect(page.locator('#voice-practice-title')).toBeFocused();
   await page.clock.fastForward(90_000);
@@ -91,7 +91,7 @@ test('practice teaches the throw without writing progress or starting the clock'
 });
 
 test('the projectiles are identified by a visible ring as well as color',async({page})=>{
-  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   const key=page.locator('#voice-ball-key');await expect(key).toBeHidden();
   await submit(page,'מיכל');await expect(key).toBeVisible();
   await expect(key).toContainText('חלק: שלכן');await expect(key).toContainText('עם טבעת: של היריבה');
@@ -101,7 +101,7 @@ test('the projectiles are identified by a visible ring as well as color',async({
 });
 
 test('examples are optional after the round only and show three distinct alternatives',async({page})=>{
-  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   await expect(page.locator('#voice-examples')).toBeHidden();
   await submit(page,'מיכל');
   const details=page.locator('#voice-examples'), examples=page.locator('#voice-example-list li');
@@ -119,7 +119,7 @@ test('examples are optional after the round only and show three distinct alterna
 });
 
 test('the clock waits for handoff across reload, then times out without giving team points', async ({ page }) => {
-  await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();
+  await page.clock.install();await page.goto('./');await page.locator('#voice-start').click();
   await page.clock.fastForward(60_000);
   await expect(page.locator('#voice-ready')).toBeVisible();await startRound(page);
   await page.clock.fastForward(46_000);
@@ -139,7 +139,7 @@ test('the clock waits for handoff across reload, then times out without giving t
 });
 
 test('the accessible countdown warns once in the last ten seconds and stops at expiry',async({page})=>{
-  await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.clock.install();await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   const status=page.locator('#voice-time-alert');
   await expect(status).toHaveAttribute('aria-live','polite');await expect(status).toBeEmpty();
   await page.evaluate(()=>{
@@ -158,7 +158,7 @@ test('the accessible countdown warns once in the last ten seconds and stops at e
 });
 
 test('a typed answer survives refresh in the same round without restarting the clock', async({page})=>{
-  await page.goto('/');await page.clock.install();await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.clock.install();await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-answer').fill('מיכ');await page.clock.fastForward(12_000);
   await page.reload();await expect(page.locator('#voice-answer')).toHaveValue('מיכ');
   await expect(page.locator('#voice-status')).toContainText('הטיוטה חזרה');
@@ -173,7 +173,7 @@ test('a typed answer survives refresh in the same round without restarting the c
 });
 
 test('a fresh group does not restore a draft from a previous group',async({page})=>{
-  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-answer').fill('מיכ');
   await page.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','קבוצת בדיקה שונה'));
   await page.reload();await expect(page.locator('#voice-start')).toBeVisible();
@@ -183,7 +183,7 @@ test('a fresh group does not restore a draft from a previous group',async({page}
 
 test('a mobile keyboard-sized viewport keeps the answer and throw button together without moving on typing',async({page},testInfo)=>{
   test.skip(!testInfo.project.name.endsWith('375'),'Touch viewport behavior');
-  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   const row=page.locator('#voice-entry-row'), input=page.locator('#voice-answer');
   await input.focus();
   await page.evaluate(()=>{
@@ -199,8 +199,21 @@ test('a mobile keyboard-sized viewport keeps the answer and throw button togethe
   await submit(page,'מיכל');await expect(page.locator('#voice-team-answer')).toHaveText('מיכל');
 });
 
+for(const [input,label] of [['מריה גופרט מאייר','מריה גופרט־מאייר'],['Maria Goeppert-Mayer','מריה גופרט־מאייר'],['הרטה מילר','הרטה מילר'],['Herta Müller','הרטה מילר'],['גרטרוד עליון','גרטרוד בל עליון'],['Gertrude B. Elion','גרטרוד בל עליון']]){
+  test(`Nobel aliases resolve without asking for correction: ${input}`,async({page})=>{
+    await page.emulateMedia({reducedMotion:'reduce'});await page.goto('./');await page.locator('#voice-start').click();
+    for(const answer of ['מיכל','קשתות']){
+      await startRound(page);await submit(page,answer);
+      await page.locator('#voice-next').click();
+    }
+    await startRound(page);await submit(page,input);
+    await expect(page.locator('#voice-team-answer')).toHaveText(label);
+    await expect(page.locator('#voice-team-value')).toContainText('23 מ׳');
+  });
+}
+
 test('a spelling suggestion needs confirmation and a hint never scores', async({page})=>{
-  await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  await page.goto('./');await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-hint').click();await expect(page.locator('#voice-context')).toContainText('רמז:');
   await expect(page.locator('#voice-score')).toHaveText('0');
   await submit(page,'miichal');await expect(page.locator('#voice-suggestion')).toContainText('מיכל');
@@ -210,7 +223,7 @@ test('a spelling suggestion needs confirmation and a hint never scores', async({
 });
 
 test('a game already in progress before the upgrade keeps its old question and points', async({page})=>{
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_throw_rounds_v1',JSON.stringify({team:':',round:1,phase:'question',end:Date.now()+45_000,results:[0]})));
   await page.reload();await expect(page.locator('#voice-question')).toContainText('ספורטאית');
   await expect(page.locator('#voice-score')).toHaveText('40');await submit(page,'אבישג סמברג');
@@ -223,7 +236,7 @@ test('the same local facilitator code opens both tools; no production credential
     const res=await r.fetch();const text=(await res.text()).replace(/(const digest = ')[a-f0-9]{64}/u,`$1${testDigest}`);
     await r.fulfill({response:res,body:text});
   });
-  await page.goto('/');
+  await page.goto('./');
   await page.locator('#station-mark').focus();await page.keyboard.press('Enter');
   await expect(page.locator('#staff-dialog')).toBeVisible();
   await page.locator('#staff-pin').fill('8888');
@@ -250,7 +263,7 @@ test('the same local facilitator code opens both tools; no production credential
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a cached copy can resume and finish without network',async({page,context})=>{
-    await page.goto('/');
+    await page.goto('./');
     await page.evaluate(async()=>{
       await navigator.serviceWorker.ready;
       if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));

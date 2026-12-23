@@ -539,6 +539,21 @@
     if(match)match[0] += `|${aliases.join('|')}`;
     else nobel.names.push([aliases.join('|'),2]);
   }
+  // Nobel Prize supplies eligibility; the Hebrew spellings are input aliases for the same people.
+  const hebrewLaureates = [
+    ['Maria Goeppert Mayer','מריה גופרט־מאייר|מריה גופרט מאייר|מריה גפרט מאייר'],
+    ['Gertrude B. Elion','גרטרוד בל עליון|גרטרוד עליון|גרטרוד אליון|Gertrude Elion'],
+    ['Herta Müller','הרטה מילר|הרטה מולר'],
+    ['Betty Williams','בטי ויליאמס|בטי ויליאמז'],
+    ['Jody Williams','ג׳ודי ויליאמס|ג׳ודי ויליאמז'],
+    ['Alva Myrdal','אלווה מירדאל|אלוה מירדל|אלווה מירדל'],
+    ['Emily Greene Balch','אמילי גרין באלץ׳|אמילי גרין באלץ|Emily Balch'],
+    ['Mairead Corrigan','מייריד מגווייר|מייריד קוריגן|Mairead Maguire|Mairead Corrigan Maguire'],
+  ];
+  for(const [official,hebrew] of hebrewLaureates){
+    const match=nobel.names.find(([names])=>names.split('|').some(name=>normalize(name)===normalize(official)));
+    if(match)match[0] = `${hebrew}|${match[0]}`;
+  }
   const specialFacts = {
     'מארי קירי':'היא זכתה פעמיים בפרס נובל, בפיזיקה ובכימיה.',
     'עדה יונת':'היא זכתה בפרס נובל בכימיה על מחקר מבנה הריבוזום.',
