@@ -125,7 +125,15 @@
       .hero .art .card svg { max-height:25px; }
     }
 
-    @media print { .print-line { min-block-size: 9mm; border-block-end: 1px solid #777; } }
+    .paper-controls { margin-block-start: .8rem; }
+    @media print {
+      .print-station { font-size: 12pt; line-height: 1.45; }
+      .print-station .paper-kicker { font-weight: 700; margin-block: 0 .14cm; }
+      .print-station h1 { font-size: 23pt; margin-block: 0 .28cm; }
+      .print-station h2 { font-size: 15pt; margin-block: 0; }
+      .print-station .paper-round, .print-station .paper-finish { break-inside: avoid; border-block-start: 1px solid #777; margin-block-start: .35cm; padding-block-start: .21cm; }
+      .print-line { min-block-size: 9mm; border-block-end: 1px solid #777; }
+    }
   </style>
   <script src="./js/v5.js" defer></script>
 
@@ -500,12 +508,29 @@
     </div>
   </details>
   <section class="print-station" aria-labelledby="print-title" hidden>
-    <h1 id="print-title">מרוץ ניצנים · תחנה 04 · בונות קיר שמקשיב</h1>
-    <h2>1. אותה דילמה</h2><p>כלי קבלה למעבדת קוד ממליץ פחות על מי שלומדות בבית ספר בלי חוג קוד. האם תשתמשו בכלי עם ערעור, תציעו משימת קוד נגישה או תגרילו בין מי שעומדות בתנאי הסף?</p>
-    <h2>2. כולן משמיעות קול</h2><p>בתורכן, בחרו תשובה והסבירו אותה מנקודת מבט של מועמדת, רכזת או מפתחת. ציירו שלושה יעדים. קול שנשמע בפעם הראשונה מתקדם ליעד הרחוק; קול חוזר מגיע ליעד הקרוב.</p>
-    <h2>3. מקשיבות גם למה שחסר</h2><p>איזה קול כמעט לא נשמע? תארו דרך אחת לגלות אם מישהי נשארת בחוץ. המדריכה יכולה לפתוח את הסיום אחרי שסיימתן יחד.</p>
+    <p class="paper-kicker">מרוץ ניצנים · יום הנערה · תחנה 04</p>
+    <h1 id="print-title">קיר הקולות: תשובה באוויר על הנייר</h1>
+    <p><strong>לקבוצה:</strong> בכל סיבוב מישהי אחרת מקריאה ואחת כותבת. כל אחת יכולה להציע תשובה. בחרו יחד תשובה וכתבו אותה בשורה. אם לא מצאתן תשובה, סמנו סימן שאלה ועברו לסיבוב הבא.</p>
+    <p><strong>איך זורקות על הנייר?</strong> ליד כל תשובה סמנו לאיזה יעד היא תגיע לדעתכן: קרוב אם עוד קבוצה עשויה לחשוב על אותה תשובה, רחוק אם היא פחות צפויה. זה ניחוש לקבוצה, לא ניקוד.</p>
+    <div class="paper-round">
+      <h2>1. שמות</h2><p>שם פרטי לנערה שמתחיל באות מ׳.</p>
+      <div class="print-line">התשובה שלנו:</div><p>היעד שלנו: &nbsp; □ קרוב &nbsp; □ רחוק</p>
+    </div>
+    <div class="paper-round">
+      <h2>2. ספורט</h2><p>ענף ספורט שבו נשים התחרו באולימפיאדת פריז 2024.</p>
+      <div class="print-line">התשובה שלנו:</div><p>היעד שלנו: &nbsp; □ קרוב &nbsp; □ רחוק</p>
+    </div>
+    <div class="paper-round">
+      <h2>3. נובל</h2><p>אישה שזכתה בפרס נובל עד 2025. אפשר לכתוב בעברית או באנגלית.</p>
+      <div class="print-line">התשובה שלנו:</div><p>היעד שלנו: &nbsp; □ קרוב &nbsp; □ רחוק</p>
+    </div>
+    <div class="paper-finish"><h2>מראות למדריכה</h2>
+      <p>אחרי שלושת הסיבובים הראו למדריכה את הדף, גם אם לא עניתן על הכול. אין בדיקה אוטומטית או יריבה ממוחשבת על הנייר.</p>
+      <p><strong>למדריכה:</strong> אם יש טלפון עם התחנה פתוחה, אפשר לאשר את המעבר דרך כלי המדריכה. הדף לא רושם ניקוד או זמן ללוח התוצאות.</p>
+    </div>
   </section>
 </main>
+<div class="wrap paper-controls"><button id="paper-print" class="btn ghost" type="button" hidden>גרסת נייר להדפסה</button></div>
 <footer class="wrap footer"><span>ניצנים · מרוץ יום הנערה</span><span>קיר הקולות · תחנה 04</span></footer>
 <p id="station-toast" class="station-toast" role="status" aria-atomic="true"></p>
 <dialog id="discussion-dialog" aria-labelledby="discussion-modal-title" aria-describedby="discussion-modal-copy">
