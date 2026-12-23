@@ -763,3 +763,38 @@ test('finish links directly to the map and offers explicitly optional trivia', a
   await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
   await page.clock.fastForward(10_200); await expect(page).toHaveURL(hub);
 });
+
+
+test('missing-voice workshop keeps a short cooperative handoff optional and unscored', async({page,context})=>{
+  const hub='https://nitzanim-learning.github.io/nitzanim-race-hub/';
+  await context.route(hub,route=>route.fulfill({body:'<main>Map test fixture</main>',contentType:'text/html'}));
+  const writes=[];page.on('request',r=>{if(!['GET','HEAD','OPTIONS'].includes(r.method()))writes.push(r.url());});
+  await page.goto('./');await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','Donna Strickland']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await page.locator('#voice-finish').click();
+  const code=await page.locator('#next-code').textContent(), score=await page.locator('#voice-score').textContent();
+  const card=page.locator('details[data-station-practice="4"]'),offer=card.locator('summary');
+  await expect(page.locator('#next-link')).toBeVisible();await expect(card).not.toHaveAttribute('open','');
+  await offer.click();await expect(page.locator('#listen-next')).toBeHidden();
+  const before=writes.length;const status=page.locator('#listen-feedback');
+  await page.locator('#listen-handoff').click();await expect(page.locator('#listen-start-status')).toContainText('בחרי קודם');
+  for(const perspective of ['time','device','start']){
+    await page.locator(`[name=listen-person][value=${perspective}]`).check();
+    await page.locator('#listen-handoff').click();await expect(page.locator('#listen-heading')).toBeFocused();
+    await expect(page.locator('[name=listen-person]').first()).toBeDisabled();
+    await page.locator('#listen-check').click();await expect(status).toContainText('בחרי קודם שאלה');
+    for(const question of ['time','device','start']){
+      await page.locator(`[name=listen-question][value=${question}]`).check();await page.locator('#listen-check').click();
+      await expect(status).toContainText(perspective===question?'כך תבדקו':'מישהי אחרת');
+    }
+    await page.locator('#listen-reset').click();await expect(page.locator('#listen-next')).toBeHidden();
+    await expect(page.locator('[name=listen-person]').first()).toBeFocused();
+    await expect(page.locator('[name=listen-person]:checked')).toHaveCount(0);
+  }
+  await card.locator('[data-practice-skip]').click();await expect(offer).toBeFocused();await expect(card).not.toHaveAttribute('open','');
+  await expect(page.locator('#next-code')).toHaveText(code);await expect(page.locator('#voice-score')).toHaveText(score);
+  expect(writes.length).toBe(before);
+  await page.locator('#next-link').click();await expect(page).toHaveURL(hub);
+});
