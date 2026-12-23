@@ -270,8 +270,18 @@
 #voice-result { scroll-margin-block-start:1rem; }
 #voice-landing-title,#voice-question,#voice-ready { scroll-margin-block:1rem 4rem; }
 @media (max-width:365px) { .throw-game .voice-heading .btn { font-size:.75rem; } .throw-compare article { padding:.45rem; } }
-@media (min-width:760px) { .throw-play { display:grid; gap:0 1rem; grid-template-columns:minmax(0,1fr) minmax(17rem,.87fr); align-items:start; } .throw-play:has(#voice-turn[hidden]):has(#voice-landing[hidden]),.throw-play:has(#voice-result:not([hidden])) { display:block; } .throw-stage { grid-row:1 / span 2; grid-column:1; margin:0; } .throw-panel,#voice-landing { grid-column:2; } #voice-start { align-self:center; } }
+@media (min-width:760px) { .throw-play { display:grid; gap:0 1rem; grid-template-columns:minmax(0,1fr) minmax(17rem,.87fr); align-items:start; } .throw-game:not([data-phase="practice"]) .throw-play:has(#voice-turn[hidden]):has(#voice-landing[hidden]),.throw-play:has(#voice-result:not([hidden])) { display:block; } .throw-stage { grid-row:1 / span 2; grid-column:1; margin:0; } .throw-panel,#voice-landing { grid-column:2; } #voice-start { align-self:center; } }
 @media (prefers-reduced-motion:reduce) { .throw-field .throw-ball { animation:none!important; } }
+.throw-game[data-phase="practice"] :is(.throw-scores,.throw-steps,details.voice-note) { display:none; }
+#voice-practice .throw-category { margin-block-end:.12rem; color:#b6eed9; font-weight:700; }
+#voice-practice .throw-actions { flex-wrap:wrap; }
+#voice-practice .btn { min-height:44px; }
+#voice-practice-feedback { min-height:2.7em; color:#fff0be; margin-block:.6rem; }
+#voice-practice-feedback:empty::before { content:"\00a0"; }
+#voice-practice .throw-practice-answer { color:#e8edff; background:#293659; border-color:#889bd9; }
+#voice-practice .throw-practice-answer[aria-pressed="true"] { color:#182039; background:#ffe282; border-color:#ffe282; }
+@media (max-width:759px) { .throw-game[data-phase="practice"] .throw-play { display:flex; flex-direction:column; } .throw-game[data-phase="practice"] #voice-stage { order:-1; margin:.45rem 0; } }
+@media (min-width:760px) { .throw-game[data-phase="practice"] .throw-play:has(#voice-practice:not([hidden])) { display:grid; } }
 
 </style>
 </head>
@@ -319,9 +329,20 @@
     <ol class="throw-steps" id="voice-steps"><li>1 · שמות</li><li>2 · ספורט</li><li>3 · נובל</li></ol>
     <div id="voice-setup" class="throw-panel">
       <p>3 סיבובים · 45 שניות לסיבוב · טלפון אחד לקבוצה</p>
-      <button class="btn" type="button" id="voice-start">התחילו משחק</button>
+      <div class="throw-actions"><button class="btn" type="button" id="voice-start">התחילו משחק</button><button class="btn ghost" type="button" id="voice-practice-open">נסו זריקת אימון</button></div>
     </div>
     <div class="throw-play">
+      <section id="voice-practice" class="throw-panel" aria-labelledby="voice-practice-title" hidden>
+        <p class="throw-category">אימון · בלי שעון ובלי ניקוד</p>
+        <h3 id="voice-practice-title" tabindex="-1">איזה פרי יטוס רחוק יותר?</h3>
+        <p>לחצו על תשובה כדי לזרוק, ואז נסו את השנייה.</p>
+        <div class="throw-actions" role="group" aria-label="תשובות לאימון">
+          <button class="btn ghost throw-practice-answer" id="voice-practice-banana" type="button" aria-pressed="false">בננה</button>
+          <button class="btn ghost throw-practice-answer" id="voice-practice-kumquat" type="button" aria-pressed="false">קומקווט</button>
+        </div>
+        <p id="voice-practice-feedback" role="status"></p>
+        <div class="throw-actions"><button class="btn" type="button" id="voice-practice-start">לאתגר האמיתי</button><button class="btn ghost" type="button" id="voice-practice-close">חזרה לפתיחה</button></div>
+      </section>
       <section id="voice-turn" class="throw-panel" aria-labelledby="voice-question" hidden>
         <p class="voice-counter"><span id="voice-count"></span><span class="throw-timer" id="voice-timer" hidden><meter id="voice-meter" min="0" max="45" value="45" aria-label="שניות שנותרו"></meter><span id="voice-clock" role="timer" aria-label="זמן לסיבוב" dir="ltr"></span></span></p>
         <p id="voice-category" class="throw-category"></p><h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3>
@@ -674,8 +695,31 @@
     if(state.round===2){state.phase='result';save();results();return;}
     state.round++;state.phase='ready';state.end=0;state.hinted=false;save();score();openRound(false);
   }
+  function practiceOpen(){
+    if(state||done)return;
+    resetThrow();setPhase('practice');
+    $('voice-setup').hidden=true;$('voice-practice').hidden=false;
+    $('voice-practice-feedback').textContent='';
+    for(const id of ['banana','kumquat'])$(`voice-practice-${id}`).setAttribute('aria-pressed','false');
+    const heading=$('voice-practice-title'), top=field.getBoundingClientRect().top, bottom=heading.getBoundingClientRect().bottom;
+    spotlight(heading,false);
+    if(top<8||bottom>(window.visualViewport?.height??innerHeight)-110)field.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function practiceThrow(id,rank,text){
+    if(game.dataset.phase!=='practice')return;
+    resetThrow();
+    for(const key of ['banana','kumquat'])$(`voice-practice-${key}`).setAttribute('aria-pressed',String(key===id));
+    toss({rank,rivalRank:-1},true);
+    $('voice-practice-feedback').textContent=`${lengths[rank]} מ׳. ${text}`;
+  }
+  function practiceClose(focus=true){
+    if(game.dataset.phase!=='practice')return;
+    resetThrow();$('voice-practice').hidden=true;$('voice-setup').hidden=false;setPhase('setup');
+    if(focus)spotlight($('voice-practice-open'));
+  }
   function start(){
-    if(state)return;
+    if(state||done)return;
+    practiceClose(false);
     state={team:identity(),round:0,phase:'ready',end:0,hinted:false,results:[],seed:Math.floor(Math.random()*3),legacy:false};
     save();score();openRound(false);
   }
@@ -709,6 +753,11 @@
     return a.slice(i+1)===b.slice(i+1)||(i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
   }
   $('voice-start').addEventListener('click',start);
+  $('voice-practice-open').addEventListener('click',practiceOpen);
+  $('voice-practice-banana').addEventListener('click',()=>practiceThrow('banana',0,'בננה היא תשובה צפויה בדוגמה הזו. נסו גם קומקווט.'));
+  $('voice-practice-kumquat').addEventListener('click',()=>practiceThrow('kumquat',2,'קומקווט הוא פרי קטן ממשפחת ההדרים, ותשובה פחות צפויה בדוגמה הזו.'));
+  $('voice-practice-start').addEventListener('click',start);
+  $('voice-practice-close').addEventListener('click',()=>practiceClose());
   $('voice-ready').addEventListener('click',ready);
   $('voice-next').addEventListener('click',next);
   $('voice-hint').addEventListener('click',()=>showHint(!state.hinted));
