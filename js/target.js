@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const by = id => document.getElementById(id);
-  const courses = [
+  const opening = [
     {
       title: 'קליעת פתיחה · אולימפיאדת פריז', target: 15,
       cue: 'כוונו ל־15 מטר: באיזה מענפי פריז 2024 המשתתפות קולעות חץ למטרה?',
@@ -28,12 +28,42 @@
       ], source: 'https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/',
     },
   ];
+  const relay = [
+    {
+      title: 'קליעה ראשונה · הופעת בכורה', target: 23,
+      cue: 'כוונו ל־23 מטר: איזה ענף נכנס לראשונה למשחקים האולימפיים לבוגרות ולבוגרים בפריז 2024?',
+      choices: [
+        {name: 'טיפוס ספורטיבי', metres: 8, fact: 'טיפוס ספורטיבי כבר נכלל במשחקי טוקיו 2020.'},
+        {name: 'ברייקינג', metres: 23, fact: 'ברייקינג הופיע במשחקים האולימפיים לנוער ב־2018 ובמשחקי הבוגרות והבוגרים לראשונה בפריז 2024.'},
+        {name: 'סקייטבורד', metres: 15, fact: 'סקייטבורד כבר נכלל במשחקי טוקיו 2020.'},
+      ], source: 'https://www.olympics.com/en/news/breaking-sport-climbing-surfing-skateboarding-paris-2024',
+    }, {
+      title: 'קליעה שנייה · קולות בספרות', target: 15,
+      cue: 'כוונו ל־15 מטר: איזו זוכת נובל לספרות שילבה ראיונות בספריה כדי לתאר את החיים בברית המועצות ואחריה?',
+      choices: [
+        {name: 'סבטלנה אלכסייביץ׳', metres: 15, fact: 'סבטלנה אלכסייביץ׳ שילבה ראיונות וסיפורים אישיים כדי להביא מגוון קולות מברית המועצות ואחריה.'},
+        {name: 'טוני מוריסון', metres: 23, fact: 'טוני מוריסון כתבה על חייהם וההיסטוריה של אפרו־אמריקאים.'},
+        {name: 'הרטה מילר', metres: 8, fact: 'הרטה מילר כתבה בין השאר על חוויות המיעוט דובר הגרמנית ברומניה.'},
+      ], source: 'https://www.nobelprize.org/prizes/literature/2015/alexievich/facts/',
+    }, {
+      title: 'קליעה שלישית · סביבה ושלום', target: 8,
+      cue: 'כוונו ל־8 מטר: איזו זוכת נובל לשלום עודדה נשים בקניה לשתול עצים כחלק מהמאבק בכריתת יערות?',
+      choices: [
+        {name: 'מלאלה יוספזאי', metres: 15, fact: 'מלאלה יוספזאי זכתה במשותף בפרס נובל לשלום על המאבק לזכות של כל ילדה וילד לחינוך.'},
+        {name: 'ג׳ודי ויליאמס', metres: 23, fact: 'ג׳ודי ויליאמס הובילה קמפיין בין־לאומי לאיסור מוקשים נגד אדם.'},
+        {name: 'ונגרי מאטאיי', metres: 8, fact: 'ונגרי מאטאיי ייסדה תנועה שעודדה נשים לשתול עצים כדי להגן על הסביבה ועל הפרנסה המקומית.'},
+      ], source: 'https://www.nobelprize.org/prizes/peace/2004/maathai/facts/',
+    },
+  ];
+  const tracks = [{name:'מסלול פתיחה', rounds:opening}, {name:'מסלול מסירה', rounds:relay}];
   const distances = [8,15,23];
   const metres = n => `${n} מ׳`;
-  let shots = [], shownAnswer = false;
+  let track = 0, shots = [], shownAnswer = false;
+  const rounds = () => tracks[track].rounds;
   const section = by('target-game'), summary = by('target-summary'), form = by('target-form');
   const feedback = by('target-result'), zones = by('target-zones'), options = by('target-options');
-  const score = () => shots.filter((shot,i)=>shot.metres===courses[i].target).length;
+  const score = () => shots.filter((shot,i)=>shot.metres===rounds()[i].target).length;
+  const rightAnswer = course => course.choices.find(choice=>choice.metres===course.target);
   const el = (tag,css,value) => {
     const node=document.createElement(tag);
     if(css)node.className=css;
@@ -52,10 +82,13 @@
     by('target-track-caption').textContent=result?`מטרה: ${metres(course.target)}. הכדור נחת ב־${metres(result.metres)}.`:`המטרה בסיבוב הזה: ${metres(course.target)}.`;
   };
   function aim(focus=true){
-    const i=shots.length, course=courses[i];
-    shownAnswer=false;summary.hidden=true;section.hidden=false;feedback.hidden=true;form.hidden=false;
-    by('target-count').textContent=`קליעה ${i+1} מתוך ${courses.length}`;
-    by('target-hits').textContent=`פגיעות: ${score()} מתוך ${courses.length}`;
+    const i=shots.length, course=rounds()[i], isRelay=track===1;
+    shownAnswer=false;summary.hidden=true;section.hidden=false;feedback.hidden=true;form.hidden=isRelay;
+    by('target-route').textContent=tracks[track].name;
+    by('target-think').hidden=!isRelay;
+    by('target-coach').textContent=i===0?'בזוג: אחת מקריאה את הרמז, השנייה מציעה תשובה לפני שחושפות. משחקת לבד? נסי לענות בקול לפני החשיפה.':'אם אתן משחקות בתור, החליפו מי קוראת את הרמז ומי מציעה תשובה.';
+    by('target-count').textContent=`קליעה ${i+1} מתוך ${rounds().length}`;
+    by('target-hits').textContent=`פגיעות: ${score()} מתוך ${rounds().length}`;
     by('target-question').textContent=course.title;by('target-cue').textContent=course.cue;
     by('target-warning').textContent='';
     options.replaceChildren(...course.choices.map((choice,n)=>{
@@ -68,28 +101,39 @@
   }
   function finish(){
     section.hidden=true;summary.hidden=false;
-    by('target-total').textContent=`פגעתן ב־${score()} מתוך ${courses.length} מטרות. זה ניקוד לבונוס בלבד.`;
-    by('target-review').replaceChildren(...shots.map((shot,i)=>el('li','',`${courses[i].title}: ${metres(shot.metres)}, מטרה ${metres(courses[i].target)}.`)));
+    by('target-summary-title').textContent=`סיימתן: ${tracks[track].name}`;
+    by('target-total').textContent=`פגעתן ב־${score()} מתוך ${rounds().length} מטרות. זה ניקוד לבונוס בלבד.`;
+    by('target-alternate').textContent=`ל${tracks[1-track].name}`;
+    by('target-review').replaceChildren(...shots.map((shot,i)=>{
+      const course=rounds()[i], right=rightAnswer(course), row=el('li');
+      row.append(el('strong','',course.title),el('p','',shot===right?`פגיעה: ${right.name}.`:`בחרתן ${shot.name}. התשובה: ${right.name}.`),el('p','',right.fact));
+      return row;
+    }));
     by('target-summary-title').focus();
   }
+  by('target-reveal').addEventListener('click',()=>{
+    if(track!==1||shownAnswer||!form.hidden)return;
+    by('target-think').hidden=true;form.hidden=false;options.querySelector('input')?.focus();
+  });
   options.addEventListener('change',()=>{by('target-warning').textContent='';});
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    if(shownAnswer||shots.length>=courses.length)return;
-    const course=courses[shots.length], selected=options.querySelector(':checked');
+    if(shownAnswer||form.hidden||shots.length>=rounds().length)return;
+    const course=rounds()[shots.length], selected=options.querySelector(':checked');
     if(!selected){by('target-warning').textContent='בחרו תשובה לפני הזריקה.';options.querySelector('input')?.focus();return;}
     const result=course.choices[Number(selected.value)];
     if(!result)return;
     shownAnswer=true;shots.push(result);drawTrack(course,result);form.hidden=true;feedback.hidden=false;
-    const hit=result.metres===course.target, right=course.choices.find(choice=>choice.metres===course.target);
-    by('target-hits').textContent=`פגיעות: ${score()} מתוך ${courses.length}`;
+    const hit=result.metres===course.target, right=rightAnswer(course);
+    by('target-hits').textContent=`פגיעות: ${score()} מתוך ${rounds().length}`;
     by('target-result-title').textContent=hit?'בול במטרה!':result.metres<course.target?'הכדור נחת קצר מהמטרה':'הכדור עבר את המטרה';
     by('target-result-copy').textContent=hit?result.fact:`${result.fact} למטרה התאימה התשובה: ${right.name}. ${right.fact}`;
     by('target-source').href=course.source;
-    by('target-next').textContent=shots.length===courses.length?'לתוצאות הבונוס':'לקליעה הבאה';
+    by('target-next').textContent=shots.length===rounds().length?'לתוצאות הבונוס':'לקליעה הבאה';
     by('target-result-title').focus();
   });
-  by('target-next').addEventListener('click',()=>{if(shownAnswer){if(shots.length===courses.length)finish();else aim();}});
+  by('target-next').addEventListener('click',()=>{if(shownAnswer){if(shots.length===rounds().length)finish();else aim();}});
   by('target-replay').addEventListener('click',()=>{shots=[];aim();});
+  by('target-alternate').addEventListener('click',()=>{track=1-track;shots=[];aim();});
   aim(false);
 })();
