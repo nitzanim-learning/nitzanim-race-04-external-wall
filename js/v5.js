@@ -199,6 +199,8 @@ window.StationV5 = (() => {
     const nickname = store('nitzanim_v1_team_name')?.trim();
     if (nickname) $('nitzi-greeting').textContent = `ניצי: היי, ${nickname}! ברוכות הבאות לקיר הקולות.`;
     startClock(); openDemo(); trivia(); listenWorkshop();
+    const paperPrint = $('paper-print');
+    if (paperPrint) { paperPrint.hidden = false; paperPrint.addEventListener('click', () => window.print()); }
     try {
       if (sessionStorage.getItem('nitzanim_station04_splash_seen')) return;
       sessionStorage.setItem('nitzanim_station04_splash_seen','true');
