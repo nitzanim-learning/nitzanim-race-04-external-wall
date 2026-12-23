@@ -853,3 +853,20 @@ test('compact map shortcut stays visible without covering the listening choices'
   await expect(dialogMap.locator('.race-return-full')).toBeVisible();await expect(dialogMap.locator('.race-return-short')).toBeHidden();
   await dialogMap.click();await expect(page).toHaveURL(hub+'#stations-heading');
 });
+
+test('optional audience practice compares the same answer across two fictional groups', async({page})=>{
+  const writes=[];page.on('request',r=>{if(!['GET','HEAD','OPTIONS'].includes(r.method()))writes.push(r.url());});
+  await page.goto('./');await page.locator('#voice-practice-open').click();
+  const lab=page.locator('#audience-lab'),summary=lab.locator('summary');
+  const activity=await page.evaluate(()=>Object.keys(sessionStorage).sort());
+  await expect(lab).not.toHaveAttribute('open','');await summary.focus();await page.keyboard.press('Enter');
+  await expect(lab).toContainText('קבוצות דמיוניות');await expect(lab).toContainText('6 מתוך 8');await expect(lab).toContainText('2 מתוך 8');
+  await lab.locator('[data-audience-choice=a]').click();await expect(lab.getByRole('status')).toContainText('בחירה נפוצה');
+  await lab.locator('[data-audience-choice=b]').click();await expect(lab.getByRole('status')).toContainText('התשובה לא השתנתה');
+  await expect(lab.locator('[aria-pressed=true]')).toHaveCount(1);
+  await expect(page.locator('#voice-timer')).toBeHidden();await expect(page.locator('#voice-score')).toHaveText('0');
+  expect(await page.evaluate(()=>Object.keys(sessionStorage).sort())).toEqual(activity);
+  expect(writes).toEqual([]);await summary.click();await summary.click();await expect(lab.getByRole('status')).toBeEmpty();
+  await page.locator('#voice-practice-start').click();await expect(page.locator('#voice-ready')).toBeVisible();
+  await expect(page.locator('#voice-timer')).toBeHidden();
+});
