@@ -49,13 +49,19 @@
     </section>
     <section id="target-summary" class="target-game" aria-labelledby="target-summary-title" hidden>
       <h2 id="target-summary-title" tabindex="-1">סיימתן את אתגר הדיוק</h2>
-      <p id="target-total"></p><ol id="target-review"></ol>
-      <div class="target-summary-actions">
+      <p id="target-total"></p>
+      <div class="target-summary-actions target-summary-primary" role="group" aria-label="אפשרויות אחרי התוצאה">
+        <a id="target-finish-link" class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
         <button type="button" id="target-retry-missed" class="target-button" hidden></button>
         <button type="button" id="target-original" class="target-button" hidden>חזרו לסיכום המקורי</button>
-        <button type="button" id="target-alternate" class="target-button"></button>
+      </div>
+      <section aria-labelledby="target-review-title">
+        <h3 id="target-review-title">התשובות וההסברים</h3>
+        <ol id="target-review"></ol>
+      </section>
+      <div class="target-summary-actions">
+        <button type="button" id="target-alternate" class="target-button target-button-secondary"></button>
         <button type="button" id="target-replay" class="target-button target-button-secondary">שחקו שוב באותו מסלול</button>
-        <a class="target-link" href="./#finish">חזרה לכרטיס הסיום של התחנה</a>
       </div>
     </section>
   </main>

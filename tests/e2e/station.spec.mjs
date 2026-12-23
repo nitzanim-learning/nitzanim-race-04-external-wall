@@ -476,6 +476,26 @@ test('missed-only replay accepts a pre-upgrade recap, includes all relay misses 
   await expect(page.locator('#target-saved')).toBeHidden();
 });
 
+test('bonus recap places return and optional retry before detailed answers and preserves focus order',async({page},testInfo)=>{
+  if(testInfo.project.name==='chromium-375')await page.setViewportSize({width:320,height:568});
+  await page.goto('./target.html');
+  for(const name of ['שחייה','מארי קירי','קטלין קריקו']){
+    await page.getByRole('radio',{name}).check();await page.getByRole('button',{name:'זרקו למטרה'}).click();await page.locator('#target-next').click();
+  }
+  const recap=page.locator('#target-summary'), exit=recap.locator('#target-finish-link'), retry=recap.locator('#target-retry-missed');
+  await expect(recap.locator('#target-summary-title')).toBeFocused();
+  await expect(exit).toHaveAttribute('href','./#finish');
+  await expect(exit).toBeInViewport({ratio:1});await expect(retry).toBeInViewport({ratio:1});
+  expect(await retry.evaluate(el=>el.getBoundingClientRect().bottom < document.getElementById('target-review-title').getBoundingClientRect().top)).toBe(true);
+  await page.keyboard.press('Tab');await expect(exit).toBeFocused();
+  await page.keyboard.press('Tab');await expect(retry).toBeFocused();
+  await page.keyboard.press('Enter');await expect(page.locator('#target-question')).toBeFocused();
+  await page.locator('#target-leave-retry').click();await expect(recap.locator('#target-summary-title')).toBeFocused();
+  await expect(recap.getByRole('region',{name:'התשובות וההסברים'}).getByRole('listitem')).toHaveCount(3);
+  await page.keyboard.press('Tab');await expect(exit).toBeFocused();
+  await page.keyboard.press('Enter');await expect(page).toHaveURL(/#finish$/);
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{

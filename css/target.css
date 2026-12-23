@@ -41,6 +41,8 @@ legend { color: var(--target-plum); font-weight: 850; margin-block-end: .35rem; 
 .target-think { background: #f2ebff; border-inline-start: 3px solid #7748ba; padding: .65rem .75rem; border-radius: .55rem; }
 .target-think p { margin-block: 0 .55rem; }
 .target-summary-actions { display: flex; flex-wrap: wrap; gap: .55rem .75rem; align-items: center; }
+.target-summary-primary { margin-block: .6rem 1rem; padding-block-end: .65rem; border-block-end: 1px solid #bda7e2; }
+.target-summary-primary .target-link { margin-inline-end: .2rem; }
 .target-button-secondary { color: var(--target-plum); background: transparent; }
 #target-review { padding-inline-start: 1.55rem; }
 #target-review li { padding-block: .5rem; }
