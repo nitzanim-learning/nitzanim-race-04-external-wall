@@ -200,6 +200,7 @@
 #voice-answer:focus-visible { outline:3px solid #f9d361; outline-offset:2px; }
 #voice-turn .voice-counter { display:flex; align-items:center; justify-content:space-between; }
 #voice-clock { font-variant-numeric:tabular-nums; }
+.voice-time-alert { position:absolute; width:1px; height:1px; padding:0; margin:-1px!important; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #voice-result ul { padding-inline-start:1.4em; }
 #voice-next { margin-block-start:.45rem; }
 @media (prefers-reduced-motion:reduce) { .throw-field.is-throwing #throw-arm { animation:none; } }
@@ -360,6 +361,7 @@
       </section>
       <section id="voice-turn" class="throw-panel" aria-labelledby="voice-question" hidden>
         <p class="voice-counter"><span id="voice-count"></span><span class="throw-timer" id="voice-timer" hidden><meter id="voice-meter" min="0" max="45" value="45" aria-label="שניות שנותרו"></meter><span id="voice-clock" role="timer" aria-label="זמן לסיבוב" dir="ltr"></span></span></p>
+        <p id="voice-time-alert" class="voice-time-alert" role="status" aria-live="polite" aria-atomic="true"></p>
         <p id="voice-category" class="throw-category"></p><h3 id="voice-question" tabindex="-1">שאלת הסיבוב</h3>
         <p id="voice-handoff" hidden></p>
         <button type="button" id="voice-ready" class="btn" hidden>מוכנות! התחילו שעון</button>
@@ -599,6 +601,8 @@
     $('voice-clock').textContent=`0:${String(remaining).padStart(2,'0')}`;
     $('voice-meter').value=remaining;
     $('voice-timer').toggleAttribute('data-low',remaining<=10);
+    const alert=$('voice-time-alert');
+    if(remaining>0&&remaining<=10&&!alert.textContent)alert.textContent='עד 10 שניות. כדי לשלוח, לחצו זרקו.';
     if(remaining===0)land(null);
   }
   function clearSuggestion(){selectedSuggestion=null;$('voice-suggestion').hidden=true;$('voice-status').textContent='';}
@@ -609,7 +613,7 @@
     $('voice-range').hidden=true;
   }
   function openRound(reveal,{focus=true,resumed=false}={}){
-    clearInterval(clock);resetThrow();clearSuggestion();setPhase(reveal?'question':'ready');
+    clearInterval(clock);resetThrow();clearSuggestion();$('voice-time-alert').textContent='';setPhase(reveal?'question':'ready');
     $('voice-setup').hidden=true;$('voice-turn').hidden=false;$('voice-result').hidden=true;$('voice-landing').hidden=true;
     $('voice-count').textContent=`סיבוב ${state.round+1} מתוך 3`;
     $('voice-category').textContent=round().category;
@@ -678,7 +682,7 @@
     if(q.source)link.href=q.source;
   }
   function showLanding(result,animate,{focus=true}={}){
-    clearInterval(clock);clearTimeout(landingTimer);clearSuggestion();setPhase('landed');
+    clearInterval(clock);clearTimeout(landingTimer);clearSuggestion();$('voice-time-alert').textContent='';setPhase('landed');
     $('voice-setup').hidden=true;$('voice-turn').hidden=true;$('voice-result').hidden=true;$('voice-landing').hidden=true;
     $('voice-range').textContent=animate&&!reduce.matches?'הכדורים באוויר…':'';
     $('voice-range').hidden=!animate||reduce.matches;
