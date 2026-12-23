@@ -58,12 +58,39 @@
   const tracks = [{name:'מסלול פתיחה', rounds:opening}, {name:'מסלול מסירה', rounds:relay}];
   const distances = [8,15,23];
   const metres = n => `${n} מ׳`;
-  let track = 0, shots = [], shownAnswer = false;
+  const sessionKey = 'nitzanim_v1_station04_target_session_v1';
+  const identity = () => {
+    try { return JSON.stringify([localStorage.getItem('nitzanim_v1_team_name'),localStorage.getItem('nitzanim_v1_start_time')]); }
+    catch { return null; }
+  };
+  let track = 0, shots = [], phase = 'aim', revealed = false, selected = null;
+  let sessionOwner = identity();
   const rounds = () => tracks[track].rounds;
   const section = by('target-game'), summary = by('target-summary'), form = by('target-form');
   const feedback = by('target-result'), zones = by('target-zones'), options = by('target-options');
   const score = () => shots.filter((shot,i)=>shot.metres===rounds()[i].target).length;
   const rightAnswer = course => course.choices.find(choice=>choice.metres===course.target);
+  const choiceIndex = (r,value) => Number.isInteger(value)&&value>=0&&value<r.choices.length;
+  const save = () => {
+    if(sessionOwner===null||sessionOwner!==identity())return;
+    const snapshot={owner:sessionOwner,track,phase,revealed,selected,shots:shots.map((shot,i)=>rounds()[i].choices.indexOf(shot))};
+    try { sessionStorage.setItem(sessionKey,JSON.stringify(snapshot)); } catch { /* Play still works without storage. */ }
+  };
+  const restore = () => {
+    if(sessionOwner===null)return false;
+    let cached;
+    try { cached=JSON.parse(sessionStorage.getItem(sessionKey)??'null'); } catch { return false; }
+    if(!cached||cached.owner!==sessionOwner||!Number.isInteger(cached.track)||!tracks[cached.track]||!['aim','feedback','summary'].includes(cached.phase))return false;
+    const courseList=tracks[cached.track].rounds, inputs=cached.shots;
+    if(!Array.isArray(inputs)||inputs.length>courseList.length||!inputs.every((value,i)=>choiceIndex(courseList[i],value)))return false;
+    if(cached.phase==='aim'&&inputs.length===courseList.length)return false;
+    if(cached.phase==='feedback'&&inputs.length===0)return false;
+    if(cached.phase==='summary'&&inputs.length!==courseList.length)return false;
+    track=cached.track;shots=inputs.map((value,i)=>courseList[i].choices[value]);phase=cached.phase;
+    revealed=phase==='aim'&&track===1&&cached.revealed===true;
+    selected=phase==='aim'&&(track===0||revealed)&&choiceIndex(courseList[inputs.length],cached.selected)?cached.selected:null;
+    return track!==0||inputs.length>0||revealed||selected!==null;
+  };
   const el = (tag,css,value) => {
     const node=document.createElement(tag);
     if(css)node.className=css;
@@ -81,26 +108,30 @@
     }));
     by('target-track-caption').textContent=result?`מטרה: ${metres(course.target)}. הכדור נחת ב־${metres(result.metres)}.`:`המטרה בסיבוב הזה: ${metres(course.target)}.`;
   };
-  function aim(focus=true){
-    const i=shots.length, course=rounds()[i], isRelay=track===1;
-    shownAnswer=false;summary.hidden=true;section.hidden=false;feedback.hidden=true;form.hidden=isRelay;
+  function drawQuestion(i){
+    const course=rounds()[i];
     by('target-route').textContent=tracks[track].name;
-    by('target-think').hidden=!isRelay;
-    by('target-coach').textContent=i===0?'בזוג: אחת מקריאה את הרמז, השנייה מציעה תשובה לפני שחושפות. משחקת לבד? נסי לענות בקול לפני החשיפה.':'אם אתן משחקות בתור, החליפו מי קוראת את הרמז ומי מציעה תשובה.';
     by('target-count').textContent=`קליעה ${i+1} מתוך ${rounds().length}`;
     by('target-hits').textContent=`פגיעות: ${score()} מתוך ${rounds().length}`;
-    by('target-question').textContent=course.title;by('target-cue').textContent=course.cue;
+    by('target-question').textContent=course.title;
+    by('target-cue').textContent=course.cue;
+    by('target-coach').textContent=i===0?'בזוג: אחת מקריאה את הרמז, השנייה מציעה תשובה לפני שחושפות. משחקת לבד? נסי לענות בקול לפני החשיפה.':'אם אתן משחקות בתור, החליפו מי קוראת את הרמז ומי מציעה תשובה.';
     by('target-warning').textContent='';
+  }
+  function aim(focus=true){
+    const i=shots.length, course=rounds()[i], needsReveal=track===1&&!revealed;
+    phase='aim';summary.hidden=true;section.hidden=false;feedback.hidden=true;form.hidden=needsReveal;
+    by('target-think').hidden=!needsReveal;drawQuestion(i);
     options.replaceChildren(...course.choices.map((choice,n)=>{
       const label=el('label','target-option'), radio=el('input');
-      radio.type='radio';radio.name='throwChoice';radio.value=String(n);label.append(radio,el('span','',choice.name));
-      return label;
+      radio.type='radio';radio.name='throwChoice';radio.value=String(n);radio.checked=n===selected;
+      label.append(radio,el('span','',choice.name));return label;
     }));
     drawTrack(course);
     if(focus)by('target-question').focus();
   }
-  function finish(){
-    section.hidden=true;summary.hidden=false;
+  function finish(focus=true){
+    phase='summary';section.hidden=true;summary.hidden=false;
     by('target-summary-title').textContent=`סיימתן: ${tracks[track].name}`;
     by('target-total').textContent=`פגעתן ב־${score()} מתוך ${rounds().length} מטרות. זה ניקוד לבונוס בלבד.`;
     by('target-alternate').textContent=`ל${tracks[1-track].name}`;
@@ -109,31 +140,58 @@
       row.append(el('strong','',course.title),el('p','',shot===right?`פגיעה: ${right.name}.`:`בחרתן ${shot.name}. התשובה: ${right.name}.`),el('p','',right.fact));
       return row;
     }));
-    by('target-summary-title').focus();
+    if(focus)by('target-summary-title').focus();
   }
-  by('target-reveal').addEventListener('click',()=>{
-    if(track!==1||shownAnswer||!form.hidden)return;
-    by('target-think').hidden=true;form.hidden=false;options.querySelector('input')?.focus();
-  });
-  options.addEventListener('change',()=>{by('target-warning').textContent='';});
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    if(shownAnswer||form.hidden||shots.length>=rounds().length)return;
-    const course=rounds()[shots.length], selected=options.querySelector(':checked');
-    if(!selected){by('target-warning').textContent='בחרו תשובה לפני הזריקה.';options.querySelector('input')?.focus();return;}
-    const result=course.choices[Number(selected.value)];
-    if(!result)return;
-    shownAnswer=true;shots.push(result);drawTrack(course,result);form.hidden=true;feedback.hidden=false;
+  function showFeedback(focus=true){
+    phase='feedback';summary.hidden=true;section.hidden=false;
+    const i=shots.length-1, course=rounds()[i], result=shots[i];
+    drawQuestion(i);drawTrack(course,result);form.hidden=true;by('target-think').hidden=true;feedback.hidden=false;
     const hit=result.metres===course.target, right=rightAnswer(course);
-    by('target-hits').textContent=`פגיעות: ${score()} מתוך ${rounds().length}`;
     by('target-result-title').textContent=hit?'בול במטרה!':result.metres<course.target?'הכדור נחת קצר מהמטרה':'הכדור עבר את המטרה';
     by('target-result-copy').textContent=hit?result.fact:`${result.fact} למטרה התאימה התשובה: ${right.name}. ${right.fact}`;
     by('target-source').href=course.source;
     by('target-next').textContent=shots.length===rounds().length?'לתוצאות הבונוס':'לקליעה הבאה';
-    by('target-result-title').focus();
+    if(focus)by('target-result-title').focus();
+  }
+  function resetAim(){selected=null;revealed=false;aim();save();}
+  by('target-reveal').addEventListener('click',()=>{
+    if(track!==1||phase!=='aim'||!form.hidden)return;
+    revealed=true;by('target-think').hidden=true;form.hidden=false;
+    options.querySelector('input')?.focus();save();
   });
-  by('target-next').addEventListener('click',()=>{if(shownAnswer){if(shots.length===rounds().length)finish();else aim();}});
-  by('target-replay').addEventListener('click',()=>{shots=[];aim();});
-  by('target-alternate').addEventListener('click',()=>{track=1-track;shots=[];aim();});
-  aim(false);
+  options.addEventListener('change',()=>{
+    if(phase!=='aim'||form.hidden)return;
+    const value=options.querySelector(':checked')?.value;
+    selected=value===undefined?null:Number(value);by('target-warning').textContent='';save();
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(phase!=='aim'||form.hidden||shots.length>=rounds().length)return;
+    const course=rounds()[shots.length];
+    if(!choiceIndex(course,selected)){
+      by('target-warning').textContent='בחרו תשובה לפני הזריקה.';options.querySelector('input')?.focus();return;
+    }
+    shots.push(course.choices[selected]);selected=null;revealed=false;
+    showFeedback();save();
+  });
+  by('target-next').addEventListener('click',()=>{
+    if(phase!=='feedback')return;
+    if(shots.length===rounds().length){finish();save();}else resetAim();
+  });
+  const savedPanel=by('target-saved');
+  function keepOwnerCurrent(){
+    const owner=identity();
+    if(sessionOwner===owner)return;
+    sessionOwner=owner;track=0;shots=[];selected=null;revealed=false;
+    if(savedPanel)savedPanel.hidden=true;
+    aim(false);save();
+  }
+  for(const event of ['storage','pageshow'])window.addEventListener(event,keepOwnerCurrent);
+  by('target-restart')?.addEventListener('click',()=>{savedPanel.hidden=true;track=0;shots=[];resetAim();});
+  by('target-replay').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;shots=[];resetAim();});
+  by('target-alternate').addEventListener('click',()=>{if(savedPanel)savedPanel.hidden=true;track=1-track;shots=[];resetAim();});
+  if(restore()){
+    if(savedPanel)savedPanel.hidden=false;
+    if(phase==='feedback')showFeedback(false);else if(phase==='summary')finish(false);else aim(false);
+  }else aim(false);
 })();
