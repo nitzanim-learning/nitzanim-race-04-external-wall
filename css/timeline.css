@@ -1,0 +1,11 @@
+.timeline-line { padding-inline-start: 1.55rem; }
+.timeline-line li { padding: .45rem .35rem; }
+.timeline-line li + li { border-block-start: 1px solid #bda7e2; }
+.timeline-cards { display: grid; gap: .6rem; margin-block: .7rem .9rem; }
+.timeline-cards button { width: 100%; text-align: start; display: grid; justify-content: stretch; justify-items: start; gap: .2rem; }
+.timeline-cards button[aria-disabled="true"] { background: #dfd3f8; border-color: #6743a3; }
+.timeline-cards button span { font-weight: normal; }
+.timeline-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.timeline-placement:not(:empty) { padding-inline: .35rem; border: 1px solid currentcolor; border-radius: .4rem; }
+.timeline-status { color: var(--target-plum); font-weight: 800; }
+.target-button:disabled { opacity: .7; cursor: default; }
