@@ -816,3 +816,40 @@ test('paper backup prints the current three prompts rather than the retired acti
   await expect(paper).toContainText('הדף לא רושם ניקוד או זמן ללוח התוצאות');
   expect(writes).toEqual([]);
 });
+
+test('compact map shortcut stays visible without covering the listening choices', async({page,context})=>{
+  const hub='https://nitzanim-learning.github.io/nitzanim-race-hub/';
+  await context.route(hub,route=>route.fulfill({body:'<main>Map test fixture</main>',contentType:'text/html'}));
+  await page.setViewportSize({width:320,height:568});await page.goto('./');
+  const map=page.locator('.race-return-nav .race-return-map');
+  await expect(map).toHaveAccessibleName('מפה: חזרה לבחירת משימה');
+  await expect(map.locator('.race-return-short')).toBeVisible();
+  const mapBounds=await map.boundingBox();expect(mapBounds.width).toBeGreaterThanOrEqual(44);expect(mapBounds.height).toBeGreaterThanOrEqual(44);
+  await page.locator('#voice-start').click();
+  for(const answer of ['מיכל','קשתות','Donna Strickland']){
+    await startRound(page);await submit(page,answer);await page.locator('#voice-next').click();
+  }
+  await page.locator('#voice-finish').click();
+  await page.locator('details[data-station-practice="4"] summary').click();
+  const clearAtShortcut=async control=>{
+    await control.evaluate(el=>{
+      const elRect=el.getBoundingClientRect(),mapRect=document.querySelector('.race-return-nav .race-return-map').getBoundingClientRect();
+      window.scrollBy({top:(elRect.top+elRect.height/2)-(mapRect.top+mapRect.height/2),behavior:'instant'});
+    });
+    const hit=await control.evaluate(el=>{
+      const r=el.getBoundingClientRect(),m=document.querySelector('.race-return-nav .race-return-map').getBoundingClientRect();
+      const points=[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]];
+      return {overlap:r.left<m.right&&r.right>m.left&&r.top<m.bottom&&r.bottom>m.top,accessible:points.filter(([,y])=>y>=0&&y<window.innerHeight).every(([x,y])=>el.contains(document.elementFromPoint(x,y)))};
+    });
+    expect(hit).toEqual({overlap:false,accessible:true});
+  };
+  for(const role of ['time','device','start'])await clearAtShortcut(page.locator(`#listen-people label:has([value=${role}])`));
+  const last=page.locator('#listen-people label:has([value=start])');const lastBox=await last.boundingBox();
+  await page.mouse.click(lastBox.x+5,lastBox.y+lastBox.height/2);await expect(last.locator('input')).toBeChecked();
+  await page.locator('#listen-handoff').click();
+  for(const role of ['device','start','time'])await clearAtShortcut(page.locator(`#listen-questions label:has([value=${role}])`));
+  await page.locator('#trivia-start').click();
+  const dialogMap=page.locator('#trivia-dialog .race-return-map');
+  await expect(dialogMap.locator('.race-return-full')).toBeVisible();await expect(dialogMap.locator('.race-return-short')).toBeHidden();
+  await dialogMap.click();await expect(page).toHaveURL(hub+'#stations-heading');
+});
