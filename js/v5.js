@@ -117,6 +117,9 @@ window.StationV5 = (() => {
       ['מה מאפשר ערעור על המלצה אוטומטית?', ['לבדוק שוב החלטה שעלולה להיות שגויה','להבטיח שהכלי לעולם לא יטעה'],0]
     ];
     const link = $('next-link'), modal = $('trivia-dialog'), timer = $('trivia-clock'), button = $('trivia-next');
+    const start = $('trivia-start');
+    if (!start || typeof modal.showModal !== 'function') return;
+    start.hidden = false;
     let ticker = 0, leaving = false;
     function navigate() {
       if (leaving) return;
@@ -128,10 +131,11 @@ window.StationV5 = (() => {
       finally { setTimeout(() => window.location.assign(href),330); }
     }
     button.addEventListener('click',navigate);
-    modal.addEventListener('cancel', event => { event.preventDefault(); navigate(); });
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || !modal.showModal) return;
-      event.preventDefault();
+    modal.addEventListener('close', () => {
+      window.clearInterval(ticker);
+      if (!leaving) start.focus();
+    });
+    start.addEventListener('click', () => {
       const [question, answers, correct] = bank[Math.floor(Math.random()*bank.length)];
       $('trivia-question').textContent = question; $('trivia-feedback').textContent = '';
       button.textContent = 'דלגו ועברו'; timer.textContent = '10';
@@ -145,7 +149,7 @@ window.StationV5 = (() => {
         return option;
       });
       $('trivia-answers').replaceChildren(...choices);
-      try { modal.showModal(); } catch { navigate(); return; }
+      modal.showModal();
       const deadline = Date.now() + 10000;
       ticker = setInterval(() => {
         const remain = Math.max(0,Math.ceil((deadline-Date.now())/1000));
