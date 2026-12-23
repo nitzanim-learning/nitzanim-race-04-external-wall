@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_ux_12';
+const cacheName = 'nitzanim_v1_station04_shell_ux_13';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
 const assets = ['./css/tokens.css', './css/v4.css', './js/v4.js', './js/gatekeeper.js', './js/v5.js', './css/v5.css', './css/nitzi.svg', './css/race-free-entry.css', './css/race-assist.css', './js/race-assist.js', './css/race-practice.css', './js/race-practice.js', './css/voice-game.css', './js/voice-game.mjs', './js/voice-scene.mjs', './vendor/three.module.js', './vendor/three.core.js', './js/race-free-entry.js', './css/nitzanim-official.png', './css/secular-he.woff2', './css/secular-lat.woff2'];
