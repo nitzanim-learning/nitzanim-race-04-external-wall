@@ -384,6 +384,45 @@ test('a second route offers new untimed questions, team handoffs and an answer r
   expect(posts).toEqual([]);
 });
 
+test('bonus reload restores the exact route, reveal, selected answer, landing and recap',async({page,context})=>{
+  const posts=[];context.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+  await page.goto('./target.html');await playOpeningBonus(page);
+  await page.getByRole('button',{name:'למסלול מסירה'}).click();
+  await page.locator('#target-reveal').click();await page.getByRole('radio',{name:'ברייקינג'}).check();
+  await page.reload();await expect(page.locator('#target-saved')).toBeVisible();
+  await expect(page.locator('#target-route')).toHaveText('מסלול מסירה');
+  await expect(page.getByRole('radio',{name:'ברייקינג'})).toBeChecked();
+  await page.getByRole('button',{name:'זרקו למטרה'}).click();await page.reload();
+  await expect(page.locator('#target-result-title')).toHaveText('בול במטרה!');
+  await expect(page.locator('#target-hits')).toContainText('1 מתוך 3');
+  for(const answer of ['סבטלנה אלכסייביץ׳','ונגרי מאטאיי']){
+    await page.locator('#target-next').click();await expect(page.locator('#target-form')).toBeHidden();
+    await page.locator('#target-reveal').click();await page.getByRole('radio',{name:answer}).check();
+    await page.getByRole('button',{name:'זרקו למטרה'}).click();
+  }
+  await page.locator('#target-next').click();await page.reload();
+  await expect(page.locator('#target-total')).toContainText('3 מתוך 3');
+  const fresh=await context.newPage();await fresh.goto(page.url());
+  await expect(fresh.locator('#target-route')).toHaveText('מסלול פתיחה');await expect(fresh.locator('#target-saved')).toBeHidden();
+  await page.getByRole('button',{name:'התחילו את הבונוס מחדש'}).click();
+  await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');await expect(page.locator('#target-route')).toHaveText('מסלול פתיחה');
+  await page.reload();await expect(page.locator('#target-saved')).toBeHidden();
+  expect(posts).toEqual([]);
+});
+
+test('bonus drafts do not carry across local groups or invalid snapshots',async({page,context})=>{
+  await page.goto('./target.html');
+  await page.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','QA One'));await page.reload();
+  await page.getByRole('radio',{name:'קשתות'}).check();
+  await page.getByRole('button',{name:'זרקו למטרה'}).click();
+  const editor=await context.newPage();await editor.goto(page.url());
+  await editor.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','QA New'));
+  await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');
+  await page.reload();await expect(page.locator('#target-hits')).toContainText('0 מתוך 3');await expect(page.locator('#target-saved')).toBeHidden();
+  await page.evaluate(()=>sessionStorage.setItem('nitzanim_v1_station04_target_session_v1',JSON.stringify({owner:JSON.stringify(['QA New',null]),track:1,phase:'feedback',shots:[20]})));
+  await page.reload();await expect(page.locator('#target-route')).toHaveText('מסלול פתיחה');await expect(page.locator('#target-saved')).toBeHidden();
+});
+
 test.describe('offline on a prepared device',()=>{
   test.use({serviceWorkers:'allow'});
   test('a prepared device shows local completion on an offline revisit without claiming a ranked time',async({page,context})=>{
@@ -432,5 +471,7 @@ test.describe('offline on a prepared device',()=>{
     await page.getByRole('radio',{name:'ברייקינג'}).check();
     await page.getByRole('button',{name:'זרקו למטרה'}).click();
     await expect(page.locator('#target-hits')).toContainText('1 מתוך 3');
+    await page.reload();await expect(page.locator('#target-result-title')).toHaveText('בול במטרה!');
+    await expect(page.locator('#target-route')).toHaveText('מסלול מסירה');
   });
 });

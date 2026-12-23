@@ -47,3 +47,5 @@ legend { color: var(--target-plum); font-weight: 850; margin-block-end: .35rem; 
 #target-review li + li { border-top: 1px solid #bda7e2; }
 #target-review li p { margin: .18rem 0; }
 .target-footer { margin-block: 1.2rem; color: #4b326b; font-size: .86rem; }
+
+.target-saved { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; padding: .65rem .85rem; margin-block-end: 1rem; background: #f2ebff; border-inline-start: 3px solid #7748ba; border-radius: .6rem; }
