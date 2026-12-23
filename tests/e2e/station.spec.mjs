@@ -798,3 +798,21 @@ test('missing-voice workshop keeps a short cooperative handoff optional and unsc
   expect(writes.length).toBe(before);
   await page.locator('#next-link').click();await expect(page).toHaveURL(hub);
 });
+
+test('paper backup prints the current three prompts rather than the retired activity', async({page})=>{
+  const writes=[];page.on('request',r=>{if(!['GET','HEAD','OPTIONS'].includes(r.method()))writes.push(r.url());});
+  await page.addInitScript(()=>{window.print=()=>{window.paperTestInvocations=(window.paperTestInvocations||0)+1;};});
+  await page.goto('./');const paper=page.locator('.print-station');await expect(paper).toBeHidden();
+  await page.getByRole('button',{name:'גרסת נייר להדפסה'}).click();
+  expect(await page.evaluate(()=>window.paperTestInvocations)).toBe(1);
+  await page.locator('#voice-start').click();const prompts=[];
+  for(const [i,answer] of ['מיכל','קשתות',null].entries()){
+    await startRound(page);prompts.push(await page.locator('#voice-question').textContent());
+    if(i<2){await submit(page,answer);await page.locator('#voice-next').click();}
+  }
+  await page.emulateMedia({media:'print'});await expect(paper).toBeVisible();await expect(page.locator('#voice-question')).toBeHidden();
+  await expect(page.locator('#paper-print')).toBeHidden();await expect(paper.locator('.paper-round')).toHaveCount(3);
+  for(const [i,prompt] of prompts.entries())await expect(paper.locator('.paper-round').nth(i)).toContainText(prompt);
+  await expect(paper).toContainText('הדף לא רושם ניקוד או זמן ללוח התוצאות');
+  expect(writes).toEqual([]);
+});
