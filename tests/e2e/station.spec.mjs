@@ -138,6 +138,25 @@ test('the clock waits for handoff across reload, then times out without giving t
   await expect(page.locator('#voice-clock')).toHaveText(/^0:[23]\d$/);
 });
 
+test('the accessible countdown warns once in the last ten seconds and stops at expiry',async({page})=>{
+  await page.clock.install();await page.goto('/');await page.locator('#voice-start').click();await startRound(page);
+  const status=page.locator('#voice-time-alert');
+  await expect(status).toHaveAttribute('aria-live','polite');await expect(status).toBeEmpty();
+  await page.evaluate(()=>{
+    const target=globalThis.document.getElementById('voice-time-alert');
+    target.dataset.alerts='0';
+    const observer=new globalThis.MutationObserver(()=>{
+      if(target.textContent)target.dataset.alerts=String(Number(target.dataset.alerts)+1);
+    });
+    observer.observe(target,{childList:true});
+  });
+  await page.clock.fastForward(36_000);await expect(status).toContainText('עד 10 שניות');
+  await expect(status).toHaveAttribute('data-alerts','1');
+  await page.clock.fastForward(5_000);await expect(status).toHaveAttribute('data-alerts','1');
+  await page.clock.fastForward(5_000);await expect(status).toBeEmpty();
+  await expect(page.locator('#voice-landing-title')).toHaveText('הזמן נגמר');
+});
+
 test('a typed answer survives refresh in the same round without restarting the clock', async({page})=>{
   await page.goto('/');await page.clock.install();await page.locator('#voice-start').click();await startRound(page);
   await page.locator('#voice-answer').fill('מיכ');await page.clock.fastForward(12_000);
