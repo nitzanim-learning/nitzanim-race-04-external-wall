@@ -3,7 +3,6 @@ import AxeBuilder from '@axe-core/playwright';
 const hub='https://nitzanim-learning.github.io/nitzanim-race-hub/';
 const basePath=/^https:\/\/[^/]+\.supabase\.co\//;
 const rounds=[
-  {claim:'rehearsal',proof:['schedule','crew'],wrong:'all',decoy:'chat'},
   {claim:'old',proof:['photo','desk'],wrong:'fake',decoy:'caption'},
   {claim:'change',proof:['organizer','sign'],wrong:'cancel',decoy:'voice'},
 ];
@@ -31,7 +30,7 @@ const choose=async (page,id)=>{
 };
 const title=async (page,id)=>page.locator(`input[value="${id}"]`).check();
 const review=async page=>page.locator('#check-report').click();
-const play=async (page, from=0, through=2)=>{
+const play=async (page, from=0, through=rounds.length-1)=>{
   for(const [i,round] of rounds.entries()){
     if(i<from||i>through)continue;
     await title(page,round.claim);
@@ -42,11 +41,11 @@ const play=async (page, from=0, through=2)=>{
   }
 };
 
-test('opens a fictional newsroom and completes the three evidence checks and correction',async({page,context})=>{
+test('opens a fictional newsroom and completes the two evidence checks and correction',async({page,context})=>{
   await page.goto('./');await expect(page.getByRole('heading',{name:'מערכת הקולות',exact:true})).toBeVisible();
   await expect(page.locator('#race-clock')).toBeHidden();await expect(page.locator('#finish')).toBeHidden();
   await page.locator('#news-start').click();await expect(page.locator('#case-title')).toBeFocused();
-  await play(page);await expect(page.locator('#edition-lines li')).toHaveCount(3);await expect(page.locator('#edition-lines')).toContainText('תיקון');await expect(page.locator('#edition-lines')).toContainText('16:20');
+  await play(page);await expect(page.locator('#edition-lines li')).toHaveCount(2);await expect(page.locator('#edition-lines')).toContainText('תיקון');await expect(page.locator('#edition-lines')).toContainText('16:20');
   expect(requests.get(context)).toHaveLength(0);
   await page.locator('#open-pass').click();await expect(page.locator('#pass-summary')).toBeFocused();await expect(page.locator('#next-code')).toHaveText(/^NIZ-4[A-Z0-9]{2}$/);await expect(page.locator('.found-letter')).toHaveText('נ');
   await expect(page.locator('#next-link')).toHaveAttribute('href',hub);await expect(page.locator('.race-return-nav .race-return-map')).toHaveAttribute('href',hub+'#stations-heading');
@@ -61,24 +60,44 @@ test('distinguishes wrong claim, weak evidence, absent input and source cap with
   await choose(page,r.proof[0]);await choose(page,r.decoy);await choose(page,r.proof[1]);
   await expect(page.locator('#source-status')).toContainText('כבר בחרתן שני מקורות');
   await expect(page.locator('#proof-list li')).toHaveCount(2);
-  await review(page);await expect(page.locator('#check-status')).toContainText('הלוח העדכני');
+  await review(page);await expect(page.locator('#check-status')).toContainText('התמונה קיימת בארכיון');
   await title(page,r.claim);await review(page);await expect(page.locator('#check-status')).toContainText('הכותרת מדויקת');
   await choose(page,r.decoy);await choose(page,r.proof[1]);await review(page);await expect(page.locator('#case-accepted')).toBeVisible();
   await expect(page.locator('#check-report')).toBeHidden();expect(requests.get(context)).toHaveLength(0);
 });
 
 test('resumes the exact evidence draft and accepted case, without carrying work across groups',async({page})=>{
-  await page.goto('./');await page.locator('#news-start').click();await title(page,'rehearsal');await choose(page,'crew');
-  await page.reload();await expect(page.locator('input[value="rehearsal"]')).toBeChecked();await expect(page.locator('#proof-list')).toContainText('אחראית החזרה');
-  await choose(page,'schedule');await review(page);await page.reload();await expect(page.locator('#case-accepted')).toBeVisible();
-  await page.locator('#next-case').click();await expect(page.locator('#case-title')).toContainText('תמונה');
+  await page.goto('./');await page.locator('#news-start').click();await title(page,'old');await choose(page,'desk');
+  await page.reload();await expect(page.locator('input[value="old"]')).toBeChecked();await expect(page.locator('#proof-list')).toContainText('צוות הכניסה');
+  await choose(page,'photo');await review(page);await page.reload();await expect(page.locator('#case-accepted')).toBeVisible();
+  await page.locator('#next-case').click();await expect(page.locator('#case-title')).toContainText('התוכנית השתנתה');
   await page.evaluate(()=>localStorage.setItem('nitzanim_v1_team_name','New QA group'));
   await page.reload();await expect(page.locator('#news-start')).toBeVisible();await expect(page.locator('#case')).toBeHidden();
 });
 
+test('keeps saved photo, correction and edition drafts across the two-report update',async({page})=>{
+  await page.goto('./');
+  const loadOldDraft=async draft=>{
+    await page.evaluate(draft=>sessionStorage.setItem('nitzanim_v1_station04_newsroom_v1',JSON.stringify({team:'[null,null]',phase:'case',claim:null,proof:[],accepted:false,...draft})),draft);
+    await page.reload();
+  };
+  await loadOldDraft({index:0,claim:'rehearsal',proof:['crew']});
+  await expect(page.locator('#case-title')).toContainText('תמונה אמיתית');
+  await expect(page.locator('#proof-list li')).toHaveCount(0);
+  await loadOldDraft({index:1,claim:'old',proof:['desk']});
+  await expect(page.locator('input[value="old"]')).toBeChecked();
+  await expect(page.locator('#proof-list')).toContainText('צוות הכניסה');
+  await loadOldDraft({index:2,claim:'change',proof:['organizer']});
+  await expect(page.locator('#case-title')).toContainText('התוכנית השתנתה');
+  await expect(page.locator('input[value="change"]')).toBeChecked();
+  await loadOldDraft({index:2,phase:'edition',claim:'change',proof:['organizer','sign'],accepted:true});
+  await expect(page.locator('#edition-lines li')).toHaveCount(2);
+  await expect(page.locator('#open-pass')).toBeVisible();
+});
+
 test('shows the fictional archive and the misleading crop offline, without replacing current evidence',async({page,context})=>{
   await page.goto('./');await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  await page.locator('#news-start').click();await play(page,0,0);
+  await page.locator('#news-start').click();
   await context.setOffline(true);await page.reload();
   const pictures=page.locator('.photo-sample img');
   await expect(pictures.first()).toBeHidden();
@@ -105,7 +124,7 @@ test('prepared service worker plays and finishes entirely offline with no writes
   await page.locator('#news-start').click();await play(page,0,0);
   const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.clearBrowserCache');await cdp.detach();await context.setOffline(true);
   const r=await page.reload();expect(r.fromServiceWorker()).toBe(true);
-  await expect(page.locator('#case-title')).toContainText('תמונה');await play(page,1);await page.locator('#open-pass').click();await expect(page.locator('#passed')).toBeVisible();expect(requests.get(context)).toHaveLength(0);
+  await expect(page.locator('#case-title')).toContainText('התוכנית השתנתה');await play(page,1);await page.locator('#open-pass').click();await expect(page.locator('#passed')).toBeVisible();expect(requests.get(context)).toHaveLength(0);
 });
 
 for (const outcome of ['acknowledged','unconfirmed','offline']) {
@@ -133,8 +152,8 @@ for (const outcome of ['acknowledged','unconfirmed','offline']) {
 
 test('keyboard can open evidence and the closed staff tool always gives the anchored map',async({page,context})=>{
   await page.goto('./');await page.locator('#news-start').press('Enter');
-  const first=page.locator('#sources summary').first();await first.press('Enter');await expect(page.locator('[data-proof="schedule"]')).toBeVisible();
-  await page.locator('[data-proof="schedule"]').press('Space');await expect(page.locator('#proof-list')).toContainText('לוח מעודכן');
+  const first=page.locator('#sources summary').first();await first.press('Enter');await expect(page.locator('[data-proof="photo"]')).toBeVisible();
+  await page.locator('[data-proof="photo"]').press('Space');await expect(page.locator('#proof-list')).toContainText('ארכיון בית הספר');
   await page.locator('#station-mark').press('Enter');await expect(page.locator('#staff-dialog')).toBeVisible();
   await expect(page.locator('#staff-dialog .race-return-map')).toHaveAttribute('href',hub+'#stations-heading');
   await expect(page.locator('#staff-wall')).toBeHidden();expect(requests.get(context)).toHaveLength(0);
@@ -142,7 +161,7 @@ test('keyboard can open evidence and the closed staff tool always gives the anch
 
 test('paper fallback is printed from initial HTML even without JavaScript',async({browser})=>{
   const c=await browser.newContext({javaScriptEnabled:false});try{
-    const p=await c.newPage();await p.goto('./');await expect(p.locator('#print-cases article')).toHaveCount(3);await p.emulateMedia({media:'print'});await expect(p.locator('.print-news')).toBeVisible();await expect(p.locator('.news-front')).toBeHidden();
+    const p=await c.newPage();await p.goto('./');await expect(p.locator('#print-cases article')).toHaveCount(2);await p.emulateMedia({media:'print'});await expect(p.locator('.print-news')).toBeVisible();await expect(p.locator('.news-front')).toBeHidden();
     await expect(p.locator('#print-cases')).toContainText('ארכיון בית הספר');await expect(p.locator('#print-cases')).toContainText('16:20');
   }finally{await c.close();}
 });
