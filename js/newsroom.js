@@ -15,17 +15,23 @@
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const identity = () => JSON.stringify([stored('nitzanim_v1_team_name'),stored('nitzanim_v1_start_time')]);
   const blank = (index = 0) => ({team:identity(),phase:'case',index,claim:null,proof:[],accepted:false});
+  const legacyOrder = ['scope','context','correction'];
   const enabled = known => [true,false].includes(known);
   const readState = () => {
     try {
       const s = JSON.parse(sessionStorage.getItem(progressKey));
-      if (!s || s.team !== identity() || !Number.isInteger(s.index) || !cases[s.index] || !['case','edition'].includes(s.phase) || !enabled(s.accepted)) return null;
-      const record = cases[s.index];
+      if (!s || s.team !== identity() || !Number.isInteger(s.index) || !['case','edition'].includes(s.phase) || !enabled(s.accepted)) return null;
+      // Old drafts only stored a position. Keep retained cases by ID, not their new position.
+      const caseId = s.caseId ?? legacyOrder[s.index];
+      if (caseId === 'scope') return blank();
+      const index = cases.findIndex(record => record.id === caseId);
+      if (index < 0) return null;
+      const record = cases[index];
       if (s.claim !== null && !record.claims.some(claim => claim.id === s.claim)) return null;
       if (!Array.isArray(s.proof) || s.proof.length > 2 || new Set(s.proof).size !== s.proof.length || s.proof.some(id => !record.sources.some(src => src.id === id))) return null;
       if (s.accepted && (s.claim !== record.correct || !record.proof.every(id => s.proof.includes(id)))) return null;
-      if (s.phase === 'edition' && (!s.accepted || s.index !== cases.length - 1)) return null;
-      return s;
+      if (s.phase === 'edition' && (!s.accepted || index !== cases.length - 1)) return null;
+      return {...s,index};
     } catch { return null; }
   };
   let state = readState();
@@ -33,7 +39,7 @@
   const stationState = gate.read();
   let reportIdentity = null, reportTeam = null, receipt = null;
   let done = stationState.unlocked || ['1','true'].includes(stored(completeKey));
-  const save = () => { try { sessionStorage.setItem(progressKey,JSON.stringify(state)); } catch { /* The game also runs without session storage. */ } };
+  const save = () => { try { sessionStorage.setItem(progressKey,JSON.stringify({...state,caseId:cases[state.index].id})); } catch { /* The game also runs without session storage. */ } };
   const setStatus = (text,kind='') => { $('check-status').textContent = text; $('check-status').dataset.kind = kind; };
   const showPanel = id => { for (const view of ['news-intro','case','edition']) $(view).hidden = view !== id; };
   const focus = id => $(id).focus({preventScroll:false});
