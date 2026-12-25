@@ -10,6 +10,11 @@
     return node;
   };
   const progressKey = 'nitzanim_v1_station04_newsroom_v1';
+  const ownerKey = `${progressKey}_owner`;
+  const recoveryKey = `${progressKey}_recovery`;
+  const finishLock = `${progressKey}_finish`;
+  const canCoordinateTabs = () => typeof navigator.locks?.request === 'function';
+  const draftLifetime = 30 * 60 * 1000;
   const completeKey = 'nitzanim_v1_station04_complete';
   const receiptKey = 'nitzanim_v1_station04_report_receipt';
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -17,9 +22,9 @@
   const blank = (index = 0) => ({team:identity(),phase:'case',index,claim:null,proof:[],accepted:false});
   const legacyOrder = ['scope','context','correction'];
   const enabled = known => [true,false].includes(known);
-  const readState = () => {
+  const readState = raw => {
     try {
-      const s = JSON.parse(sessionStorage.getItem(progressKey));
+      const s = JSON.parse(raw);
       if (!s || s.team !== identity() || !Number.isInteger(s.index) || !['case','edition'].includes(s.phase) || !enabled(s.accepted)) return null;
       // Old drafts only stored a position. Keep retained cases by ID, not their new position.
       const caseId = s.caseId ?? legacyOrder[s.index];
@@ -34,12 +39,52 @@
       return {...s,index};
     } catch { return null; }
   };
-  let state = readState();
+  const sessionValue = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const savedDone = () => ['1','true'].includes(stored(completeKey));
+  const registeredTeam = () => window.RaceFreeEntry?.progressTeam() || 'קבוצה';
+  let state = readState(sessionValue(progressKey));
+  let recoveryOwner = sessionValue(ownerKey);
   let config = gate.fallback, loaded = false, pendingProgress = false;
   const stationState = gate.read();
   let reportIdentity = null, reportTeam = null, receipt = null;
-  let done = stationState.unlocked || ['1','true'].includes(stored(completeKey));
-  const save = () => { try { sessionStorage.setItem(progressKey,JSON.stringify({...state,caseId:cases[state.index].id})); } catch { /* The game also runs without session storage. */ } };
+  let done = stationState.unlocked || savedDone();
+  const resume = $('news-resume');
+  const start = $('news-start');
+  function readBackup() {
+    if (!canCoordinateTabs() || registeredTeam() === 'קבוצה') return null;
+    try {
+      const item = JSON.parse(stored(recoveryKey));
+      if (!item || typeof item.owner !== 'string' || !Number.isFinite(item.time) || typeof item.raw !== 'string') return null;
+      const draft = readState(item.raw);
+      return draft ? {...item,draft} : null;
+    } catch { return null; }
+  }
+  function recoverable() {
+    if (done || savedDone() || state) return null;
+    const item = readBackup();
+    if (!item || item.time > Date.now() || Date.now() - item.time > draftLifetime) return null;
+    const draft = item.draft;
+    return draft.index || draft.claim !== null || draft.proof.length ? draft : null;
+  }
+  function syncStart() {
+    const draft = Boolean(resume && recoverable());
+    if (resume) resume.hidden = !draft;
+    start.hidden = Boolean(done || savedDone() || state);
+    start.textContent = draft ? 'התחילו מחדש' : 'פתחו את התיק';
+    start.classList.toggle('ghost',draft);
+  }
+  function save(takeOwnership=false) {
+    const raw = JSON.stringify({...state,caseId:cases[state.index].id});
+    try { sessionStorage.setItem(progressKey,raw); } catch { /* This tab can still play. */ }
+    if (!canCoordinateTabs() || registeredTeam() === 'קבוצה' || done || savedDone() || state.team !== identity()) return;
+    const other = readBackup();
+    if (other && other.owner !== recoveryOwner && !takeOwnership) return;
+    try {
+      if (takeOwnership || !recoveryOwner) recoveryOwner = crypto.randomUUID();
+      localStorage.setItem(recoveryKey,JSON.stringify({owner:recoveryOwner,time:Date.now(),raw}));
+    } catch { return; }
+    try { sessionStorage.setItem(ownerKey,recoveryOwner); } catch { /* Recovery can be unavailable in restricted storage. */ }
+  }
   const reviewReturn = $('review-source');
   let reviewSource = null;
   const setStatus = (text,kind='',source=null) => {
@@ -208,7 +253,6 @@
     unconfirmed:'לא התקבל אישור מהשרת. הראו למדריכה את הקוד ובדקו אם התחנה מופיעה בלוח.',
     local:'השלמתן את התחנה ללא רישום לדירוג במכשיר הזה.',
   };
-  const registeredTeam = () => window.RaceFreeEntry?.progressTeam() || 'קבוצה';
   function renderReceipt() {
     if (!done) return;
     const official = registeredTeam() !== 'קבוצה';
@@ -250,18 +294,34 @@
     } catch { recordReceipt('unconfirmed'); }
   }
   function showFinish(moveFocus=true) {
-    $('news-start').hidden=true;$('tasks').hidden=true;$('finish').hidden=false;$('passed').hidden=false;$('next-code').textContent=config.nextCode;
+    start.hidden=true;if(resume)resume.hidden=true;$('tasks').hidden=true;$('finish').hidden=false;$('passed').hidden=false;$('next-code').textContent=config.nextCode;
     if(moveFocus)focus('pass-summary');
     renderReceipt();
   }
+  let completionRequested = false;
   function complete(staff=false) {
+    if (done || completionRequested) return;
+    if (!canCoordinateTabs() || registeredTeam() === 'קבוצה') { finishStation(staff); return; }
+    const requestedTeam = identity();
+    completionRequested = true;
+    void navigator.locks.request(finishLock, () => {
+      if (identity() === requestedTeam) finishStation(staff);
+    }).catch(() => {
+      if (identity() === requestedTeam) finishStation(staff,false);
+    }).finally(() => { completionRequested = false; });
+  }
+  function finishStation(staff,canReport=true) {
     if(done)return;
+    if(savedDone()) { done=true;showFinish();return; }
     done=true;stationState.checks=[true,true,true];stationState.unlocked=true;stationState.staff=staff;gate.save(stationState);
     let recorded=false;
     try { localStorage.setItem(completeKey,'true'); recorded=true; } catch { /* Keep the visible code. */ }
+    try { if(readBackup())localStorage.removeItem(recoveryKey); } catch { /* A completed station never shows a recovery offer. */ }
     reportIdentity=identity();reportTeam=registeredTeam();
     if (reportTeam !== 'קבוצה') receipt={identity:reportIdentity,state:navigator.onLine?'pending':'offline'};
-    pendingProgress=true;showFinish();window.dispatchEvent(new Event('race:station-complete'));void reportCompletion();
+    pendingProgress=canReport && (!canCoordinateTabs() || reportTeam === 'קבוצה' || recorded);
+    if (!pendingProgress) recordReceipt('unconfirmed');
+    showFinish();window.dispatchEvent(new Event('race:station-complete'));void reportCompletion();
     if(!recorded)$('station-toast').textContent='המעבר נפתח, אבל המכשיר לא שמר את סימון ההשלמה.';
   }
   function startClock() {
@@ -289,7 +349,13 @@
   $('staff-close').addEventListener('click',()=>$('staff-wall').close());
   $('staff-unlock').addEventListener('click',()=>{$('staff-wall').close();complete(true);});
   $('staff-demo').addEventListener('click',()=>{$('staff-wall').close();$('demo-dialog').showModal();});
-  $('news-start').addEventListener('click',()=>{if(done||state)return;$('news-start').hidden=true;state=blank();save();renderCase();});
+  start.addEventListener('click',()=>{if(done||savedDone()||state)return;state=blank();save(true);syncStart();renderCase();});
+  resume?.addEventListener('click',() => {
+    const draft = recoverable();
+    if (!draft) { syncStart(); if(!start.hidden)start.focus(); return; }
+    state=draft;save(true);syncStart();
+    if (state.phase === 'edition') renderEdition(); else renderCase();
+  });
   $('paper-print').addEventListener('click',()=>window.print());
   $('check-report').addEventListener('click',review);
   reviewReturn?.addEventListener('click', () => {
@@ -302,9 +368,9 @@
   });
   $('next-case').addEventListener('click',next);
   $('open-pass').addEventListener('click',()=>{if(state?.phase==='edition'&&state.accepted)complete();});
-  $('news-start').hidden=Boolean(done||state);$('paper-print').hidden=false;
+  syncStart();$('paper-print').hidden=false;
   startClock();
-  for (const event of ['race:registration','pageshow','storage']) window.addEventListener(event,renderReceipt);
+  for (const event of ['race:registration','pageshow','storage']) window.addEventListener(event,()=>{renderReceipt();syncStart();});
   if(done)showFinish(false);
   else if(state?.phase==='edition')renderEdition(false);
   else if(state)renderCase(false);
