@@ -1,10 +1,11 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_newsroom_5';
+const cacheName = 'nitzanim_v1_station04_shell_newsroom_6';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
 const assets = ['./css/newsroom.css', './css/evidence/gate-archive.svg', './css/evidence/gate-repost.svg', './css/race-free-entry.css', './css/nitzi.svg', './css/nitzanim-official.png', './css/secular-he.woff2', './js/newsroom.js', './js/newsroom-cases.js', './js/gatekeeper.js', './js/race-assist.js', './js/race-free-entry.js'];
 const data = ['./data/config.json'];
 const href = path => new URL(path, scope).href;
+const navigationBudget = 3000;
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'station-shell-version') event.ports[0]?.postMessage(cacheName);
@@ -24,7 +25,23 @@ self.addEventListener('fetch', event => {
   const relative = `./${url.pathname.slice(scope.pathname.length)}`;
   const key = href(relative === './' ? shell : relative);
   const unavailable = () => new Response('Offline', {status: 503});
-  if (relative === './' || relative === shell) {
+  if ((relative === './' || relative === shell) && request.mode === 'navigate') {
+    const opened = caches.open(cacheName);
+    const refreshed = fetch(request).then(async response => {
+      if (!response.ok) return null;
+      const copy = response.clone();
+      await opened.then(cache => cache.put(key, copy)).catch(() => {});
+      return response;
+    }).catch(() => null);
+    event.waitUntil(refreshed.then(() => {}));
+    event.respondWith(opened.then(async cache => {
+      const saved = await cache.match(key);
+      if (!saved) return (await refreshed) ?? unavailable();
+      let timer;
+      const budget = new Promise(resolve => { timer = setTimeout(() => resolve(saved), navigationBudget); });
+      return Promise.race([refreshed.then(response => response ?? saved), budget]).finally(() => clearTimeout(timer));
+    }));
+  } else if (relative === './' || relative === shell) {
     event.respondWith(caches.open(cacheName).then(async cache => {
       try {
         const fresh = await fetch(request);
