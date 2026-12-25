@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_newsroom_6';
+const cacheName = 'nitzanim_v1_station04_shell_newsroom_7';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
 const assets = ['./css/newsroom.css', './css/evidence/gate-archive.svg', './css/evidence/gate-repost.svg', './css/race-free-entry.css', './css/nitzi.svg', './css/nitzanim-official.png', './css/secular-he.woff2', './js/newsroom.js', './js/newsroom-cases.js', './js/gatekeeper.js', './js/race-assist.js', './js/race-free-entry.js'];

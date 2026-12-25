@@ -40,7 +40,14 @@
   let reportIdentity = null, reportTeam = null, receipt = null;
   let done = stationState.unlocked || ['1','true'].includes(stored(completeKey));
   const save = () => { try { sessionStorage.setItem(progressKey,JSON.stringify({...state,caseId:cases[state.index].id})); } catch { /* The game also runs without session storage. */ } };
-  const setStatus = (text,kind='') => { $('check-status').textContent = text; $('check-status').dataset.kind = kind; };
+  const reviewReturn = $('review-source');
+  let reviewSource = null;
+  const setStatus = (text,kind='',source=null) => {
+    $('check-status').textContent = text;
+    $('check-status').dataset.kind = kind;
+    reviewSource = source;
+    if (reviewReturn) reviewReturn.hidden = !source;
+  };
   const showPanel = id => { for (const view of ['news-intro','case','edition']) $(view).hidden = view !== id; };
   const focus = id => $(id).focus({preventScroll:false});
   const progress = count => { $('desk-count').textContent=`${count} מתוך ${cases.length} דיווחים נבדקו`; $('desk-count').hidden=false; };
@@ -172,7 +179,12 @@
     if(!state.claim) { setStatus('בחרו קודם כותרת לדיווח.', 'retry');return; }
     if (state.proof.length !== 2) {setStatus('צרפו שני מקורות שבאמת תומכים בכותרת.','retry');return;}
     if(state.claim !== rec.correct) {setStatus(rec.claims.find(c=>c.id===state.claim).reason,'retry');return;}
-    if (!rec.proof.every(id=>state.proof.includes(id))) {setStatus(`הכותרת מדויקת, אבל שני המקורות עוד לא מצדיקים אותה. ${rec.hint}`,'retry');return;}
+    const toReview = state.proof.filter(id => !rec.proof.includes(id));
+    if (toReview.length) {
+      const feedback = toReview.map(id => rec.sources.find(source => source.id === id).review).filter(Boolean).join(' ') || rec.hint;
+      setStatus(`הכותרת מדויקת. ${feedback}`,'retry',toReview[0]);
+      return;
+    }
     state.accepted=true;save();setStatus('הדיווח נבדק והוא מוכן למהדורה.','ready');showAccepted(true);
   }
   function renderEdition(moveFocus=true) {
@@ -280,6 +292,14 @@
   $('news-start').addEventListener('click',()=>{if(done||state)return;$('news-start').hidden=true;state=blank();save();renderCase();});
   $('paper-print').addEventListener('click',()=>window.print());
   $('check-report').addEventListener('click',review);
+  reviewReturn?.addEventListener('click', () => {
+    if (!reviewSource) return;
+    const button = [...$('sources').querySelectorAll('[data-proof]')].find(node => node.dataset.proof === reviewSource);
+    if (button) {
+      button.closest('details').open = true;
+      button.focus();
+    }
+  });
   $('next-case').addEventListener('click',next);
   $('open-pass').addEventListener('click',()=>{if(state?.phase==='edition'&&state.accepted)complete();});
   $('news-start').hidden=Boolean(done||state);$('paper-print').hidden=false;
