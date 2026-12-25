@@ -116,3 +116,10 @@ dialog .race-return-map{margin-block-start:.65rem}
 
 .source-jump{display:block;margin-block-start:.35rem}
 #compose-title{scroll-margin-block-start:1rem}
+
+@media print{
+  .paper-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;max-inline-size:145mm;margin:.3rem auto}
+  .paper-comparison figure{margin:0}
+  .paper-comparison img{display:block;inline-size:100%;block-size:auto;border:1px solid #777;filter:grayscale(1)}
+  .paper-comparison figcaption{font-size:9pt;font-weight:700;text-align:center}
+}
