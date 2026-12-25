@@ -31,6 +31,8 @@ h5{font-size:1rem}
 .front-note{max-inline-size:50ch;color:#dae3ef;font-size:.92rem}
 .news-front .front-start{margin-block-start:.3rem;background:#ffd299;color:#14223a;border-color:#ffd299}
 .news-front .front-start:hover{background:#ffe3b9}
+.news-front .front-start.ghost{background:transparent;color:#ffd299}
+.news-front .front-start.ghost:hover{background:#264566}
 .news-front .front-start:focus-visible{outline-color:white}
 .front-art{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:.7rem;min-block-size:6rem;padding:.7rem .8rem;border:1px solid #a3b4c9;transform:rotate(-3deg);direction:ltr;text-align:right;user-select:none}
 .front-art span:first-child{color:#ffd299;font:900 clamp(2.8rem,7vw,5.7rem)/1 Arial,sans-serif}
