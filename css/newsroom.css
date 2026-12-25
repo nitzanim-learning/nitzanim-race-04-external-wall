@@ -111,3 +111,6 @@ dialog .race-return-map{margin-block-start:.65rem}
 .race-receipt p{margin-block:.25rem}
 .race-receipt a{text-underline-offset:.15em}
 @media print{body{background:white;color:black;padding:0;font:10pt/1.35 Arial,sans-serif}.wrap{width:100%}body>header,body>footer,body>nav,main>:not(.print-news),dialog{display:none!important}.print-news[hidden]{display:block!important}.print-news h1{font-size:21pt}.print-news h2{font-size:14pt}.print-news li{margin-block:.08rem}.print-news p,.print-news ul{margin-block:.22rem}.paper-case{break-inside:avoid;border-block-start:1px solid black;padding-block:.3rem;margin-block:.22rem}.paper-case ul{padding-inline-start:1.1rem}}
+
+.source-jump{display:block;margin-block-start:.35rem}
+#compose-title{scroll-margin-block-start:1rem}
