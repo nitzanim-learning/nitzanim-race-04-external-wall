@@ -51,6 +51,13 @@
   };
   const current = () => cases[state.index];
   const claimText = rec => rec.claims.find(c => c.id === rec.correct).text;
+  const headlineJump = element('button','עברו לבחירת כותרת','btn ghost source-jump');
+  headlineJump.type = 'button';
+  headlineJump.addEventListener('click', () => {
+    const title = $('compose-title');
+    title.scrollIntoView({block:'start',behavior:'instant'});
+    title.focus({preventScroll:true});
+  });
 
   function renderProof() {
     const rec = current();
@@ -65,7 +72,11 @@
       button.setAttribute('aria-label',`${name}: צירוף למהדורה`);
       button.setAttribute('aria-pressed',String(picked));
       button.disabled = state.accepted;
+      if (state.proof.length === 2 && !state.accepted && button.dataset.proof === state.proof[1]) {
+        if (headlineJump.previousElementSibling !== button) button.after(headlineJump);
+      }
     }
+    if (state.proof.length !== 2 || state.accepted) headlineJump.remove();
   }
   function chooseProof(id) {
     if (state.accepted) return;
