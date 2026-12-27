@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'nitzanim_v1_station04_shell_newsroom_9';
+const cacheName = 'nitzanim_v1_station04_shell_newsroom_10';
 const scope = new URL(self.registration.scope);
 const shell = './index.html';
 const assets = ['./css/newsroom.css', './css/evidence/gate-archive.svg', './css/evidence/gate-repost.svg', './css/race-free-entry.css', './css/nitzi.svg', './css/nitzanim-official.png', './css/secular-he.woff2', './js/newsroom.js', './js/newsroom-cases.js', './js/gatekeeper.js', './js/race-assist.js', './js/race-free-entry.js'];
@@ -12,7 +12,8 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('install', event => {
-  const precache = [shell, ...assets, ...data].map(path => new Request(href(path), {cache: 'reload'}));
+  // Only the document must bypass the HTTP cache; the assets the page just fetched are current.
+  const precache = [shell, ...assets, ...data].map(path => new Request(href(path), path === shell ? {cache: 'reload'} : undefined));
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(precache)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys
